@@ -1,0 +1,154 @@
+[
+  {
+    "runtime": "assets/audio/atmosphere/rain_street.wav",
+    "source": "assets/audio/source/ambience/rain_original.ogg",
+    "source_url": "https://opengameart.org/content/rain-ambient-not-loopable-2-versions-available",
+    "author": "Ove Melaa",
+    "license": "CC0-1.0",
+    "sha256": "acef840e7a47a9280fb23a4c42d2203282be1d36135106f1b369443ea87c1c1c",
+    "source_sha256": "5083851776c2b3ff56b81550672d7f697efcdb88f605f83402d7dfc91c56b476",
+    "seconds": 28.5,
+    "peak": 0.699951171875,
+    "rms": 0.08209000626464333,
+    "loop": true,
+    "edits": {
+      "trim_seconds": 30,
+      "smoothing_samples": 1,
+      "echoes": 0,
+      "overlap_seconds": 1.5
+    }
+  },
+  {
+    "runtime": "assets/audio/atmosphere/rain_window.wav",
+    "source": "assets/audio/source/ambience/rain_original.ogg",
+    "source_url": "https://opengameart.org/content/rain-ambient-not-loopable-2-versions-available",
+    "author": "Ove Melaa",
+    "license": "CC0-1.0",
+    "sha256": "9a73e3bf3dcdce34542f54fac72110517e1537730e8bf4336c88600006be5c81",
+    "source_sha256": "5083851776c2b3ff56b81550672d7f697efcdb88f605f83402d7dfc91c56b476",
+    "seconds": 28.5,
+    "peak": 0.699951171875,
+    "rms": 0.09006984372823305,
+    "loop": true,
+    "edits": {
+      "trim_seconds": 30,
+      "smoothing_samples": 31,
+      "echoes": 0,
+      "overlap_seconds": 1.5
+    }
+  },
+  {
+    "runtime": "assets/audio/atmosphere/equipment_room.wav",
+    "source": "assets/audio/source/ambience/spaceEngineLow_000.ogg",
+    "source_url": "https://kenney.nl/assets/sci-fi-sounds",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "eaaf062d906f0acda93e2a4b939a9d951adc7d02b61474f3dcbc4564575c7e73",
+    "source_sha256": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+    "seconds": 3.75,
+    "peak": 0.274078369140625,
+    "rms": 0.11998365412981063,
+    "loop": true,
+    "edits": {
+      "trim_seconds": null,
+      "smoothing_samples": 15,
+      "echoes": 0,
+      "overlap_seconds": 1.5
+    }
+  },
+  {
+    "runtime": "assets/audio/atmosphere/erosion_stable.wav",
+    "source": "assets/audio/source/sfx/select_003.ogg",
+    "source_url": "https://kenney.nl/assets/interface-sounds",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "33034561662224dd6e4751299d7a0300f6a9a8539aefb39fad7282d228b7b459",
+    "source_sha256": "9a612fd2f513d52a296906b41071c990f75defe56be3bee60d2d4e2423b51b8b",
+    "seconds": 0.383,
+    "peak": 0.699951171875,
+    "rms": 0.0783405687252388,
+    "loop": false,
+    "edits": {
+      "trim_seconds": null,
+      "smoothing_samples": 5,
+      "echoes": 0,
+      "overlap_seconds": 0
+    }
+  },
+  {
+    "runtime": "assets/audio/atmosphere/erosion_gap.wav",
+    "source": "assets/audio/source/ambience/computerNoise_000.ogg",
+    "source_url": "https://kenney.nl/assets/sci-fi-sounds",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "014784db9235cdc3352fe1277f87d8d847e3e36b125c0ea94a4ade2bc6628d49",
+    "source_sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+    "seconds": 0.7,
+    "peak": 0.242431640625,
+    "rms": 0.11998288587666965,
+    "loop": false,
+    "edits": {
+      "trim_seconds": 0.7,
+      "smoothing_samples": 9,
+      "echoes": 0,
+      "overlap_seconds": 0
+    }
+  },
+  {
+    "runtime": "assets/audio/atmosphere/erosion_distance.wav",
+    "source": "assets/audio/source/ambience/computerNoise_000.ogg",
+    "source_url": "https://kenney.nl/assets/sci-fi-sounds",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "78d47ef2f4bebb0d4426089120b066ace49740584bb8e617390921929f89ebee",
+    "source_sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+    "seconds": 0.45,
+    "peak": 0.242401123046875,
+    "rms": 0.11998316869166868,
+    "loop": false,
+    "edits": {
+      "trim_seconds": 0.45,
+      "smoothing_samples": 17,
+      "echoes": 0,
+      "overlap_seconds": 0
+    }
+  },
+  {
+    "runtime": "assets/audio/atmosphere/erosion_critical.wav",
+    "source": "assets/audio/source/ambience/computerNoise_000.ogg",
+    "source_url": "https://kenney.nl/assets/sci-fi-sounds",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "18e9f0e1a5637981958c1e88939808db62cd9d50e62c4729acef17b3cf579be1",
+    "source_sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+    "seconds": 0.89,
+    "peak": 0.397125244140625,
+    "rms": 0.11998511521656623,
+    "loop": false,
+    "edits": {
+      "trim_seconds": 0.7,
+      "smoothing_samples": 25,
+      "echoes": 1,
+      "overlap_seconds": 0
+    }
+  },
+  {
+    "runtime": "assets/audio/atmosphere/erosion_echo.wav",
+    "source": "assets/audio/source/ambience/computerNoise_000.ogg",
+    "source_url": "https://kenney.nl/assets/sci-fi-sounds",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sha256": "f131b14ef04af1d8d000d307ff45d3efe0290f3920da8236864453bb5df6ca95",
+    "source_sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+    "seconds": 1.27,
+    "peak": 0.38616943359375,
+    "rms": 0.11998561422521771,
+    "loop": false,
+    "edits": {
+      "trim_seconds": 0.7,
+      "smoothing_samples": 17,
+      "echoes": 3,
+      "overlap_seconds": 0
+    }
+  }
+]

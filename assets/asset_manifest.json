@@ -1,7 +1,37 @@
 {
   "schema_version": 1,
-  "scope": "All PNGs in assets/sprites and the three adopted BGM files. Raw generation paths are recorded only when provenance is available. Legacy runtime-directory images may be unused.",
+  "scope": "All PNGs in assets/sprites, adopted BGM/SFX and V0.8 atmosphere WAV files. Edited audio records a separate source_sha256. Raw generation paths are recorded only when provenance is available. Legacy runtime-directory images may be unused.",
   "assets": [
+    {
+      "runtime": "assets/audio/bgm/backroom_pressure.ogg",
+      "source": "docs/audio/V0.13/03-backroom.wav",
+      "sha256": "8e5d40a11d0fac761e68c863aa9e517b25c512a4717bb69ee05910dc585284bb",
+      "source_sha256": "65251331ebf440d22e6f9a6ccaa1d361f5b66703edf686e95dc76d264fa5d0b1",
+      "bytes": 371366,
+      "license_record": "assets/audio/bgm/LICENSE.md",
+      "prompt_record": "assets/audio/bgm/manifest.json",
+      "usage": "first_arrangement_encoded_for_game"
+    },
+    {
+      "runtime": "assets/audio/bgm/birthday_memory.ogg",
+      "source": "docs/audio/V0.13/02-birthday.wav",
+      "sha256": "677ef46bc3d508866f9e7d8fc359e1c62fb5a0eca68ca5da33212666dbc8a5c9",
+      "source_sha256": "874839ee9ff608c9bd033565ff6c2756087b678ddf1a5e64892370e88da4799a",
+      "bytes": 562974,
+      "license_record": "assets/audio/bgm/LICENSE.md",
+      "prompt_record": "assets/audio/bgm/manifest.json",
+      "usage": "first_arrangement_encoded_for_game"
+    },
+    {
+      "runtime": "assets/audio/bgm/office_inquiry.ogg",
+      "source": "docs/audio/V0.13/01-office.wav",
+      "sha256": "814b1d08d1b59ac2f233727f2a4f6e357e3af3ec53277b46bc7a175c95d63c0c",
+      "source_sha256": "b6717b6d033cd9dd814d49df3aaea91a7a9a4351164dbf763fc5b2332d147ef3",
+      "bytes": 423301,
+      "license_record": "assets/audio/bgm/LICENSE.md",
+      "prompt_record": "assets/audio/bgm/manifest.json",
+      "usage": "first_arrangement_encoded_for_game"
+    },
     {
       "runtime": "assets/audio/bgm/night_club_chill_100bpm.ogg",
       "source": "assets/audio/bgm/night_club_chill_100bpm.ogg",
@@ -108,6 +138,16 @@
       "sha256": "b673e48ee025e495020574598fa612aa56598c829fb93702a92888ee46c395c0",
       "bytes": 1957634,
       "prompt_record": "assets/generated/prompts/image_gen_handover_options.txt"
+    },
+    {
+      "runtime": "assets/sprites/cg/cg_public_evidence_handover_handdrawn_v4_wide.png",
+      "source": "assets/generated/cg/cg_public_evidence_handover_handdrawn_v4_wide.png",
+      "raw": "assets/generated/cg/candidates/cg_public_evidence_handover_handdrawn_v4_wide.png",
+      "raw_sha256": "3961e93c2b51615a4115beed500e046238f5c7a21cca20f72cb538d24b3b484f",
+      "sha256": "3961e93c2b51615a4115beed500e046238f5c7a21cca20f72cb538d24b3b484f",
+      "bytes": 2174327,
+      "prompt_record": "assets/generated/prompts/cg_public_evidence_handover_handdrawn_v4.jsonl",
+      "usage": "ending_a_preview_only"
     },
     {
       "runtime": "assets/sprites/cg/eagle_eye_activation_cutin_ch1.png",
@@ -565,6 +605,24 @@
       "prompt_record": "assets/generated/prompts/image_gen_character_unification_2026_09_08.jsonl",
       "raw": "assets/generated/characters/unified_2026_09_08_zhao_ming_sincere_raw.png",
       "raw_sha256": "c7c0ea8d378a644565750afa2625759f01078c6881215a2d04546e8c5343d0cf"
+    },
+    {
+      "runtime": "assets/sprites/items/east_grid_cabinet.png",
+      "source": "assets/generated/items/east_grid_cabinet.png",
+      "sha256": "c6c4b8c3c7bf2bcb637f98218e02c5e611ce78e1e64203fce1e25dac060a870d",
+      "bytes": 1415103,
+      "raw": "assets/generated/items/east_grid_cabinet_raw.png",
+      "raw_sha256": "8d6e82ba0ad2335f8ede62ee679b9331ec34442fcc98e505c02d676d401412eb",
+      "prompt_record": "assets/generated/prompts/east_grid_cabinet.jsonl"
+    },
+    {
+      "runtime": "assets/sprites/items/abyss_receipt_scan.png",
+      "source": "assets/generated/items/abyss_receipt_scan.png",
+      "sha256": "3b0646f7be8ef763c35262b71922f96dc17b2db0b84fd9b3ce85cfe478500a28",
+      "bytes": 1134726,
+      "raw": "assets/generated/items/abyss_receipt_scan_raw.png",
+      "raw_sha256": "95e289710063775c835f534f8552e17759f3555e0b91abcd65291b5a4fcfd1d6",
+      "prompt_record": "assets/generated/prompts/abyss_receipt_scan.jsonl"
     },
     {
       "runtime": "assets/sprites/items/abyss_surveillance_delay_log.png",
@@ -1338,6 +1396,98 @@
       "width": 1672,
       "height": 941,
       "prompt_record": "assets/generated/prompts/cg_ending_c_awakening.txt"
+    },
+    {
+      "runtime": "assets/audio/atmosphere/rain_street.wav",
+      "source": "assets/audio/source/ambience/rain_original.ogg",
+      "sha256": "acef840e7a47a9280fb23a4c42d2203282be1d36135106f1b369443ea87c1c1c",
+      "source_sha256": "5083851776c2b3ff56b81550672d7f697efcdb88f605f83402d7dfc91c56b476",
+      "license_record": "assets/audio/atmosphere/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/atmosphere/rain_window.wav",
+      "source": "assets/audio/source/ambience/rain_original.ogg",
+      "sha256": "9a73e3bf3dcdce34542f54fac72110517e1537730e8bf4336c88600006be5c81",
+      "source_sha256": "5083851776c2b3ff56b81550672d7f697efcdb88f605f83402d7dfc91c56b476",
+      "license_record": "assets/audio/atmosphere/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/atmosphere/equipment_room.wav",
+      "source": "assets/audio/source/ambience/spaceEngineLow_000.ogg",
+      "sha256": "eaaf062d906f0acda93e2a4b939a9d951adc7d02b61474f3dcbc4564575c7e73",
+      "source_sha256": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+      "license_record": "assets/audio/atmosphere/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/atmosphere/erosion_stable.wav",
+      "source": "assets/audio/source/sfx/select_003.ogg",
+      "sha256": "33034561662224dd6e4751299d7a0300f6a9a8539aefb39fad7282d228b7b459",
+      "source_sha256": "9a612fd2f513d52a296906b41071c990f75defe56be3bee60d2d4e2423b51b8b",
+      "license_record": "assets/audio/atmosphere/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/atmosphere/erosion_gap.wav",
+      "source": "assets/audio/source/ambience/computerNoise_000.ogg",
+      "sha256": "014784db9235cdc3352fe1277f87d8d847e3e36b125c0ea94a4ade2bc6628d49",
+      "source_sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+      "license_record": "assets/audio/atmosphere/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/atmosphere/erosion_distance.wav",
+      "source": "assets/audio/source/ambience/computerNoise_000.ogg",
+      "sha256": "78d47ef2f4bebb0d4426089120b066ace49740584bb8e617390921929f89ebee",
+      "source_sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+      "license_record": "assets/audio/atmosphere/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/atmosphere/erosion_critical.wav",
+      "source": "assets/audio/source/ambience/computerNoise_000.ogg",
+      "sha256": "18e9f0e1a5637981958c1e88939808db62cd9d50e62c4729acef17b3cf579be1",
+      "source_sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+      "license_record": "assets/audio/atmosphere/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/atmosphere/erosion_echo.wav",
+      "source": "assets/audio/source/ambience/computerNoise_000.ogg",
+      "sha256": "f131b14ef04af1d8d000d307ff45d3efe0290f3920da8236864453bb5df6ca95",
+      "source_sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+      "license_record": "assets/audio/atmosphere/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/empty_city.ogg",
+      "source": "docs/audio/sources/EmptyCity.ogg",
+      "sha256": "3f82ed388353b67a6ceb85821f247916e32f8e2250fdb64ccf84d6f0471d9f09",
+      "source_sha256": "10cdeb8e7ede29f8afeedaec23f16297752a89aac36c37b06a0262b5190efaad",
+      "bytes": 1167892,
+      "license_record": "assets/audio/bgm/LICENSE.md",
+      "usage": "Encoded to Ogg Vorbis q5, gain +9 dB"
+    },
+    {
+      "runtime": "assets/audio/bgm/unsolved_investigation.ogg",
+      "source": "assets/audio/bgm/unsolved_investigation.ogg",
+      "sha256": "2877e423ff90cb99b3082840e66cf79d69a809708466c6f27c750c0e1ce2a912",
+      "source_sha256": "2877e423ff90cb99b3082840e66cf79d69a809708466c6f27c750c0e1ce2a912",
+      "bytes": 2200350,
+      "license_record": "assets/audio/bgm/LICENSE.md",
+      "usage": "Original OGG retained"
+    },
+    {
+      "runtime": "assets/audio/bgm/first_light_particles.ogg",
+      "source": "docs/audio/sources/first_light_particles_0.wav",
+      "sha256": "956a1321ae9ce3f46ac95945437c73ed4d42365b4fa0a0ce1b257627739e43ff",
+      "source_sha256": "f0538a1a67450cc1d5e305fad5bc0d5d422ad809f720d695ab356e55fbe40fc5",
+      "bytes": 2318159,
+      "license_record": "assets/audio/bgm/LICENSE.md",
+      "usage": "Encoded to Ogg Vorbis q5"
+    },
+    {
+      "runtime": "assets/audio/bgm/pondering_the_cosmos.ogg",
+      "source": "docs/audio/sources/Ruskerdax - Pondering the Cosmos_0.mp3",
+      "sha256": "b3aeb27031933fb34bec46d6041591ac8721ef1143c1e758bdcd33f4507cfcb8",
+      "source_sha256": "a4aec454a7ad452e4e1e7945acdda771506eebdfb10477894d1ed9c54cca8e6a",
+      "bytes": 4180465,
+      "license_record": "assets/audio/bgm/LICENSE.md",
+      "usage": "Encoded to Ogg Vorbis q5"
     }
   ],
   "optional_audio": []

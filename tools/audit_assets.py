@@ -29,14 +29,14 @@ def audit(root=ROOT):
             errors.append("Duplicate runtime entry: " + runtime)
         recorded.add(runtime)
         for key in ("runtime", "source"):
-            check_file(item[key], item["sha256"])
+            check_file(item[key], item.get(key + "_sha256", item["sha256"]))
         for key in ("prompt_record", "license_record"):
             if key in item:
                 check_file(item[key])
         if "raw" in item:
             check_file(item["raw"], item["raw_sha256"])
     actual = {p.relative_to(root).as_posix() for folder, suffix in
-              [("assets/sprites", "*.png"), ("assets/audio/bgm", "*.ogg"), ("assets/audio/sfx", "*.ogg")]
+              [("assets/sprites", "*.png"), ("assets/audio/bgm", "*.ogg"), ("assets/audio/sfx", "*.ogg"), ("assets/audio/atmosphere", "*.wav")]
               for p in (root / folder).rglob(suffix)}
     for path in sorted(actual - recorded):
         errors.append("Unrecorded runtime asset: " + path)

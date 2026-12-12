@@ -37,5 +37,86 @@
     "bytes": 13071885,
     "modifications": "None; original OGG retained",
     "retrieved": "2026-09-08"
+  },
+  {
+    "file": "office_inquiry.ogg",
+    "title": "偵探辦公室",
+    "bpm": 78,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "docs/audio/V0.13/01-office.wav",
+    "sha256": "814b1d08d1b59ac2f233727f2a4f6e357e3af3ec53277b46bc7a175c95d63c0c",
+    "bytes": 423301
+  },
+  {
+    "file": "birthday_memory.ogg",
+    "title": "公寓生日回憶",
+    "bpm": 60,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "docs/audio/V0.13/02-birthday.wav",
+    "sha256": "677ef46bc3d508866f9e7d8fc359e1c62fb5a0eca68ca5da33212666dbc8a5c9",
+    "bytes": 562974
+  },
+  {
+    "file": "backroom_pressure.ogg",
+    "title": "酒吧後室",
+    "bpm": 96,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "docs/audio/V0.13/03-backroom.wav",
+    "sha256": "8e5d40a11d0fac761e68c863aa9e517b25c512a4717bb69ee05910dc585284bb",
+    "bytes": 371366
+  },
+  {
+    "file": "empty_city.ogg",
+    "title": "EmptyCity",
+    "author": "yd",
+    "license": "CC0-1.0",
+    "source": "https://opengameart.org/content/emptycity-background-music",
+    "download": "https://opengameart.org/sites/default/files/EmptyCity.ogg",
+    "sha256": "3f82ed388353b67a6ceb85821f247916e32f8e2250fdb64ccf84d6f0471d9f09",
+    "bytes": 1167892,
+    "modifications": "Encoded to Ogg Vorbis q5, gain +9 dB",
+    "retrieved": "2026-12-10"
+  },
+  {
+    "file": "unsolved_investigation.ogg",
+    "title": "Unsolved Investigation",
+    "author": "isaiah658",
+    "license": "CC0-1.0",
+    "source": "https://opengameart.org/content/unsolved-investigation",
+    "download": "https://opengameart.org/sites/default/files/Unsolved-Investigation-isaiah658_0.ogg",
+    "sha256": "2877e423ff90cb99b3082840e66cf79d69a809708466c6f27c750c0e1ce2a912",
+    "bytes": 2200350,
+    "modifications": "Original OGG retained",
+    "retrieved": "2026-12-10"
+  },
+  {
+    "file": "first_light_particles.ogg",
+    "title": "First Light Particles",
+    "author": "Yoiyami",
+    "license": "CC0-1.0",
+    "source": "https://opengameart.org/node/182244",
+    "download": "https://opengameart.org/sites/default/files/first_light_particles_0.wav",
+    "sha256": "956a1321ae9ce3f46ac95945437c73ed4d42365b4fa0a0ce1b257627739e43ff",
+    "bytes": 2318159,
+    "modifications": "Encoded to Ogg Vorbis q5",
+    "retrieved": "2026-12-10"
+  },
+  {
+    "file": "pondering_the_cosmos.ogg",
+    "title": "Pondering the Cosmos",
+    "author": "Ruskerdax",
+    "license": "CC0-1.0",
+    "source": "https://opengameart.org/content/pondering-the-cosmos",
+    "download": "https://opengameart.org/sites/default/files/Ruskerdax%20-%20Pondering%20the%20Cosmos_0.mp3",
+    "sha256": "b3aeb27031933fb34bec46d6041591ac8721ef1143c1e758bdcd33f4507cfcb8",
+    "bytes": 4180465,
+    "modifications": "Encoded to Ogg Vorbis q5",
+    "retrieved": "2026-12-10"
   }
 ]
