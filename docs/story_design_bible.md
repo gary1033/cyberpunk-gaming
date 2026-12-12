@@ -1,7 +1,7 @@
 ---
 title: NEON MEMORIES 劇情設計總檔
 created: 2026-04-29
-updated: 2026-09-09
+updated: 2026-12-12
 tags:
   - project/NEON-MEMORIES
   - story-bible
@@ -32,7 +32,7 @@ status: draft-for-editing
 - 驗證：完整 933 通過、0 失敗、0 警告；七條真實新遊戲路線涵蓋 A1／A2、B 兩種照護、C 共同紀錄／私信／略過。GPU 版面 924 項、能量條 360 項、掃描／分支 75 項、配樂 23 項通過；GPU A2 通關 208 個操作、60 張畫面，走過 20 個地點。這是加速操作，不代表真人遊玩時長。
 - 素材現在為 140 張 PNG＋3 首配樂；新背景使用工具原生 1672×941 不透明 RGB，沒有假稱為提示詞要求的 1920×1080。四段短音效與 32 張既有原圖追溯缺口未變。沒有提交／推送。
 - 下一步：先實玩新地點停留與對話節奏，再深化蕭博士多輪對質、三段記憶交叉核對；證據板字級、小橫向完整 CG 查看、B／C 新 CG、P2 四張道具與實體手機驗收仍待完成。生物指標審訊仍未接成玩法。
-- 完整紀錄：[[2026-09-08 四色鷹眼與地圖劇情擴充]]；專案報告 C:/Projects/cyberpunk-gaming/docs/scan_maps_expansion_2026_09_08.md。下方舊段落的「未實作」與素材數量保留歷史，以本節狀態為準。
+- 完整紀錄：[四色鷹眼與地圖劇情擴充](./scan_maps_expansion_2026_09_08.md)。下方舊段落的「未實作」與素材數量保留歷史，以本節狀態為準。
 
 ## 2026-09-08 P1 劇情延伸已接入（歷史更新）
 
@@ -41,7 +41,7 @@ status: draft-for-editing
 - 新增 2 項證據（正式共 39 項）、2 張 512×512 去背物品圖與 1 張 1920×1080 結局 CG，原圖／修正版／處理後來源／runtime／提示詞皆落地。現行 138 張圖片＋3 首配樂；4 段短音效仍缺。
 - 修正高解析 CG 撐大畫面導致裁切；已作 GPU 桌面與手機模擬顯示檢查。舊檔已結案結果保留；未完成的舊公開選擇會重新開放，允許回頭補做核驗。
 - 完整檢查 923 通過、0 失敗、0 警告；四條真實新遊戲通關涵蓋 A1／A2 與三種入口，舊檔與行動紀錄回歸通過；GPU 對話／CG 顯示 147 項通過。
-- 完整紀錄：[P1 完成內容與遊玩方式](C:/Projects/cyberpunk-gaming/docs/story_p1_completed_2026_09_08.md)。Obsidian 同步檔：2026-09-08 P1 劇情延伸完成紀錄.md。
+- 完整紀錄：[P1 完成內容與遊玩方式](C:/Projects/cyberpunk-gaming/docs/story_p1_completed_2026_09_08.md)。
 - 下一步：實玩第一批節奏，再做 P2 蛇女追債與浩然備份；P2／P3 與剩餘素材仍屬提案。下方早期結局條件與素材數量保留歷史，此段優先。
 
 ## 2026-09-08 劇情延伸與素材規劃（提案，未實作）
@@ -50,7 +50,7 @@ status: draft-for-editing
 - 結局提案維持 A／B／C 三方向，各兩種主要結果；公開線擬由具體補證與承認責任取代黑市次數硬鎖，記憶線需另外交代案件證據處置。所有新規則仍待逐場設計，現行結局條件未改。
 - 素材預算：基礎 9 張（6 物品、3 CG），可選 5 張（3 表情、2 場景／疊圖）；首批 2 物品＋1 CG。沿用現有角色、地圖、UI 及三首配樂。
 - 音訊另列 4 段既有缺口與 2 段延伸需求，未生成／選定；被否決的舊試聽不採用。規劃項目尚未加入 runtime 或素材 manifest。
-- 完整提案：[劇情延伸與素材規劃](C:/Projects/cyberpunk-gaming/docs/story_expansion_plan_2026_09_08.md)。Obsidian 同步檔：2026-09-08 劇情延伸與素材規劃.md。
+- 完整提案：[劇情延伸與素材規劃](C:/Projects/cyberpunk-gaming/docs/story_expansion_plan_2026_09_08.md)。
 - 本輪僅整理文件，已核對 UTF-8 與同步內容；沒有修改遊戲或重跑遊戲測試。下一步為 P1 逐場腳本與分支規則，尚未進入製作。
 
 ## 2026-09-08 舊檔與原型清理完成（歷史更新）
@@ -187,119 +187,65 @@ status: draft-for-editing
 
 美玲想救弟弟，但害怕說出浩然替非法客戶處理記憶會讓凱拒絕接案。浩然想保護美玲的原始記憶備份，也知道只有凱的舊正和義眼能讀到他留下的深層線索。凱表面冷硬，實際上被家庭記憶中的缺口刺中自己的失去。
 
+以上是作者掌握的動機。第一章的凱只能逐步確認浩然指定了誰、設備做過什麼，以及維修碼對應哪一批義眼。留言沒寫浩然在哪，也沒說是誰手動喚醒。
+
 ### 已接入地圖
 
 | 地點 ID | 顯示名稱 | 劇情用途 | 狀態 |
 |---|---|---|---|
 | `detective_office` | 偵探辦公室 | 開場接案、建立凱與義眼舊傷 | 已接入 |
 | `mei_ling_apartment` | 林美玲的公寓 | 家庭記憶、播放器、十一點電話、原始備份 | 已接入 |
-| `east_district_street` | 東區街道 | 警署前哨、監控空窗、城市壓迫 | 已接入 |
+| `east_district_street` | 東區街道 | 街口監控空窗、配電箱與各區通道 | 已接入 |
+| `old_city_police_outpost` | 舊城警署前哨 | 通報、轉窗與原檔的保管 | 已接入 |
+| `dr_chen_clinic` | Dr. 陳診所 | 症狀、預約編號、義眼警告 | 已接入 |
+| `abyss_bar_backroom` | 深淵酒吧後室 | 匿名付款和三分鐘清場 | 已接入 |
 | `abyss_bar` | 深淵酒吧 | 蛇女、資料晶片交易、黑市入口 | 已接入 |
 | `hao_ran_workshop` | 浩然的工作室 | 終局推理、浩然動機、黑市入口提示 | 已接入 |
 
 ### 第一章幕次
 
-#### 第 0 幕：偵探事務所
+各區按線索開放，玩家可以交錯調查。[劇情與證物路線圖](chapter-one-routes.html) 可依證物、地點和人物查詢。全案 160 能量，普通首次讀取每次消耗 20 能量並增加 3 侵蝕。回看、配對與一般調查免費，地圖休整只補行動力。
 
-- 場景目的：建立凱的職業狀態、舊正和義眼、美玲委託。
-- 玩家任務：接案並取得 `commission_letter`。
-- 伏筆：義眼對「浩然」名字出現低階雜訊。
-- 可用資料：
-  - dialogue: `ch1_mei_ling_intro`
-  - evidence: `commission_letter`
-  - flag: `kai_checked_office_with_eagle_eye` / `kai_suppressed_eye_warning`
+#### 第 0 幕　偵探辦公室
 
-#### 第 1 幕：林美玲公寓
+- `ch1_mei_ling_intro` 先交代林浩然失蹤三天。工作、質疑與追問凱的名字各有專屬回答，接回每天十一點的電話與正和經歷。接案時取得委託信、工作證、酒吧收據，並知道工作室地址。
+- 問美玲為何信任凱會留下 `mei_ling_vouched`。拿晶片談交易時，凱想起她的原話。委託袋可補舊檔缺件，再看時只簡短核對。
 
-- 場景目的：補家庭生活細節與美玲隱瞞。
-- 玩家任務：調查浩然房間、家庭相簿、記憶播放器、十一點電話。
-- 證據鏈：
-  - `family_memory_clip`
-  - `broken_memory_player`
-  - `kai_eye_glitch_log`
-  - `eleven_pm_call_log`
-  - `original_backup_hint`
-- 已接入 story action：
-  - `inspect_hao_ran_drawer`
-  - `inspect_original_backup_album`
-  - `review_family_memory_clip`
-  - `scan_broken_memory_player`
-  - `inspect_eleven_pm_call_log`
-- 修改重點：
-  - 美玲不能全知。她隱約知道浩然碰了非法工作，但不知道鄭泰義眼、回聲網路或迴響 AI。
-  - 家庭記憶要溫暖但不煽情，重點是讓玩家理解浩然的保護動機。
+#### 第 1 幕　公寓與家庭記憶
 
-#### 第 2 幕：東區街道與舊城警署前哨
+- 選讀 `commission_letter` 後，可問劃掉的字。傾聽、施壓、問客戶、收信存入 `letter_response`，交易前各自有一次內心話。第二章查過倉庫回網咖，選擇聯絡家屬時，美玲會記得。略過不影響接案或路線。
+- `family_memory_clip` 是生日晚餐與保護原始備份的註記。選讀後才可問白光。美玲知道家中燈色，無從分辨異常畫面的來源。她沒見過客戶，也不知道企業實驗全貌。
+- 床邊免費檢查取得 `broken_memory_player` 和 `kai_eye_glitch_log`。生日和床邊調查可互換，不先預告黑市、手動喚醒或白光。
+- 美玲指出抽屜底的便條。相簿給 `original_backup_hint`，首答安慰或謹慎分別增加 2 或 1 好感，回看只記得第一次。這是標籤，尚未取得備份內容。
+- `eleven_pm_call_log` 記一通無號碼來電。響一聲是約好的暗號，美玲回撥的是浩然平常用的電話。
 
-- 場景目的：展示制度壓迫與警方拒絕立案。
-- 玩家任務：取得退案紀錄、比對監控空窗。
-- 證據鏈：
-  - `rejected_missing_person_report`
-  - `street_camera_gap`
-- 已接入 story action：
-  - `visit_old_city_police_outpost`
-  - `review_east_district_camera_gap`
-- 修改重點：
-  - 警方不是全員邪惡，而是被企業鑑定、案件量與政治風險壓到麻木。
-  - 監控空窗要指向「有人能改城市資料」，不是單純攝影機壞掉。
+#### 第 2 幕　東區與警署
 
-#### 第 3 幕：深淵酒吧
+- 帶來電前往警署，拿 `rejected_missing_person_report` 回街口查 `street_camera_gap`。號碼單 `old_city_queue_ticket` 可另取。選讀號碼單可查四小時和轉窗，選讀退案通報可查企業風險碼。
+- 23:00 來電、23:04 至 23:11 街口失訊。兩卡都讀後回警署比對，紙上相差四分鐘，兩套時鐘還要校準。公共節點不指認操作人。同步失訊、無署名的遮蔽命令與原檔遭刪要分別驗證。
+- 配電箱只說明供電缺口。第二章可用市政回執檢驗先前的判讀。
 
-- 場景目的：把調查轉成交易壓力。
-- 玩家任務：追查包廂紀錄，與蛇女談 `data_chip`。
-- 證據鏈：
-  - `abyss_receipt`
-  - `stranger_photo`
-  - `masked_client_receipt`
-  - `data_chip`
-- 已接入 story action：
-  - `investigate_abyss_backroom`
-  - `negotiate_snake_data_chip`
-- 分支：
-  - 接受蛇女交易：設定 `accepted_snake_deal`、`black_market_route_opened`、`black_market_compromise_count += 1`
-  - 拒絕蛇女交易：設定 `rejected_snake_deal`、`clinic_route_opened`
-- 修改重點：
-  - 蛇女給的是入口與代價，不是答案。
-  - 接受交易不應立刻壞結局，只是讓第二章從黑市拍賣線開始。
+#### 第 3 幕　深淵酒吧與後室
 
-#### 第 4 幕：Dr. 陳診所
+- 出示收據或回問阿傑取得 `stranger_photo`，在後室分查 `masked_client_receipt` 與 `abyss_surveillance_delay_log`。選讀收據卡是追訂位，現場讀取收據是追結帳與列印時間，兩者分開扣費。
+- 可查終端，或另付 18 侵蝕深入讀取後查交班紙本。核實重送且有監控空窗，便能分開比對兩個七分鐘。後室三分鐘清場另有紀錄。阿傑能證明自己看見的事。更正被迫指認的名字會改變回訪，仍保留施壓事實。
+- 先見蛇女可問商品、問條件或離開。先帶晶片就直接談，讀卡可在交易前後問簽章。`snake_price_heard` 記住暫緩。交副本記 `accepted_snake_deal`，取得黑市入口並留下交易紀錄。拒交記 `rejected_snake_deal`，改追診所。兩者都保留原件，晶片內容尚未全解。
 
-- 場景目的：解釋義眼維修握手協定與潛在後門。
-- 玩家任務：確認播放器與凱義眼同源，取得專業警告。
-- 證據鏈：
-  - `dr_chen_schedule`
-  - `clinic_eye_warning_log`
-- 已接入 story action：
-  - `consult_dr_chen_eye_warning`
-  - `visit_dr_chen_clinic`
-- 修改重點：
-  - Dr. 陳只說技術風險，不揭露完整陰謀。
-  - 義眼規則：核心資訊可信，但畫面可能被凱的記憶缺口污染。
+#### 第 4 幕　陳醫師的診所
 
-#### 第 5 幕：浩然工作室終局推理
+- 有異常紀錄即可去診所。若先把播放器與設備日誌連起來，可在工作室循貼紙打維修專線。見面時接續問症狀。問私活、客戶或緊張的原因各有獨立答覆，共同收在有人問過及交付 `dr_chen_schedule`。
+- 到診所請醫師解讀義眼才拿到 `clinic_eye_warning_log`。匿名病歷與警告各有選讀追問。工作室未接留言 `comm_recording` 配預約表，回診所核對 J-06，只能確認編號對得上。
 
-- 場景目的：整理家庭備份、義眼握手、黑市入口三條證據。
-- 玩家任務：用證據板完成三證據推論，打開第二章路線。
-- 必要推論：
-  - 家庭備份：`family_memory_clip` / `original_backup_hint`
-  - 義眼握手：`kai_eye_glitch_log` / `clinic_eye_warning_log`
-  - 黑市入口：`data_chip` / `masked_client_receipt` / `black_market_entry_hint`
-- 已接入 story action：
-  - `decode_eye_signature`
-  - `reconstruct_hao_ran_motive`
-  - `decode_hao_ran_last_message`
-  - `compile_ch1_three_evidence_inference`
-- 完成條件：
-  - 取得必要證據不等於完成。
-  - 必須透過證據板形成推論，尤其是 `deduced_ch1_three_evidence_gate`。
+#### 第 5 幕　浩然工作室
 
-### 第一章可修改缺口
+- 首次進入取得 `data_chip` 和 `memory_device_log`，不用先去後室。另可用相簿標籤解出 `hao_ran_encrypted_message`。依有無碰播放器、是否讀異常卡產生三種回應。撥給美玲後重看會跳過電話。
+- 章末要持有家庭記憶片段，並在證據板配對義眼警告與遮罩包廂紀錄，得到 `deduced_ch1_three_evidence_gate`。在工作室整理即取得 `black_market_entry_hint`。尚未決定交易就先回酒吧，談妥後再確認方向，寫入 `chapter_1_complete` 和 `chapter_1_route_chosen`。
+- 沒有留言和異常卡補充時只問浩然是否知情。只有留言時追問他想給凱看哪段。只讀異常時追問誰碰過機器。兩者都有才問點名與喚醒是否出自不同的人。還原家庭動機、解讀義眼批次、配對備份提示與留言、選讀包廂紀錄各有附加回應。
+- 不用選讀就能走兩個入口。入口提示的選讀追問留到第二章網咖，依當前路線問簽收或交割。換路保留交易歷史。
 
-| 缺口 | 建議處理 |
-|---|---|
-| 警署前哨、Dr. 陳診所、深淵酒吧後室仍可升級為獨立地點 | 若要強化探索節奏，新增 location scene 與地圖連線 |
-| 第一章路線與第二章條件開場已接入 | `ch2_opening` 讀取 `accepted_snake_deal` / `rejected_snake_deal`；不新增獨立開場 ID |
-| 鷹眼過度使用目前只是警告 | 第二章/第三章要把 `eagle_eye_overuse_count` 轉成記憶污染風險 |
+### 第一章後續觀察
+
+試玩時記錄玩家何時想回公寓、能否說出花掉的一次鷹眼改變了哪場對話，以及如何分辨浩然的指示與機器的紀錄。對照兩種調查順序，檢查地圖提醒和章末推理是否足夠清楚。
 
 ## 第二章：記憶黑市
 
@@ -566,20 +512,27 @@ status: draft-for-editing
 
 ```mermaid
 flowchart TD
-  A["美玲委託信 commission_letter"] --> B["家庭記憶 family_memory_clip"]
-  B --> C["損壞播放器 broken_memory_player"]
-  C --> D["凱義眼異常 kai_eye_glitch_log"]
-  D --> E["Dr. 陳警告 clinic_eye_warning_log"]
-  A --> F["十一點電話 eleven_pm_call_log"]
-  F --> G["警署退案 rejected_missing_person_report"]
-  G --> H["監控空窗 street_camera_gap"]
-  I["深淵收據 abyss_receipt"] --> J["陌生人照片 stranger_photo"]
-  J --> K["遮罩包廂 masked_client_receipt"]
-  K --> L["資料晶片 data_chip"]
-  E --> M["三證據推論 deduced_ch1_three_evidence_gate"]
-  L --> M
-  B --> M
-  M --> N["第二章雙入口"]
+  A["辦公室接案，交付信、工作證、收據"] --> B["生日晚餐，取得家庭片段"]
+  A --> C["檢查播放器，取得義眼異常紀錄"]
+  C --> E["到診所問義眼，取得警告紀錄"]
+  A --> F["十一點來電"]
+  F --> G["警署退案"]
+  G --> H["監控空窗"]
+  A --> J["酒吧出示收據，取得照片"]
+  J --> K["後室，取得遮罩包廂紀錄"]
+  E --> P["警告＋包廂，證據板配對"]
+  K --> P
+  B --> M["持家庭片段且配對完成，到工作室整理"]
+  P --> M
+  A --> L["工作室拾取晶片與設備日誌"]
+  L --> S{"與蛇女談副本"}
+  S -->|交付或拒絕| N["取得入口提示且已表態，回工作室確認方向"]
+  S -->|暫緩| S
+  M --> N
+  N --> R["第二章網咖，黑市或診所入口"]
+  A -.-> T["抽屜便條與相簿標籤"]
+  T -.-> U["工作室留言，影響章末推理"]
+  L -.-> V["另查未接留言，和預約表核對 J-06"]
 ```
 
 ### 第二章證據鏈建議（2026-04-29 歷史提案，含未建立 ID）
@@ -663,9 +616,9 @@ flowchart TD
 - 新增圖片：保存 generated 與 runtime PNG，更新 prompt 記錄與 data reference。
 - 新增旗標：同步 `GameManager.decisions`、`DecisionTracker`、結局條件與測試。
 - 新增地圖：補 scene、background、location ID、connections、測試。
-- 每輪結束：更新 Obsidian `NEON MEMORIES 目前進度與劇情缺口.md`。
+- 進度或缺口有變動時，就地修訂 Obsidian 的 `NEON MEMORIES 目前進度與劇情缺口.md`。版本與測試紀錄只寫在專案 `docs/`。
 
 
 ## 2026-09-09 第二章分流第一批
 
-已接入六事件、兩地圖、兩透明道具與換路／舊檔處理。詳見「2026-09-09 第二章跨章分流製作紀錄」或 docs/chapter_branches_completed_2026_09_09.md。下一批為第三章兩種調查局面與改派資料事件。
+已接入六事件、兩地圖、兩透明道具與換路／舊檔處理。詳見[第二章跨章分流製作紀錄](./chapter_branches_completed_2026_09_09.md)。下一批為第三章兩種調查局面與改派資料事件。

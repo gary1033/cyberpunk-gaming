@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>失蹤的記憶｜第一章劇情與證物路線圖</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162c3e;--sub:#425769;--teal:#08685f;--gold:#93470c;--purple:#5e4788;--rule:#c2cdd0;--paper:#fafaf6}
+body{margin:0;background:#e3e8e8;color:var(--ink);font:16px/1.55 "Microsoft JhengHei","PingFang TC",sans-serif}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#12273b;padding:12px max(16px,calc((100vw - 1210px)/2));position:sticky;top:0;z-index:10}
+nav a,nav button{border:0;font:inherit;color:white;text-decoration:none;background:transparent;padding:6px 11px;border-radius:4px;cursor:pointer}
+nav a[aria-current],nav a:hover,nav button:hover{background:#b3e3d8;color:#102d30}
+nav button{margin-left:auto;font-size:14px}
+article{width:min(1220px,100%);margin:16px auto;background:var(--paper);padding:30px 42px 26px;display:none}
+article.active{display:block}
+header,footer,.split,.start{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+h1,h2,h3,p{margin:0}
+h1{font:700 32px/1.35 "Microsoft JhengHei",sans-serif;letter-spacing:1px}
+h2{font-size:21px;margin:18px 0 9px}
+h3{font-size:18px;line-height:1.5}
+header p{color:var(--teal);font-weight:bold;font-size:13px;letter-spacing:2px}
+header aside{color:var(--sub);text-align:right;font-size:15px;max-width:49%}
+footer{font-size:13px;color:var(--sub);border-top:1px solid var(--rule);padding-top:10px;margin-top:19px}
+footer b{letter-spacing:1.4px;white-space:nowrap}
+.grid,.row,.chain{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box,.start,.lane,.note{padding:13px 18px;border:1px solid var(--rule);border-radius:7px;background:white}
+.start{background:var(--ink);color:white;border:none;padding:12px 20px}
+.start b{color:#99e0ce;font-size:18px}
+.lane{padding:0;overflow:hidden}
+.lane h3{padding:9px 16px;background:var(--ink);color:white}
+.lane>div{padding:12px 16px}
+.lane p{min-height:50px}
+.lane .result{display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule);background:#e7f3ef;color:var(--teal);min-height:86px}
+.result img{height:59px;width:62px;object-fit:contain}
+.result b{display:block;font-size:19px}
+small,.muted{font-size:14px;color:var(--sub)}
+b{font-weight:700}
+.aqua{border-color:#94c6ba;background:#e7f3ef;color:var(--teal)}
+.amber{border-color:#e1bc97;background:#fff1dd;color:var(--gold)}
+.violet{border-color:#c3b4da;background:#f2edf9;color:var(--purple)}
+.strong{color:var(--teal);font-weight:bold}
+.cost{color:var(--gold);font-weight:bold}
+.link{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.flow{display:flex;align-items:center;justify-content:center;gap:20px;padding:7px 0;font-weight:bold;color:var(--sub)}
+.flow:before,.flow:after{content:"";height:1px;background:var(--rule);flex:1}
+.flow:before{background:linear-gradient(to left,var(--rule),transparent)}
+.flow:after{background:linear-gradient(to right,var(--rule),transparent)}
+.trunk{height:26px;display:grid;place-items:center;color:var(--teal);line-height:1;font-size:20px}
+.fork{height:29px;margin:0 16.66%;position:relative}
+.fork:before{content:"";position:absolute;top:13px;bottom:0;left:0;right:0;border:2px solid #738c91;border-bottom:0;border-radius:6px 6px 0 0}
+.fork:after{content:"";position:absolute;top:0;height:100%;left:calc(50% - 1px);width:2px;background:#738c91}
+.merge{transform:rotate(180deg)}
+.half{margin:0 25%}
+.half:after{height:14px}
+.center{text-align:center}
+.note{background:#eff2f3;border:0;border-left:4px solid #74929d;border-radius:0}
+.row{grid-template-columns:1fr 1.06fr 1fr;gap:29px;align-items:stretch;margin:9px 0}
+.row>*{position:relative;display:flex;justify-content:center;flex-direction:column;min-height:70px}
+.row>*+*:before{content:'→';position:absolute;left:-26px;top:calc(50% - 16px);font-size:20px;color:#476672}
+.chain{gap:12px}
+.chain .box{padding:12px 15px}
+.box p,.result p{margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;background:#233d50;color:white;font-weight:600}
+td,th{padding:6px 12px;border-bottom:1px solid #d5dcde;vertical-align:middle}
+tbody tr:nth-child(odd){background:#f0f3f2}
+tbody tr.hit{background:#dcf1e8;color:#085849}
+.compact td{padding:3px 10px;font-size:15px}
+.compact th{padding:5px 10px}
+.compact td:first-child{font-weight:bold;white-space:nowrap}
+.search{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+input{padding:8px 12px;font:inherit;border:1px solid #74868e;border-radius:4px;width:min(430px,70%)}
+#empty{padding:12px 0}
+.jump{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.jump a{color:var(--teal)}
+@media screen and (max-width:830px){
+article{padding:20px;margin:0 auto}nav{position:static;padding:8px;gap:2px}nav a{font-size:14px;padding:5px 7px}
+header,footer,.start,.split{display:block}header aside{text-align:left;max-width:none;margin-top:7px}
+.grid,.row,.chain{grid-template-columns:1fr;gap:9px}.row{gap:25px;margin-bottom:20px}.row>*+*:before{content:'↓';top:-29px;left:50%}
+h1{font-size:25px}.fork{display:none}.grid,.start,.note,.box{margin-top:8px}.row .box{margin:0}
+.table{overflow:auto}table{min-width:745px}footer b{display:block}.flow{gap:8px;text-align:center}
+}
+@page{size:1280px 994px;margin:0}
+@media print{
+body{background:var(--paper);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+article,article.active{display:block;break-after:page;margin:0 auto;width:100%;padding:34px 54px 20px}article:last-child{break-after:auto} article{min-height:982px;position:relative} footer{position:absolute;left:54px;right:54px;bottom:24px}
+nav,.search,.jump,#empty{display:none!important}tr[hidden]{display:table-row!important}a{color:inherit;text-decoration:none}
+}
+</style>
+<nav aria-label="路線圖目錄">
+<a href="#main">主線總圖</a><a href="#snake">蛇女與章末</a><a href="#family">家庭與警署</a><a href="#bar">阿傑與監控</a><a href="#evidence">查證物</a><a href="#pairs">查配對</a>
+<button onclick="window.print()">列印全部</button>
+</nav>
+<main>
+<article id="main" class="active">
+<header><div><p>NEON MEMORIES　／　第一章</p><h1>失蹤的記憶・主線路線圖</h1></div><aside>美玲的弟弟浩然失蹤三天。凱從一段生日影像、一台改裝播放器，追到一筆隱去付款人姓名的包廂交易。</aside></header>
+<div class="start"><b>偵探辦公室　｜　接下美玲的委託</b><span>取得委託信、工作證、深淵酒吧收據。缺件可回辦公室整理委託袋。</span></div>
+<div class="fork"></div>
+<div class="grid">
+<section class="lane"><h3>美玲的公寓　／　生日晚餐</h3><div><p>持委託信，從「調查」回放家庭記憶。浩然替美玲移動蠟燭，畫面裡藏著警告。</p></div><div class="result"><img src="../assets/sprites/items/family_memory_clip.png" alt=""><div><small>持有即可</small><b>家庭記憶片段</b></div></div></section>
+<section class="lane"><h3>公寓 → 東區街道 → Dr. 陳診所</h3><div><p>按 E 找床邊播放器，免費檢視取得鷹眼異常紀錄。進診所後，請陳醫師解讀義眼握手。</p></div><div class="result"><img src="../assets/sprites/items/clinic_eye_warning_log.png" alt=""><div><small>證據板配對 · 第一張</small><b>Dr. 陳的義眼警告紀錄</b></div></div></section>
+<section class="lane"><h3>深淵酒吧 → 酒吧後室</h3><div><p>向阿傑出示收據或事後回問，拿到陌生人的全息照片。進後室調查包廂付款紀錄。</p></div><div class="result"><img src="../assets/sprites/items/masked_client_receipt.png" alt=""><div><small>證據板配對 · 第二張</small><b>遮罩客戶包廂紀錄</b></div></div></section>
+</div>
+<div class="fork merge"></div>
+<div class="box aqua center"><h3>Tab 證據板　｜　把「義眼警告紀錄」和「遮罩客戶包廂紀錄」連在一起</h3>持有家庭記憶片段，再完成這組配對，就能在工作室整理三份線索。配對免費，兩張卡的先後順序皆可。</div>
+<div class="trunk">↓</div>
+<div class="grid two">
+<div class="box"><h3>東區街道 → 浩然的工作室</h3>首次進門會拾到加密的數據晶片和設備使用紀錄。可以提早來拿晶片，再去見蛇女。</div>
+<div class="box amber"><h3>深淵酒吧　｜　決定晶片副本的去向</h3>交出副本或明確拒絕，原件都留在凱手上。若暫緩，回到酒吧談妥後再到工作室整理。</div>
+</div>
+<div class="fork half merge"></div>
+<div class="start"><b>回工作室　｜　整理家庭備份、義眼握手與黑市入口</b><span>取得「記憶黑市入口提示」，依交易結果確認方向。</span></div>
+<div class="fork half"></div>
+<div class="grid two">
+<div class="box amber center"><h3>交出副本 → 黑市線</h3>第二章從比特風暴網咖出發，追到拍賣交割後室。</div>
+<div class="box violet center"><h3>拒絕交易 → 診所線</h3>第二章從比特風暴網咖出發，追到離線轉介等候站。</div>
+</div>
+<div class="flow">開地圖選「前往下一章」　·　兩條路都可保留全部 8 次鷹眼讀取</div>
+<footer><span>上方三條調查線可交錯進行。箭頭表示前置關係，跨區移動可經東區街道轉往目的地。</span><b>V0.23　／　01</b></footer>
+</article>
+<article id="snake">
+<header><div><p>第一章　／　交易與推理</p><h1>第一次見蛇女，手上有晶片嗎？</h1></div><aside>見面順序決定她怎麼開場。帶著晶片正式談判時，才決定第二章的起始路線。</aside></header>
+<div class="grid two">
+<div class="box"><h3>先到酒吧　｜　有收據，還沒有晶片</h3><p>選「與蛇女探口風」。先聽商品介紹、直接問條件，或離席。說好去找、拒絕跑腿或提早離開，帶晶片回來時她會記得你上次的態度。</p></div>
+<div class="box"><h3>先到工作室　｜　帶晶片初見</h3><p>直接選「與蛇女談資料晶片交易」。她先把讀取器推回給凱，說明自己只拿副本。先讀晶片卡，還能當面追問螺旋簽章。</p></div>
+</div>
+<div class="fork half merge"></div>
+<div class="start"><b>酒吧卡座　｜　晶片在手，正式開價</b><span>問過委託信壓痕，凱會記起公寓裡的選擇。拒絕跑腿仍可成交。</span></div>
+<div class="fork"></div>
+<div class="grid">
+<div class="box amber"><h3>交出副本 → 黑市拍賣</h3><p>蛇女拿副本去問價，凱換得拍賣入口。副本有轉手風險，後續公開案情時要交代這筆交易。</p></div>
+<div class="box violet"><h3>拒絕交易 → 診所轉介</h3><p>由陳醫師提供離線轉介方向，從遭退回的求助追查去向。晶片原件仍可拿來配對。</p></div>
+<div class="box"><h3>暫緩 → 可再談</h3><p>回來只重申價格。工作室可先取入口提示，談妥後再回去確認路線。</p></div>
+</div>
+<h2>凱在工作室能推到哪一步？</h2>
+<div class="table"><table><thead><tr><th>本周目的調查進度</th><th>章末會出現的推理</th><th>判定方式</th></tr></thead><tbody>
+<tr><td>無留言，也沒讀異常卡</td><td>外部設備能喚醒義眼。浩然知道嗎？</td><td>基本說法</td></tr>
+<tr><td>只有留言</td><td>浩然點名讓凱看播放器。想讓他看哪段？</td><td>免費</td></tr>
+<tr><td>只讀異常卡</td><td>留下手動喚醒痕跡。還有誰碰過機器？</td><td>花 1 次</td></tr>
+<tr><td>有留言，也讀過異常卡</td><td>點名凱和手動喚醒，可能出自不同的人。</td><td>花 1 次</td></tr>
+<tr><td>家庭片段配播放器／異常紀錄配晶片</td><td>回工作室分別查保護備份的動機、義眼出廠批次。</td><td>各自可疊加，免費</td></tr>
+<tr><td>已選讀遮罩客戶包廂紀錄</td><td>確認付款人透過回聲網路借用臨時身分，真名仍未知。</td><td>可疊加，花 1 次</td></tr>
+</tbody></table></div>
+<h2>進入第二章之後</h2>
+<div class="note">比特風暴網咖可在交接前換路，副本交易仍留紀錄。選讀入口提示可問拍賣交割或轉介簽收，不影響入場資格。公開、交易與記憶結局還取決於後續救援、取證和選擇。</div>
+<footer><span>黑市和診所各實跑一局。只做一組配對，兩條路都保留 160 能量進入第二章。</span><b>V0.23　／　02</b></footer>
+</article>
+<article id="family">
+<header><div><p>第一章　／　公寓・工作室・警署</p><h1>浩然留了什麼給美玲和凱？</h1></div><aside>同一件證物可以用來配對，也可以另外選讀。配對免費，選讀證據卡與部分現場掃描會使用次數。</aside></header>
+<h2>從美玲的委託信出發</h2>
+<div class="row">
+<div class="box"><b>公寓 → 開上鎖抽屜</b>美玲提醒看底面。便條指向相簿。</div>
+<div class="box"><b>翻相簿 → 原始記憶備份提示</b>安慰或謹慎都能拿標籤。只計首次回答。</div>
+<div class="box aqua"><b>工作室 → 解讀加密留言</b>還沒碰過播放器就回公寓。碰過則追查義眼反應。留言沒有給出地址。</div>
+</div>
+<div class="row">
+<div class="box"><b>公寓 → 回放家庭記憶片段</b>得知浩然替美玲錄下生日晚餐。</div>
+<div class="box amber"><b>選讀家庭記憶片段 · 1 次</b>影像裡有一幀不屬於餐桌燈的白光。</div>
+<div class="box violet"><b>回公寓 → 問美玲餐桌上的白光</b>保留來源未明的判斷。美玲在結案回訪會記得這次談話。</div>
+</div>
+<div class="note"><b>問委託信壓痕 · 1 次</b>　公寓可傾聽、施壓、問客戶或收起信。交易前凱會想起這次選擇。第二章查過倉庫，回網咖打給美玲，她也記得。另持相簿標籤與日記，可查未寄出備份，另花 1 次。</div>
+<h2>床邊播放器還能引出三段工作室調查</h2>
+<div class="grid">
+<div class="box"><b>家庭記憶片段 ＋ 損壞播放器</b><p class="strong">↓ 還原浩然的家庭動機</p>他想保護美玲的備份。其他私活的動機仍得問他本人。</div>
+<div class="box"><b>鷹眼異常紀錄 ＋ 數據晶片</b><p class="strong">↓ 比對鷹眼異常訊號</p>共用的回聲簽章把線索帶回凱的義眼出廠批次。</div>
+<div class="box"><b>損壞播放器 ＋ 設備使用紀錄</b><p class="strong">↓ 撥維修專線核對協定</p>另須有異常紀錄。先打電話，見面時醫師會接著問。警告卡要到診所拿。</div>
+</div>
+<h2>十一點的來電，和監控空窗有關嗎？</h2>
+<div class="row">
+<div class="box"><b>公寓 → 查最後一通電話</b>取得十一點未接來電紀錄，經東區街道前往舊城警署前哨。</div>
+<div class="box"><b>警署 → 查美玲被退回的報案</b>取得被退回的失蹤通報。另可檢視濕掉的等候號碼單。</div>
+<div class="box"><b>回東區街道 → 比對監控空窗</b>持有退案通報，查街口監控桿，取得東區監控空窗。</div>
+</div>
+<div class="box amber"><b>選讀「十一點未接來電紀錄」與「東區監控空窗」共 2 次 → 回警署並排核對</b><p>來電 23:00，街口失訊 23:04 至 23:11。表面差四分鐘，兩邊時鐘仍待校準。趙明後續分開申請通聯和錄影，沒有直接認定誰掛掉電話。</p></div>
+<footer><span>換章前，地圖會提示能回哪裡追問。跨章可查閱已保存的卡片與掃描，第一章地點的對話需在當章觸發。</span><b>V0.23　／　03</b></footer>
+</article>
+<article id="bar">
+<header><div><p>第一章　／　深淵酒吧・東區街道</p><h1>七分鐘的收據，三分鐘的清場</h1></div><aside>向阿傑要照片可以免費進後室。若想知道他願意為什麼作證，才需要查吧台的收據。</aside></header>
+<div class="start"><b>美玲交付深淵酒吧的收據</b><span>點酒再問或直接問人，都能出示收據。先環顧或含糊詢問，可用「拿收據回問阿傑」補取照片。</span></div>
+<div class="fork"></div>
+<div class="grid">
+<div class="box aqua"><h3>出示收據　／　免費</h3><p>拿到照片 → 進後室 → 調查遮罩客戶包廂紀錄。另查監控延遲紀錄，兩者配對可推到付費清場的三分鐘。</p></div>
+<div class="box amber"><h3>現場掃收據　／　1 次</h3><p>列印與結帳差七分鐘。可懷疑終端延遲、阿傑記錯、監控清場，或暫時保留判斷。下方兩條路都能查清原因。</p></div>
+<div class="box"><h3>選讀收據卡　／　另 1 次</h3><p>「查包廂預約碼」讓阿傑補充訂位方式。若要問七分鐘的證詞，仍須現場查結帳與列印時間。</p></div>
+</div>
+<div class="flow">從現場的七分鐘紀錄繼續查</div>
+<div class="grid two">
+<div class="box"><h3>查終端重送紀錄　／　無額外成本</h3>確認是斷線重送。若想憑七分鐘指認客人，凱會停下來質疑這個推論，仍可重查。</div>
+<div class="box"><h3>深入讀取 → 拿序號查交班紙本　／　侵蝕另加 18</h3>拿到重送序號後還要核對紙本。一旦核實終端或紙本，深入讀取會關閉。這條查法不再扣一次能量。</div>
+</div>
+<div class="fork half merge"></div>
+<div class="box center aqua"><b>核實重送 → 帶結果詢問阿傑</b><br>另持東區監控空窗，可分開核對街口失訊和收據晚印的兩個七分鐘。已查後室延遲紀錄，才會補上三分鐘清場。</div>
+<div class="fork"></div>
+<div class="grid">
+<div class="box"><h3>自願核對</h3><p>只證實機器延遲。趙明能附上提問過程，阿傑願意再對帳。</p></div>
+<div class="box"><h3>施壓指認</h3><p>凱先寫了猜測的名字。本章撤回後，阿傑願再給帳本看，仍拒絕作證。施壓經過會留下。</p></div>
+<div class="box"><h3>只留時間差／稍後再問</h3><p>前者結束訪談，只保留機器紀錄。後者保留回來再問的機會。</p></div>
+</div>
+<h2>東區配電箱　／　獨立現場掃描，花 1 次</h2>
+<div class="note">停電只覆蓋部分監控缺口。可分開記錄兩套時鐘、先列人為嫌疑，或保存後再判讀。第二章進市政離線檔案室，前者會把紙本當作第三個來源，後者會修正「僅憑時差就能指認刪片」的推論。</div>
+<footer><span>普通首次讀取扣 20 能量，侵蝕加 3。收據再做深入讀取，這一串操作合計加 21 侵蝕。休整只補行動力。</span><b>V0.23　／　04</b></footer>
+</article>
+<article id="evidence">
+<header><div><p>第一章　／　證據庫索引</p><h1>拿到這件證物後，可以去哪裡？</h1></div><aside>23 件可取得的證物中，有 15 張卡可另外選讀。<br>最後一欄每張首次花 1 次。破折號表示該卡沒有付費補充。</aside></header>
+<div class="search"><input id="q" type="search" aria-label="查詢證物或人物" placeholder="輸入證物、地點或人名，例如「阿傑」"><span id="count" aria-live="polite"></span></div>
+<div class="table"><table class="compact"><thead><tr><th>遊戲內證物名稱</th><th>哪裡拿</th><th>可接續的調查或推理</th><th>鷹眼選讀內容</th></tr></thead><tbody id="list">
+<tr><td>美玲的委託信</td><td>辦公室・美玲交付／整理委託袋</td><td>公寓各項調查</td><td>壓痕 → 公寓四種回應</td></tr>
+<tr><td>浩然的工作證</td><td>辦公室・美玲交付／整理委託袋</td><td>得知工作室地址，經東區街道前往</td><td>—</td></tr>
+<tr><td>深淵酒吧的收據</td><td>辦公室・美玲交付／整理委託袋</td><td>問阿傑拿照片、探蛇女口風、現場掃描</td><td>預約碼 → 問阿傑訂位</td></tr>
+<tr><td>家庭記憶片段</td><td>公寓・回放生日晚餐</td><td>持有供章末推理；配對播放器可還原動機</td><td>白光 → 回問美玲</td></tr>
+<tr><td>損壞的記憶播放器</td><td>公寓・鷹眼找床邊播放器，免費檢視</td><td>與家庭片段或設備紀錄配對</td><td>工作室核對維修請求</td></tr>
+<tr><td>凱的鷹眼異常紀錄</td><td>公寓・播放器自動回傳</td><td>開診所；與晶片配對查異常訊號</td><td>手動喚醒 → 章末推理</td></tr>
+<tr><td>浩然抽屜裡的維修便條</td><td>公寓・調查上鎖抽屜</td><td>翻查家庭相簿</td><td>—</td></tr>
+<tr><td>原始記憶備份提示</td><td>公寓・憑維修便條翻相簿</td><td>解工作室留言；第二章可查未寄出備份</td><td>—</td></tr>
+<tr><td>十一點未接來電紀錄</td><td>公寓・查最後一通電話</td><td>開警署前哨，查退案與號碼單</td><td>與空窗卡同讀 → 回警署</td></tr>
+<tr><td>舊城警署等候號碼單</td><td>警署・查看濕掉的號碼單</td><td>與退案通報配對，核對等候過程</td><td>四小時 → 查轉窗紀錄</td></tr>
+<tr><td>被退回的失蹤通報</td><td>警署・查詢美玲的報案</td><td>回東區街道比對監控空窗</td><td>企業風險碼 → 問經手人</td></tr>
+<tr><td>東區監控空窗</td><td>東區街道・憑退案通報查監控</td><td>配對退案通報；與來電卡都選讀後可追問</td><td>未署名的遠端遮蔽指令</td></tr>
+<tr><td>Dr. 陳的預約紀錄</td><td>診所・初遇陳醫師</td><td>配通訊錄音，回診所問 J-06</td><td>—</td></tr>
+<tr><td>Dr. 陳的義眼警告紀錄</td><td>診所・請陳醫師解讀義眼握手</td><td>必配遮罩客戶包廂紀錄，解鎖章末推理</td><td>回診所查覆寫警告</td></tr>
+<tr><td>匿名記憶污染病歷</td><td>診所・翻查匿名病歷</td><td>配對義眼警告，核對相似病例</td><td>問陳醫師白光的時間</td></tr>
+<tr><td>記憶提取設備使用紀錄</td><td>工作室・進門查看設備</td><td>配對播放器，可聯絡陳醫師；亦可配晶片</td><td>—</td></tr>
+<tr><td>加密的數據晶片</td><td>工作室・進門拾取桌腳下晶片</td><td>與蛇女談副本；可比對義眼訊號</td><td>螺旋簽章 → 問蛇女</td></tr>
+<tr><td>浩然留給美玲的加密留言</td><td>工作室・憑備份提示解讀留言</td><td>與異常卡共同影響章末推理</td><td>—</td></tr>
+<tr><td>損壞的通訊錄音</td><td>工作室・離線終端的未接留言</td><td>配預約紀錄，核對 J-06 編號</td><td>—</td></tr>
+<tr><td>陌生人的全息照片</td><td>酒吧・出示收據或回問阿傑</td><td>開後室，調查包廂付款與監控</td><td>—</td></tr>
+<tr><td>遮罩客戶包廂紀錄</td><td>後室・調查遮罩客戶包廂紀錄</td><td>必配義眼警告，解鎖章末推理</td><td>臨時身分 → 章末推理</td></tr>
+<tr><td>深淵酒吧監控延遲紀錄</td><td>後室・調閱包廂監控延遲紀錄</td><td>配對包廂紀錄，查三分鐘清場</td><td>問阿傑誰能用清場權限</td></tr>
+<tr><td>記憶黑市入口提示</td><td>工作室・整理三份核心線索</td><td>依晶片交易結果選路，未定則回酒吧</td><td>第二章網咖追問接收欄</td></tr>
+</tbody></table></div>
+<p id="empty" hidden>找不到符合的項目，試試「公寓」、「收據」或「晶片」。</p>
+<footer><span>選讀用 Tab 證據板。按 I 可免費回看這一局已取得的物證、來源和掃描紀錄。現場收據與配電箱掃描各自另計。</span><b>V0.23　／　05</b></footer>
+</article>
+<article id="pairs">
+<header><div><p>第一章　／　證據板</p><h1>15 組可完成的證據配對</h1></div><aside>按 Tab 後依序選兩張卡，先後皆可。綠底是章末必配的一組。表中前四組可接續工作室調查。</aside></header>
+<div class="table"><table><thead><tr><th>第一張卡</th><th>第二張卡</th><th>連線後的結論或下一步</th></tr></thead><tbody>
+<tr class="hit"><td>Dr. 陳的義眼警告紀錄</td><td>＋　遮罩客戶包廂紀錄</td><td>工作室 → 再持有家庭記憶片段，就可整理章末推理。</td></tr>
+<tr><td>家庭記憶片段</td><td>＋　損壞的記憶播放器</td><td>工作室 → 還原家庭動機，章末補述浩然保護美玲。</td></tr>
+<tr><td>損壞的記憶播放器</td><td>＋　記憶提取設備使用紀錄</td><td>工作室 → 持異常紀錄聯絡陳醫師，追問播放器協定。</td></tr>
+<tr><td>凱的鷹眼異常紀錄</td><td>＋　加密的數據晶片</td><td>工作室 → 比對鷹眼異常訊號，追到凱的義眼批次。</td></tr>
+<tr><td>美玲的委託信</td><td>＋　浩然的工作證</td><td>核對委託對象與職業。工作室地址由開場對話或委託袋提供。</td></tr>
+<tr><td>深淵酒吧的收據</td><td>＋　陌生人的全息照片</td><td>確認包廂會面。取得照片就能去後室。</td></tr>
+<tr><td>加密的數據晶片</td><td>＋　記憶提取設備使用紀錄</td><td>確認設備用途值得追查。持有晶片就能議價。</td></tr>
+<tr><td>原始記憶備份提示</td><td>＋　浩然留給美玲的加密留言</td><td>核對備份座標和留言，辨別保管與使用權。</td></tr>
+<tr><td>十一點未接來電紀錄</td><td>＋　被退回的失蹤通報</td><td>勾連失聯、求救與拒絕受理的時間。</td></tr>
+<tr><td>被退回的失蹤通報</td><td>＋　東區監控空窗</td><td>核對退案與監控缺口，發現調查受阻。</td></tr>
+<tr><td>遮罩客戶包廂紀錄</td><td>＋　陌生人的全息照片</td><td>指向同場交易。黑市起始路線另看是否交出晶片副本。</td></tr>
+<tr><td>舊城警署等候號碼單</td><td>＋　被退回的失蹤通報</td><td>核對美玲報案被拖延的經過。</td></tr>
+<tr><td>匿名記憶污染病歷</td><td>＋　Dr. 陳的義眼警告紀錄</td><td>相似症狀出現在多名患者身上，患者身分仍待查。</td></tr>
+<tr><td>深淵酒吧監控延遲紀錄</td><td>＋　遮罩客戶包廂紀錄</td><td>對上包廂付款與三分鐘的監控清場。</td></tr>
+<tr><td>損壞的通訊錄音</td><td>＋　Dr. 陳的預約紀錄</td><td>診所 → 問陳醫師 J-06 代表什麼，編號不能證明來電者身分。</td></tr>
+</tbody></table></div>
+<h2>拿到配對結果，再找當事人</h2>
+<div class="note">工作室離線終端有兩段不同的留言。只要調查未接留言，就能取得 J-06 錄音。相簿標籤開的是另一封留給美玲的話，兩條線可以分開走。</div>
+<div class="jump"><a href="../scripts/data/case_data.gd">地點與調查條件</a><a href="../scripts/data/dialogue_data.gd">對話與證物來源</a><a href="../scripts/gameplay/evidence_board.gd">配對與推論</a><a href="../scripts/data/evidence_data.gd">證據卡資料</a><a href="../scripts/core/game_manager.gd">跨章與結局判定</a></div>
+<footer><span>核對版本 V0.23　·　2026-12-12　·　地點與配對依遊戲資料整理。Godot 實跑兩條零消耗主線，另以一局取得 23 件證物、完成 15 組配對並跨章。</span><b>NEON MEMORIES　／　06</b></footer>
+</article>
+</main>
+<script>
+const tabs = [...document.querySelectorAll('nav a')];
+const pages = [...document.querySelectorAll('article')];
+function showPage(){
+  const selected = tabs.find(tab => tab.hash === location.hash) || tabs[0];
+  for(const tab of tabs){
+    if(tab === selected) tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  }
+  for(const page of pages) page.classList.toggle('active','#'+page.id === selected.hash);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showPage);
+showPage();
+const field = document.getElementById('q');
+const rows = [...document.querySelectorAll('#list tr')];
+function search(){
+  const query = field.value.trim().toLowerCase();
+  let visible = 0;
+  for(const row of rows){
+    row.hidden = !row.textContent.toLowerCase().includes(query);
+    if(!row.hidden) visible++;
+  }
+  document.getElementById('count').textContent = visible+' / '+rows.length+' 件';
+  document.getElementById('empty').hidden = visible > 0;
+}
+field.addEventListener('input',search);
+search();
+</script>
+</html>
