@@ -1,0 +1,67 @@
+{
+  "version": "0.9",
+  "date": "2026-11-02",
+  "scope": "First-batch onboarding and UI; unlimited evidence pairing",
+  "full_suite": {
+    "log": "full-suite.log",
+    "exit_code": 0,
+    "passed": 963,
+    "failed": 0,
+    "warnings": 0,
+    "phases": "all passed"
+  },
+  "gpu": {
+    "log": "gpu.log",
+    "exit_code": 0,
+    "assertions": 551,
+    "sizes": [
+      "1280x720",
+      "854x480",
+      "390x844"
+    ],
+    "font_steps": [
+      0,
+      2
+    ],
+    "native_fullscreen_quit": true,
+    "audio_driver": "Dummy",
+    "screenshots": 23
+  },
+  "eagle_eye": {
+    "log": "eagle-eye.log",
+    "checks": 171,
+    "failures": 0
+  },
+  "final_seven_routes": {
+    "log": "seven-exit.log",
+    "exit_code": 0,
+    "warning_error_leak_messages": false,
+    "note": "Independent rerun after test-only audio teardown update; isolated save directory."
+  },
+  "exported": false,
+  "distributed_package_remains": "V0.8",
+  "commit_or_push": false,
+  "not_verified": [
+    "new-player comprehension",
+    "physical mobile device",
+    "browser export",
+    "human audio listening"
+  ],
+  "source_sha256": {
+    "project.godot": "800cf7dbd38d30c6031b944055b65c639e3242dca15a5bd774daa27adc1c9650",
+    "export_presets.cfg": "ca6d9e52ddcc5c43df11fbd2d4674fe7c8aa86b5ec86625e70699c7b866f755d",
+    "scenes/main_menu.tscn": "1ba75bd842234b5954ff232ef483ac906da6a82b43791ba79867e42a482fd36d",
+    "scripts/core/game_manager.gd": "3379a60039bee5cc71a6b11945942935bbf7fa930ee86d63b6b0a5f83ab1fcf1",
+    "scripts/data/case_data.gd": "def3fb071d07c0fff9d1086464c43397b8a3b4ca70aa91ec00c4d431109d43b3",
+    "scripts/data/dialogue_data.gd": "dc3de8eb2c7484043c8fd680eb6bd010b0e59aca831df12532d7d2fb5d1d8ae0",
+    "scripts/gameplay/augmented_vision.gd": "1d9a37313e2ac2da57563985901733481dd7d307f83f69041d717b66a66b03e0",
+    "scripts/gameplay/dialogue_system.gd": "5413383dc9f376ef474bac1e66af7f4c07bbc491e7c07396bf8df4cf96e6e716",
+    "scripts/ui/location_base.gd": "5a0346156e6321de241336982fff8d449f75553490d55343810218e40228178a",
+    "scripts/ui/main_menu.gd": "4a4f4653cf708343b069ff7e1e1e0f5190b1efe6eae7e5a7e9e041123b5f5698",
+    "scripts/ui/tutorial.gd": "dc21042e4bd75c3926d02c31d64c327d24dc803c264fa8fd81c543f68ed06553",
+    "tests/test_data_integrity.py": "93c8fbfb7316e990ea95808b474cea0a1528fd58841f613b889722ef50f807af",
+    "tests/test_playthrough.gd": "6851ba10321e5f4105700477e08d231440ed275db3deeea16b50e94217ec5ab9",
+    "tests/test_eagle_eye_branches.gd": "0cb8587517a86eceba7fd3611d0f41764eb36a25aee76f38440277497e22f403",
+    "tests/test_onboarding.gd": "7a5fd424115187086823fbe79c0a2c09111babe6aa867fbb1961451fc6797aea"
+  }
+}

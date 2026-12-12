@@ -1,0 +1,92 @@
+Godot 4.6.1 stable | --audio-driver Dummy | separate APPDATA profiles
+
+Full bash tests/run_tests.sh prior to receipt UI and contact follow-up refinements
+suite.log: Results: 980 passed, 0 failed, 0 warnings | ALL PHASES PASSED
+final_suite.log: Results: 980 passed, 0 failed, 0 warnings | ALL PHASES PASSED
+
+Final code | tests/test_data_integrity.py, all groups run separately
+Source checks through test_story_text_consistency plus core flags, physical receipt and chapter one clues.
+FINAL_SELECTION passed=945 failed=0 warnings=0
+Inlined grant source check: 56 of 56 with evidence_source. OK (1)
+
+chapter_and_ending_playthrough
+  [OK] Seven real new-game paths, both chapter-two routes, A1/A2, three entrances and save/load passed
+REG_PLAY passed=1 failed=0 warnings=0
+
+hq_freedom_playthrough
+  [OK] 18 new-game freedom routes: earned entrances, both objective orders, all endings and retained consequences
+REG_FREEDOM passed=1 failed=0 warnings=0
+
+dialogue_layout
+  [OK] Menu background ignores native texture minimum size
+  [OK] Dialogue layout: readable prompts, three visible choices, fourth scrollable on desktop/mobile
+dialogue_pagination
+  [OK] All dialogue: complete sentences, lossless pages, stable wrapping and single-touch advance
+investigation_flow
+  [OK] Opening/revisits/branch isolation/hypothesis repair/board input/save migration pass
+v04_experience
+  [OK] Memory inquiry, read-only history, settings, ending CG, SFX and rest checks pass
+v05_save_branches
+  [OK] V0.5 manual slots, overwrite cancellation, checkpoint recovery, contact methods and clean exit pass
+tutorial
+  [OK] Controls describe actual eagle-eye investigation
+  [OK] Tutorial invitation, pages, pause, practice and save restoration pass
+onboarding
+  [OK] Onboarding choices, scan consent/cancel/replay, legacy saves, unlimited pairs, responsive controls and quit pass
+REG_LAYOUT passed=9 failed=0 warnings=0
+
+energy_hud
+  [OK] Fixed energy chassis is 512x96 RGBA, transparent, and copied to source/runtime
+  [OK] Energy HUD runtime: 0-10 states, finite scans, migration, free observation and visibility passed
+eagle_eye_branch_runtime
+  [OK] Eagle eye: scan costs, saved results, branching outcomes, scene markers and evidence readings
+bgm_playback
+  [OK] BGM hash and recording license recorded: Welcome Mix
+  [OK] BGM hash and recording license recorded: Night Club Chill
+  [OK] BGM hash and recording license recorded: Strange Experiments
+  [OK] BGM hash and recording license recorded: 偵探辦公室
+  [OK] BGM hash and recording license recorded: 公寓生日回憶
+  [OK] BGM hash and recording license recorded: 酒吧後室
+  [OK] BGM hash and recording license recorded: EmptyCity
+  [OK] BGM hash and recording license recorded: Unsolved Investigation
+  [OK] BGM hash and recording license recorded: First Light Particles
+  [OK] BGM hash and recording license recorded: Pondering the Cosmos
+  [OK] BGM runtime: real scenes, looping, rapid switching, stop and volume passed
+audio_atmosphere
+  [OK] Atmosphere source/runtime hashes, licenses and peak headroom match
+  [OK] Atmosphere loops/travel, live mute, erosion consent, endings and shutdown pass
+chapter_one_story
+  [OK] Chapter one knowledge, return visits, optional evidence and chapter two callbacks
+kai_status
+  [OK] Kai status pause/resume, two meters, attributed history, legacy saves and erosion reactions pass
+player_feedback
+  [OK] Esc pause/save, dialogue resume, padded layout and continuous volume pass
+pause_and_resume
+  [OK] Pause focus, touch input, save validation, scan checkpoints, reflow and ending audio pass
+erosion
+  [OK] Erosion thresholds, rest/save/replay, consent and two earned critical playthroughs pass
+runtime_asset_loading
+  [OK] Runtime assets: PCK remaps, resource reuse, raw PNG, missing/wrong types and optional audio
+asset_storage_manifest
+  [OK] Asset storage: 174 files, source hashes, original archives and preview links
+retired_resources_removed
+  [OK] Retired prototypes, duplicate artwork, energy variants and rejected audio remain removed
+REG_EXTRA passed=24 failed=0 warnings=0
+
+Covered 68 test functions from main() and its inline handoff check.
+Final total 981 passed, 0 failed, 0 warnings. The two full runs and the final rerun overlap. Do not sum these results.
+
+play routes: 7
+black_market | ending_b_grey_deal | 2
+clinic | ending_a_justice | 2
+clinic | ending_c_memory_rebirth | 3
+freedom routes: 18
+black_market | ending_b_grey_deal | 6
+clinic | ending_a_justice | 6
+clinic | ending_c_memory_rebirth | 6
+
+DIALOGUE_LAYOUT_PASS: checks=1308 failures=[]
+DIALOGUE_PAGINATION_PASS: checks=14650 entries=2427 choices=873 forced=0
+INVESTIGATION_FLOW_PASS: assertions=1922; opening/revisit/branches/hypotheses/legacy/board input
+Route index checked against the 23 card names, 15 pairs, 15 optional readings and chapter conditions. Search J-06 = 2 rows, blank query = 23 rows.
+6 pages rendered in print mode, all content above page footers.

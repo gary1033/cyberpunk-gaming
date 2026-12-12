@@ -1,0 +1,28 @@
+{
+  "version": "V0.7",
+  "passed": 962,
+  "failed": 0,
+  "warnings": 0,
+  "packaged_paths": 7,
+  "packaged_erosion_paths": [
+    {
+      "ending": "A",
+      "erosion": 90,
+      "contact": "refused"
+    },
+    {
+      "ending": "C",
+      "erosion": 99,
+      "contact": "allowed"
+    }
+  ],
+  "gpu": "854x480 inspected; EROSION_PASS",
+  "zip": "C:\\GameBuilds\\NEON-MEMORIES-Windows-V0.7.zip",
+  "sha256": "93e5b8e40f4c882099a0b8c207f4e5c4fb76c51134422bdfbc805681f3718948",
+  "zip_files_verified": true,
+  "limits": [
+    "No human balance/playtest",
+    "No physical mobile test",
+    "Not committed or pushed"
+  ]
+}

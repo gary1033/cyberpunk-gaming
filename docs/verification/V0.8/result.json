@@ -1,0 +1,30 @@
+{
+  "version": "V0.8",
+  "tests": {
+    "passed": 964,
+    "failed": 0,
+    "warnings": 0
+  },
+  "assets": {
+    "runtime": 164,
+    "errors": 0
+  },
+  "packaged_audio": "AUDIO_ATMOSPHERE_PASS",
+  "native_startup": "GPU started; requested audio stop terminated the test; normal native exit not verified",
+  "listening": "Not human approved; samples available without autoplay",
+  "zip": "C:\\GameBuilds\\NEON-MEMORIES-Windows-V0.8.zip",
+  "sha256": "052cb78fa5edaf72082aeff6cfeec308d61ee118deeaa731739dac264e4c80e9",
+  "files": {
+    "ATMOSPHERE-CREDITS.md": "e9d1280752ba7c7b1d3ecf12bd55bb8c6ae95f33073483ccebc52be65aa18804",
+    "ATMOSPHERE-KENNEY-LICENSE.txt": "a9767b25c3533f69d03af136480efad08efba19a9f0d89616992b34c79fd6186",
+    "GODOT-LICENSE.txt": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+    "GODOT-THIRD-PARTY.txt": "dc043a7dbf69632560219e72fbc61ef9fa7338c7a773660acd81b51590b69104",
+    "MUSIC-CREDITS.md": "f91bb1590e00aac09763a1948845bd679344124059ec833385b5a634c9c17d43",
+    "NEON-MEMORIES.exe": "6a0266cb7571aa4d437a32094acd353f020c77dcf7ff5a3305ae45d0609e5c20",
+    "NEON-MEMORIES.pck": "22cbf76ce48eb454e2023536add3d8e63bed10e4840be6eff27249c68a5a7f29",
+    "SFX-CREDITS.md": "d2b513d3fec21b466c24d85cb38509402a60aaf793cd011df95a6522cccf1968",
+    "SFX-LICENSE.txt": "f7966c773bbed0eca6a9c75081c44a178b38eae112724dbb5fdfbd4192d118a9",
+    "V0.8.md": "d0462f7d09b7273ae28b4e9efe354700cc72c1c3a871be1b8e59032b41532ede",
+    "試玩說明.txt": "263f218498723b5a31e919ddfe3506cb3a7f78e23905832c46d3ab32eb46a690"
+  }
+}
