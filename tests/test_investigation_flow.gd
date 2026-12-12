@@ -38,6 +38,7 @@ func _run() -> void:
 			_check(opening_text.contains("我弟弟林浩然") and opening_text.contains("三天沒消息"), "Every opening tone establishes the missing person's identity and duration")
 			_check(gm.has_evidence("commission_letter") and gm.has_evidence("work_id") and gm.has_evidence("abyss_receipt"), "All nine opening combinations hand over essential clues")
 			_check(gm.get_dialogue_flag("accepted_case"), "Common handoff records acceptance")
+			_check(gm.evidence_origins.abyss_receipt.source == "美玲交付" and gm.evidence_origins.abyss_receipt.location == "偵探辦公室", "Opening attributes receipt to Mei Ling in the office")
 	# Leaving the initial bar conversation remains a recoverable player choice.
 	await _move("abyss_bar", ["end"])
 	_check(not gm.has_evidence("stranger_photo"), "Looking around does not silently award a photo")
@@ -96,7 +97,7 @@ func _check_branch_endings() -> void:
 		["ch1_abyss_bar_enter", ["ajie_ask", "ajie_receipt"], "每天來這裡的人太多了", "stranger_photo"],
 		["ch1_snake_encounter", ["snake_info", "snake_deal", "snake_deal_accept"], "那真可惜", ""],
 		["ch1_snake_data_chip_choice", ["snake_trade_accept"], "這次我就不替你安排了", ""],
-		["ch1_original_backup_album", ["backup_reassure"], "愧疚會讓人漏看細節", "original_backup_hint"]
+		["ch1_original_backup_album", ["backup_reassure"], "還不知道他在躲誰", "original_backup_hint"]
 	]:
 		gm.new_game()
 		gm.collect_evidence("abyss_receipt")
@@ -124,8 +125,13 @@ func _check_snake_negotiation() -> void:
 			await _move("abyss_bar")
 			var before: Dictionary = gm.get_save_data().duplicate(true)
 			await _action("ch1_snake_data_chip_choice", ["end"])
+			before.dialogue_flags["snake_price_heard"] = true
+			if introduction == "none":
+				before.dialogue_flags["snake_broker_met"] = true
+				before.dialogue_flags["snake_chip_first"] = true
 			_check(before.merged({"dialogue_history": []}, true) == gm.get_save_data().merged({"dialogue_history": []}, true), "Postponing changes no clues, affinity, route, or trade history")
 			var spoken := "\n".join(last_dialogue_text)
+			_check(spoken.contains("叫我蛇女") == (introduction == "none") and _locked_action("ch1_snake_encounter"), "Chip-first meeting introduces Snake once")
 			_check(spoken.contains("你上次說找到再談") == (introduction == "snake_deal_accept"), "Snake remembers the tentative agreement only when made")
 			_check(spoken.contains("不是說不替我跑腿") == (introduction == "snake_deal_reject"), "Snake remembers the refusal without inventing it for first-time visitors")
 			_check(current_scene._get_available_story_actions().any(func(action: Dictionary) -> bool: return action.get("dialogue", "") == "ch1_snake_data_chip_choice"), "Postponed trade remains available")
@@ -139,6 +145,7 @@ func _check_snake_negotiation() -> void:
 			before = gm.get_save_data().duplicate(true)
 			await _action("ch1_snake_data_chip_choice", ["end"])
 			_check(before.merged({"dialogue_history": []}, true) == gm.get_save_data().merged({"dialogue_history": []}, true), "Repeated postponement after a revisit remains free")
+			_check(last_dialogue_text == ["還是那個價。一份副本，一張門票。", "今天要我開機嗎？"], "Reload remembers the quote without replaying her pitch")
 			await _action("ch1_snake_data_chip_choice", [outcome])
 			var accepted: bool = outcome == "snake_trade_accept"
 			_check(gm.get_dialogue_flag("accepted_snake_deal") == accepted and gm.get_dialogue_flag("rejected_snake_deal") != accepted, "Only the chosen trade route resolves after postponement")
@@ -166,12 +173,12 @@ func _check_hypotheses() -> void:
 		await _move("detective_office")
 		await _move("abyss_bar")
 		await _action("ch1_ajie_terminal_check", ["terminal_confirm"])
-		_check(gm.decisions.ajie_hypothesis_status == ("supported" if topic in ["terminal", "none"] else "revised"), "Verification supports or narrows the original hypothesis")
+		_check(gm.decisions.ajie_hypothesis_status == {"none":"confirmed", "witness":"revised", "monitor":"revised", "terminal":"supported"}[topic], "Verification supports or narrows the original hypothesis")
 		_check(gm.character_affinity == affinity, "Revising a private guess carries no affinity penalty")
 		current_scene._open_evidence_board()
 		await process_frame
 		var summary_board: Control = current_scene.get_node("EvidenceBoardLayer").get_child(0)
-		_check(summary_board.feedback_label.text.contains("已支持" if topic in ["terminal", "none"] else "已修正"), "Evidence board displays the saved conclusion")
+		_check(summary_board.feedback_label.text.contains({"none":"已查明", "witness":"已修正", "monitor":"已修正", "terminal":"已支持"}[topic]), "Evidence board displays the saved conclusion")
 		summary_board.close()
 		await process_frame
 		var outcome := "statement_coerced" if topic == "monitor" else "statement_voluntary"

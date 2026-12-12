@@ -19,6 +19,7 @@ var ending_under_test := ""
 var p1_accountable := false
 var eye_corporate := false
 var scan_expansion := false
+var intrusive_trade := false
 var alternate_scans := false
 var saved_fixtures: Dictionary = {}
 var test_save_existed := false
@@ -80,8 +81,9 @@ func _run() -> void:
 		await _negative_checks()
 	_restore_test_save()
 	Engine.time_scale = 1.0
-	root.get_node("AudioManager").stop_bgm(false)
+	root.get_node("AudioManager").release_playback()
 	await create_timer(0.5).timeout # Let the audio thread release playback before exit.
+	await process_frame
 	if failed:
 		print("PLAYTHROUGH_FAIL ", JSON.stringify(trace))
 		quit(1)
@@ -216,11 +218,21 @@ func _action(dialogue_id: String, choices: Array = [], expected_evidence: Array 
 	if not _check(not selected.is_empty(), "Story action unavailable: " + dialogue_id):
 		return false
 	if selected.has("scan_flag") and not gm.get_dialogue_flag(selected.scan_flag):
-		var recharge_deadline := Time.get_ticks_msec() + OPERATION_TIMEOUT_MS
-		while gm.eagle_eye_energy < float(selected.scan_cost):
-			if not _check(Time.get_ticks_msec() < recharge_deadline, "Natural recharge timed out"):
-				return false
-			await create_timer(0.25).timeout
+		if not _check(gm.eagle_eye_energy >= float(selected.scan_cost), "Insufficient case budget for " + dialogue_id):
+			return false
+	if selected.has("scan_position") and not gm.get_dialogue_flag("located_" + str(selected.id)):
+		var vision = current_scene._augmented_vision
+		var already_active: bool = gm.eagle_eye_active
+		if not already_active:
+			vision.toggle()
+		current_scene._refresh_scan_markers()
+		for marker in current_scene._scan_markers:
+			if marker.get_meta("action").id == selected.id:
+				var motion := InputEventMouseMotion.new()
+				motion.position = marker.get_global_rect().get_center()
+				root.push_input(motion, true)
+		if not already_active:
+			vision.toggle()
 	# Use the real investigation menu and its connected button, not copied effects.
 	current_scene._show_story_actions()
 	if visual_audit and gm.current_chapter == 3:
@@ -230,6 +242,18 @@ func _action(dialogue_id: String, choices: Array = [], expected_evidence: Array 
 	if not _check(action_button != null and not action_button.disabled, "Missing story button: " + dialogue_id):
 		return false
 	action_button.pressed.emit()
+	var confirmation := get_first_node_in_group("scan_confirmation")
+	if confirmation != null:
+		_check(not gm.get_dialogue_flag(selected.scan_flag), "First scan waits for explicit consent")
+		_button(confirmation, "開始掃描").pressed.emit()
+		await process_frame
+	var receipt := current_scene.get_node_or_null("ReceiptInspection")
+	if receipt != null and not receipt.is_queued_for_deletion():
+		if not gm.get_dialogue_flag(selected.scan_flag):
+			receipt.get_node("%Inspect").pressed.emit()
+		if not _check(receipt.get_node("%Inspect").text == "整理假設", "Receipt must reveal timing before hypotheses"):
+			return false
+		receipt.get_node("%Inspect").pressed.emit()
 	_record("action", dialogue_id)
 	if not await _dialogue(choices):
 		return false
@@ -286,12 +310,37 @@ func _deduce_available() -> bool:
 	return true
 
 
+func _read_board_cards(ids: Array, spend_all := false) -> bool:
+	current_scene._open_evidence_board()
+	var board = current_scene.get_node("EvidenceBoardLayer").get_child(0)
+	for id in ids:
+		if not board._cards.has(id):
+			continue
+		var button = board._cards[id].find_child("ReadEvidence", true, false)
+		if button == null or button.disabled or gm.get_dialogue_flag("card_read_" + str(id)):
+			continue
+		button.pressed.emit()
+		if not _check(gm.get_dialogue_flag("card_read_" + str(id)), "Selected card persists: " + str(id)):
+			return false
+		if gm.remaining_scans() == 0:
+			break
+	board.close()
+	return _check(not spend_all or gm.remaining_scans() == 0, "All eight choices can be made before chapter two")
+
+func _exhaust_early() -> bool:
+	return ending_under_test == "ending_c_memory_rebirth" and not intrusive_trade
+
 func _chapter_one(ending_id: String) -> bool:
 	if not await _move("mei_ling_apartment"):
 		return false
 	for action_id in ["ch1_hao_ran_drawer_search", "ch1_original_backup_album", "ch1_family_memory_clip", "ch1_kai_eye_glitch_scan", "ch1_eleven_pm_call_log"]:
 		if not await _action(action_id):
 			return false
+	if _exhaust_early():
+		if not await _read_board_cards(["family_memory_clip"]) or not await _action("ch1_birthday_light"):
+			return false
+	elif not _locked_action("ch1_birthday_light"):
+		return false
 	if not await _move("east_district_street") or not await _move("old_city_police_outpost"):
 		return false
 	for action_id in ["ch1_old_city_queue_ticket", "ch1_old_city_police_outpost"]:
@@ -299,7 +348,7 @@ func _chapter_one(ending_id: String) -> bool:
 			return false
 	if not await _move("east_district_street") or not await _action("ch1_street_camera_gap"):
 		return false
-	if scan_expansion and not await _action("ch1_scan_grid", ["grid_sabotage" if alternate_scans else "grid_infrastructure"]):
+	if scan_expansion and ending_id == "ending_b_grey_deal" and not eye_corporate and not await _action("ch1_scan_grid", ["grid_sabotage" if alternate_scans else "grid_infrastructure"]):
 		return false
 	if not await _move("dr_chen_clinic"):
 		return false
@@ -325,8 +374,6 @@ func _chapter_one(ending_id: String) -> bool:
 			return false
 		if p1_accountable and not await _action("ch1_ajie_retraction", ["statement_retracted"]):
 			return false
-	if not await _action("ch1_snake_encounter", ["snake_info", "snake_deal", "snake_deal_accept"]):
-		return false
 	var snake_choice := "snake_trade_accept" if ending_id == "ending_b_grey_deal" else "snake_trade_reject"
 	if not await _action("ch1_snake_data_chip_choice", [snake_choice]):
 		return false
@@ -346,10 +393,16 @@ func _chapter_one(ending_id: String) -> bool:
 		return false
 	if not _check(gm.decisions.chapter_1_route_chosen == route_choice.trim_prefix("route_"), "Chapter-one route must not fall through into the other route"):
 		return false
+	if _exhaust_early() and not await _read_board_cards(gm.collected_evidence.duplicate(), true):
+		return false
 	return _check(gm.get_dialogue_flag("chapter_1_complete"), "Chapter 1 investigation never completed")
 
 
 func _next_chapter(expected_chapter: int) -> bool:
+	var carried_items: Array = gm.collected_evidence.duplicate()
+	var carried_links: Array = gm.evidence_connections.duplicate(true)
+	var carried_scans: Array = gm.get_saved_scene_scans()
+	var energy_before: float = gm.eagle_eye_energy
 	if not _check(gm.can_advance_chapter(), "Completed investigation did not unlock the next chapter"):
 		return false
 	current_scene._show_map()
@@ -364,6 +417,8 @@ func _next_chapter(expected_chapter: int) -> bool:
 	if not _check(gm.current_chapter == expected_chapter and gm.current_location == chapter_data.starting_location
 			and current_scene.location_id == chapter_data.starting_location and gm.action_points == gm.max_action_points,
 			"Chapter transition did not synchronize chapter, starting scene, location, and AP"):
+		return false
+	if not _check(gm.collected_evidence == carried_items and gm.evidence_connections == carried_links and gm.get_saved_scene_scans() == carried_scans and gm.eagle_eye_energy == energy_before, "Chapter transition retains evidence, links, saved scans and remaining energy"):
 		return false
 	_record("chapter", str(expected_chapter))
 	return await _dialogue()
@@ -386,7 +441,7 @@ func _chapter_two(ending_id: String) -> bool:
 	if not await _move("memory_black_market", ["market_special", "market_supplier"]):
 		return false
 	var trade_choice := "trade_buy" if ending_id == "ending_b_grey_deal" or p1_accountable else "trade_refuse"
-	if ending_id == "ending_c_memory_rebirth":
+	if ending_id == "ending_c_memory_rebirth" or intrusive_trade:
 		trade_choice = "trade_intrude"
 	var compromises_before: int = gm.decisions.black_market_compromise_count
 	if not await _action("ch2_memory_trade_choice", [trade_choice]):
@@ -446,7 +501,7 @@ func _chapter_two(ending_id: String) -> bool:
 			return false
 	if not await _move("zhengtek_exterior", ["zhao_trust", "zhao_trusted"]):
 		return false
-	if scan_expansion:
+	if scan_expansion and ending_id == "ending_b_grey_deal":
 		if not await _action("ch2_scan_dispatch_clock", ["dispatch_redacted" if alternate_scans else "dispatch_sealed"]):
 			return false
 		if not await _move("civic_archive"):
@@ -485,6 +540,10 @@ func _chapter_two(ending_id: String) -> bool:
 			return false
 	if not await _complete_second_route():
 		return false
+	if not freedom_matrix and ending_under_test in ["a_accountable", "c_private"]:
+		var recipient := "zhao" if ending_under_test == "a_accountable" else "kid"
+		if not await _action("ch2_custody_contact", ["contact_" + recipient]):
+			return false
 	if not await _action("ch2_conclude_investigation", ["ch2_confirmed"]):
 		return false
 	return _check(gm.get_dialogue_flag("chapter_2_complete"), "Chapter 2 did not complete through the investigation action")
@@ -494,6 +553,10 @@ func _complete_second_route() -> bool:
 	if not _locked_action("ch2_conclude_investigation"):
 		return false
 	var route: String = gm.get_chapter_2_route()
+	if _exhaust_early():
+		if not await _move("referral_waiting_station") or not await _action("ch2_manual_referral", ["file_copy"]) or not await _move("bitstorm_cafe"):
+			return false
+		return _check(gm.get_dialogue_flag("medical_paper_filed") and not gm.get_dialogue_flag("eye_referral_scanned"), "Paper filing advances without granting scan knowledge")
 	if route == "clinic":
 		if not await _move("referral_waiting_station"):
 			return false
@@ -643,14 +706,14 @@ func _chapter_three(ending_id: String) -> bool:
 			return false
 	if not _check(gm.decisions.hq_first_objective == ("rescue" if hq_rescue_first else "evidence"), "Actual objective order must survive save/load and repeated visits"):
 		return false
-	if scan_expansion:
+	if scan_expansion and ending_id != "ending_b_grey_deal":
 		if not await _action("ch3_scan_override_console"):
 			return false
 		if not await _action("ch3_xiao_record_challenge", ["challenge_funding"]) or not _check(not gm.get_dialogue_flag("xiao_record_challenge_resolved"), "Wrong evidence must allow another question"):
 			return false
-		if not await _action("ch3_xiao_record_challenge", ["challenge_disputed" if alternate_scans else "challenge_admitted"]):
+		if not await _action("ch3_xiao_record_challenge", ["challenge_disputed" if alternate_scans or not gm.get_dialogue_flag("eye_withdrawal_scanned") else "challenge_admitted"]):
 			return false
-	if scan_expansion:
+	if scan_expansion and ending_id == "ending_c_memory_rebirth":
 		if not await _move("recovery_annex"):
 			return false
 		if not await _action("ch3_recovery_quiet", ["quiet_space" if alternate_scans else "quiet_stay"]):
@@ -682,6 +745,9 @@ func _chapter_three(ending_id: String) -> bool:
 			return false
 		if not await _action("ch3_review_public_record", ["record_confirm"]):
 			return false
+	if ending_under_test in ["ending_a_justice", "b_corporate"] and not intrusive_trade:
+		if not await _read_board_cards(["authorization_order"]) or not _check(gm.get_dialogue_flag("card_read_authorization_order"), "Final document read was earned"):
+			return false
 	if ending_id == "ending_a_justice" and not await _action("ch3_zhao_whistleblower"):
 		return false
 	var memory_choice := "echo_accept_memory" if ending_id == "ending_c_memory_rebirth" else "echo_deny_memory"
@@ -692,8 +758,11 @@ func _chapter_three(ending_id: String) -> bool:
 	for fragment in ["ch3_kai_fragment_1", "ch3_kai_fragment_2", "ch3_kai_fragment_3"]:
 		if not await _action(fragment):
 			return false
-	if scan_expansion and not await _action("ch3_scan_memory_anchor", ["anchor_private" if alternate_scans else "anchor_shared"]):
+	if scan_expansion and (ending_id == "ending_c_memory_rebirth" or intrusive_trade) and not await _action("ch3_scan_memory_anchor", ["anchor_private" if alternate_scans else "anchor_shared"]):
 		return false
+	if ending_under_test == "c_private":
+		if not await _read_board_cards(["echo_ai_log"]) or not _check(gm.get_dialogue_flag("card_read_echo_ai_log"), "Private memory run reads the import log"):
+			return false
 	var echo_choice := "echo_contain"
 	if ending_id == "ending_b_grey_deal" or p1_accountable:
 		echo_choice = "echo_release"
@@ -742,16 +811,22 @@ func _chapter_three(ending_id: String) -> bool:
 		return false
 	if not await _play_ending(ending_id):
 		return false
+	if ending_id == "ending_b_grey_deal" and not _check(("公司的簽名仍不能代浩然點頭" in "\n".join(last_dialogue_text)) == gm.get_dialogue_flag("card_read_authorization_order"), "Deal text follows document read"):
+		return false
 	if ending_id == "ending_c_memory_rebirth":
 		var memory_text := "\n".join(last_dialogue_text)
+		if not _check(("匯入順序抄在紙邊" in memory_text) == gm.get_dialogue_flag("card_read_echo_ai_log"), "Memory ending uses the chosen import log"):
+			return false
 		if not _check(memory_text.contains("生活紀錄") == (scan_expansion and not alternate_scans) and memory_text.contains("密封信") == (scan_expansion and alternate_scans), "C must show only the chosen continuity outcome"):
 			return false
 	if ending_id == "ending_a_justice":
-		var accountable := p1_accountable or expected_route == "corporate"
+		var accountable := p1_accountable or expected_route == "corporate" or intrusive_trade
 		var variant := "accountable" if accountable else "joint"
 		if not _check(gm.decisions.public_ending_variant == variant, "Public ending variant was not saved"):
 			return false
 		var public_text := "\n".join(last_dialogue_text)
+		if not _check(("兩枚簽章" in public_text) == gm.get_dialogue_flag("card_read_authorization_order"), "Public ending only quotes decoded signatures"):
+			return false
 		var variant_title := "帶罪揭露" if accountable else "共同作證"
 		var other_title := "共同作證" if accountable else "帶罪揭露"
 		if not _check(variant_title in public_text and other_title not in public_text, "Public variants played together or the earned scene was missing"):
@@ -764,6 +839,8 @@ func _chapter_three(ending_id: String) -> bool:
 		"ending_c_memory_rebirth": ["我叫林美玲", "每隔十分鐘", "那晚太亂了"]
 	}
 	var family_text := "\n".join(last_dialogue_text)
+	if not _check(("那格白光" in family_text) == gm.get_dialogue_flag("birthday_light_discussed"), "Family only recalls the conversation the player had"):
+		return false
 	for expected_line in expected_epilogues[ending_id]:
 		if not _check(expected_line in family_text, "Missing earned family consequence: " + expected_line):
 			return false
@@ -784,6 +861,8 @@ func _secure_hq_originals(route: String) -> bool:
 	if not _check(not gm.get_dialogue_flag("hq_core_verified"), "Wrong custody match must remain retryable") or not _locked_action("ch3_secure_core_evidence"):
 		return false
 	var method := "ghost" if route == "ghost" and not hq_rescue_first else ("corporate" if route == "corporate" and not hq_rescue_first else "offline")
+	if gm.decisions.custody_contact in ["zhao", "kid"]:
+		method = gm.decisions.custody_contact
 	if not await _action("ch3_core_custody", ["core_" + method, "core_" + method + "_verified"]):
 		return false
 	if not _check(gm.decisions.hq_core_method == method, "Originals must use the chosen available method") or not _locked_action("ch3_core_custody"):
@@ -1103,7 +1182,7 @@ func _action_point_checks() -> bool:
 		popup = current_scene.get_node("LocationMap")
 	if not _check(_button(popup, "前往下一章", true) == null, "Incomplete chapter showed a next-chapter button"):
 		return false
-	var rest_button := _button(popup, "休整（補滿行動力與鷹眼）")
+	var rest_button := _button(popup, "休整（補滿行動力）")
 	if not _check(rest_button != null and not rest_button.disabled, "AP 0 recovery is unavailable"):
 		return false
 	rest_button.pressed.emit()
@@ -1183,16 +1262,16 @@ func _save_guard_checks() -> bool:
 	current_scene._open_evidence_board()
 	current_scene._show_story_actions()
 	if not _check(current_scene.get_child_count() == child_count_before and ds.visible and gm.current_state == gm.GameState.DIALOGUE,
-			"Overlay entry interrupted dialogue and enabled mid-dialogue saving"):
+			"Investigation or evidence overlay interrupted dialogue"):
 		return false
 	saves.save_game(TEST_SAVE_SLOT)
-	var dialogue_rejected := _check(gm.current_state == gm.GameState.DIALOGUE
-			and failure_signals.size() == 1 and failure_signals[0].slot == TEST_SAVE_SLOT
-			and not str(failure_signals[0].error).is_empty()
-			and FileAccess.get_file_as_bytes(save_path) == bytes_before,
-			"Saving during dialogue did not signal failure and preserve existing save bytes")
+	var dialogue_saved := _check(gm.current_state == gm.GameState.DIALOGUE
+			and failure_signals.is_empty()
+			and not saves._read_save(TEST_SAVE_SLOT).get("dialogue", {}).is_empty(),
+			"Dialogue save must preserve a resumable snapshot without interrupting dialogue")
+	bytes_before = FileAccess.get_file_as_bytes(save_path)
 	ds.end_dialogue()
-	if not dialogue_rejected:
+	if not dialogue_saved:
 		saves.save_failed.disconnect(on_save_failed)
 		return false
 	# Begin a real transition without awaiting its presentation tween, then try
@@ -1201,8 +1280,8 @@ func _save_guard_checks() -> bool:
 	var transition_started := _check(sm.is_transitioning() and gm.current_state == gm.GameState.PLAYING,
 			"Save rejection test did not enter a real scene transition")
 	saves.save_game(TEST_SAVE_SLOT)
-	var transition_rejected := _check(failure_signals.size() == 2
-			and failure_signals[1].slot == TEST_SAVE_SLOT and not str(failure_signals[1].error).is_empty()
+	var transition_rejected := _check(failure_signals.size() == 1
+			and failure_signals[0].slot == TEST_SAVE_SLOT and not str(failure_signals[0].error).is_empty()
 			and FileAccess.get_file_as_bytes(save_path) == bytes_before,
 			"Saving during transition did not signal failure and preserve existing save bytes")
 	saves.save_failed.disconnect(on_save_failed)
@@ -1210,7 +1289,7 @@ func _save_guard_checks() -> bool:
 		return false
 	if not transition_started or not transition_rejected:
 		return false
-	_record("save_boundary", "DIALOGUE and real transition reject writes with save_failed and unchanged bytes")
+	_record("save_boundary", "DIALOGUE saves a resume snapshot; real transitions reject writes and preserve bytes")
 	return true
 
 

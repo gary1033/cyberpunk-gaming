@@ -135,9 +135,10 @@ func _run() -> void:
 			map_scene._toggle_eagle_eye()
 			await create_timer(0.4).timeout
 			var marker: Button = map_scene._scan_markers[0]
+			map_scene._augmented_vision._set_reticle_target(marker.get_global_rect().get_center())
 			_check(marker.visible and Rect2(Vector2.ZERO, Vector2(config[1])).encloses(marker.get_global_rect()), "New map scan marker is visible and within viewport")
 			_check(marker.size.x >= 48 and marker.size.y >= 48, "Scan marker remains a usable touch target")
-			_check(marker.get_parent().layer > map_scene._augmented_vision.layer, "Scan label stays above the visual filter")
+			_check(marker.get_parent() == map_scene._augmented_vision.lens_mask and marker.get_index() > map_scene._augmented_vision.overlay.get_index(), "Scan label stays above the visual filter")
 			_check(not marker.get_global_rect().intersects(map_scene._augmented_vision.energy_bar.get_global_rect()), "Scan marker avoids energy HUD: " + str(sample[1]) + " " + str(config[2]))
 			if "--render-check" in OS.get_cmdline_user_args():
 				RenderingServer.force_draw(false)
@@ -181,7 +182,7 @@ func _run() -> void:
 					_check(map_view.get_texture().get_image().save_png("res://docs/verification/V0.3/layout/" + config[2] + "_freedom_menu.png") == OK, "Freedom menu screenshot saved")
 			map_view.queue_free()
 			await process_frame
-	root.get_node("AudioManager").stop_bgm(false)
+	root.get_node("AudioManager").release_playback()
 	await create_timer(0.5).timeout
 	print("DIALOGUE_LAYOUT_%s: checks=%d failures=%s" % ["PASS" if failures.is_empty() else "FAIL", checks, JSON.stringify(failures)])
 	quit(0 if failures.is_empty() else 1)

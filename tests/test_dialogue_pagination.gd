@@ -94,12 +94,12 @@ func _run() -> void:
 		ds.end_dialogue()
 		view.queue_free()
 		await process_frame
-	_check(forced.is_empty(), "All shipped dialogue pages end at sentence or paragraph boundaries")
+	_check(forced.is_empty(), "All shipped dialogue pages end at sentence or clause boundaries")
 	var folder := "res://docs/verification/V0.3/layout"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var file := FileAccess.open(folder + "/audit.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify({"dialogues": all_data.size(), "entry_checks": entries, "choice_checks": choice_count, "pages": page_count, "forced_splits": forced, "failures": failures}, "  "))
-	root.get_node("AudioManager").stop_bgm(false)
+	root.get_node("AudioManager").release_playback()
 	await create_timer(0.5).timeout
 	print("DIALOGUE_PAGINATION_%s: checks=%d entries=%d choices=%d forced=%d" % ["PASS" if failures.is_empty() else "FAIL", checks, entries, choice_count, forced.size()])
 	quit(0 if failures.is_empty() else 1)

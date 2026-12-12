@@ -67,7 +67,7 @@ func _run() -> void:
 	_check(not str(gm.dialogue_history).contains("未讀秘密"), "Unread entry is absent from history")
 	gm.eagle_eye_active = true
 	gm.eagle_eye_energy = 60.0
-	gm.consume_eagle_eye_energy(1.0)
+	current_scene._augmented_vision._process(1.0)
 	_check(gm.eagle_eye_energy == 60.0, "Reading does not drain eagle eye")
 	gm.eagle_eye_active = false
 	gm.eagle_eye_energy = story_before.eagle_eye_energy
@@ -114,10 +114,10 @@ func _run() -> void:
 		restore.close()
 	else:
 		DirAccess.remove_absolute(settings_path)
-	gm.action_points = gm.max_action_points
+	gm.action_points = 0
 	gm.eagle_eye_energy = 0.0
 	var chapter_before: int = gm.current_chapter
-	_check(gm.rest() and gm.eagle_eye_energy == gm.eagle_eye_max_energy and gm.current_chapter == chapter_before, "Rest refills energy without advancing story")
+	_check(gm.rest() and gm.eagle_eye_energy == 0 and gm.current_chapter == chapter_before, "Rest preserves exhausted energy without advancing story")
 	var audio_manager = root.get_node("AudioManager")
 	for filename in ["evidence_collect", "scan_confirm", "handover_confirm", "family_memory_fragment", "broken_player_scan", "eagle_eye_glitch_sting", "memory_signature_reveal"]:
 		var sound = load("res://assets/audio/sfx/" + filename + ".ogg") as AudioStream

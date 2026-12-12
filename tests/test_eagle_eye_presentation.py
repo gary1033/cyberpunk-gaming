@@ -112,7 +112,7 @@ def score_runtime(details):
         ("AugmentedVision loads activation cut-in", "eagle_eye_activation_cutin_ch1.png" in augmented and "ActivationCutin" in augmented, 8),
         ("AugmentedVision exposes key-clue glitch pulse", "func trigger_glitch_pulse" in augmented and "ECHO SIGNATURE DESYNC" in augmented, 10),
         ("AugmentedVision uses one fixed generated energy chassis", "segmented_energy_bar.gd" in augmented and "TechEnergyTexture" in augmented and "energy_bar_%02d.png" not in augmented, 8),
-        ("AugmentedVision charges partial use without resettable timers", "GameManager.consume_eagle_eye_energy(delta)" in augmented and "_drain_timer" not in augmented, 6),
+        ("Observation has no time-based energy cost", "consume_eagle_eye_energy(delta)" not in augmented and "_drain_timer" not in augmented, 6),
         ("Energy widget renders identical cells including true zero", fixed_frame_ready and "range(SEGMENT_COUNT)" in energy_widget and "ceili(" in energy_widget and "return 0" in energy_widget, 6),
         ("AugmentedVision moves scanner reticle", "_set_reticle_target(event.position)" in augmented and "_apply_reticle_position" in augmented, 8),
         ("AugmentedVision scans hotspots under reticle", "_scan_hotspots_under_reticle" in augmented and "get_nodes_in_group(\"hotspots\")" in augmented, 8),
@@ -123,7 +123,7 @@ def score_runtime(details):
         ("LocationBase supports eagle-eye background variant", "mei_ling_apartment_eye_scan_variant.png" in location_base and "_set_eagle_eye_background_active" in location_base, 10),
         ("LocationBase triggers anomaly only from key actions", "EAGLE_EYE_ANOMALY_ACTIONS" in location_base and "trigger_glitch_pulse" in location_base, 10),
         ("Evidence data names preferred eagle-eye icons", '"preferred_icon": "broken_memory_player"' in evidence_data and '"preferred_icon": "kai_eye_glitch_log"' in evidence_data, 8),
-        ("EvidenceBoard falls back when preferred icon is missing", "preferred_icon" in evidence_board and "fallback_icon_id" in evidence_board, 10),
+        ("EvidenceBoard falls back when preferred icon is missing", "get_icon_texture" in evidence_board and "preferred_icon" in evidence_data and "fallback_icon_id" in evidence_data, 10),
     ]
 
     for label, passed, points in runtime_checks:

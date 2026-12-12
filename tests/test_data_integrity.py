@@ -546,7 +546,7 @@ def test_project_structure():
     print("\n[9] Project structure")
     required_files = [
         "project.godot",
-        "CLAUDE.md",
+        "AGENTS.md",
         "scripts/core/game_manager.gd",
         "scripts/core/scene_manager.gd",
         "scripts/core/save_manager.gd",
@@ -719,7 +719,7 @@ def test_scene_transition_await():
                 continue
             for method in ["change_scene_with_chapter_title", "change_scene(", "travel_to_location"]:
                 if f"SceneManager.{method}" in stripped:
-                    if "await " in stripped and rel not in [os.path.join("scripts", "core", "game_manager.gd")]:
+                    if "await " in stripped and rel not in [os.path.join("scripts", "core", "game_manager.gd"), os.path.join("scripts", "core", "save_manager.gd")]:
                         fail(f"Departing scene awaits its own destruction in {rel}:{i+1}")
                     else:
                         ok(f"Transition owned by persistent autoload in {rel}:{i+1}")
@@ -883,17 +883,8 @@ def test_main_menu_popup_layout_bounds():
     else:
         fail("Main menu popups do not clamp scroll height to viewport")
 
-    # Bug regression: controls popup right-column text needs room between
-    # the keyboard labels and the scrollbar.
-    if "panel_width := minf(900.0, viewport_size.x * 0.94)" in content and 'margin_right", 96' in content:
-        ok("Controls popup has a wider panel and scrollbar-safe right padding")
-    else:
-        fail("Controls popup can clip right-column text behind the scrollbar")
-
-    if "key_lbl.custom_minimum_size = Vector2(360, 0)" in content and "key_lbl.autowrap_mode" in content and "compact := get_viewport().get_visible_rect().size.x < 560.0" in content:
-        ok("Controls popup key labels have a stable desktop width and compact mobile layout")
-    else:
-        fail("Controls popup key labels can overflow the panel")
+    # Geometry and wrapping are exercised by test_onboarding instead of
+    # pinning the old fixed widths that caused the reported clipping.
 
     # Bug regression: settings and controls popups should be dismissible with
     # Esc so players are not trapped when focus is inside a selector or slider.
@@ -1266,7 +1257,7 @@ def test_runtime_asset_loader_supports_generated_pngs():
     else:
         fail("LocationBase still references SVG background fallback")
 
-    if "_load_evidence_icon" in evidence_board and ".png" in evidence_board and '"svg"' not in evidence_board:
+    if "_load_evidence_icon" in evidence_board and "get_icon_texture" in evidence_board and ".png" in read_file("scripts/data/evidence_data.gd") and '"svg"' not in evidence_board:
         ok("EvidenceBoard loads generated PNG item icons without SVG fallback")
     else:
         fail("EvidenceBoard still references SVG item icon fallback")
@@ -1551,12 +1542,12 @@ def test_runtime_ui_playability_regressions():
     if (
         'dialogue_content_margin: MarginContainer = find_child("DialogueContentMargin", true, false)' in dialogue_system
         and "NO_CHOICE_DIALOGUE_TOP_MARGIN := 28" in dialogue_system
-        and "CHOICE_DIALOGUE_TOP_MARGIN := 0" in dialogue_system
+        and "CHOICE_DIALOGUE_TOP_MARGIN := 12" in dialogue_system
         and "_entry_page_will_show_choices(entry)" in dialogue_system
         and "_set_dialogue_content_layout(false)" in dialogue_system
         and "_set_dialogue_content_layout(true)" in dialogue_system
     ):
-        ok("No-choice dialogue text is lowered without moving choice layouts")
+        ok("Dialogue text and choices keep explicit top padding")
     else:
         fail("No-choice dialogue text can remain stuck to the top of the blue frame")
 
@@ -1629,14 +1620,14 @@ def test_runtime_ui_playability_regressions():
     # Bug regression: resetting subsecond timers on toggle/scene changes gave
     # free scanning. Charge the saved global energy directly for every delta.
     if (
-        "GameManager.consume_eagle_eye_energy(delta)" in augmented_vision
+        "recharge_eagle_eye" not in augmented_vision
         and "_drain_timer" not in augmented_vision
-        and "func consume_eagle_eye_energy_amount(amount: float)" in game_manager
+        and "func _spend_scan(cost: float" in game_manager
         and "_set_reticle_target(event.position)" in augmented_vision
         and "_scan_hotspots_under_reticle" in augmented_vision
         and 'add_to_group("hotspots")' in read_file("scripts/gameplay/hotspot.gd")
     ):
-        ok("Eagle-eye charges partial use without resettable timers and retains scanner motion")
+        ok("Eagle-eye spends only on confirmed scans and retains scanner motion")
     else:
         fail("Eagle-eye has resettable drain timing or lacks movable reticle scanning")
 
@@ -1653,6 +1644,13 @@ def test_runtime_ui_playability_regressions():
         ok("LocationBase updates AP through a guarded member label")
     else:
         fail("LocationBase AP update can assign text on a null local label")
+
+    # Bug regression: an opaque apartment scan background hid the actual room at the cursor.
+    lens_opacity = re.search(r"_lens_background\.self_modulate\.a\s*=\s*([\d.]+)", location_base)
+    if lens_opacity and 0 <= float(lens_opacity[1]) <= 0.1:
+        ok("Apartment scan background preserves the underlying scene")
+    else:
+        fail("Apartment scan background can cover the original artwork")
 
     # Bug regression: prompt-only eagle-eye fallback must stay transparent.
     # Sampling TEXTURE on a ColorRect shader rendered a white full-screen panel.
@@ -2100,7 +2098,7 @@ def test_ch1_opening_and_mei_ling_trust_expansion():
     evidence_content = read_file("scripts/data/evidence_data.gd") or ""
     board_content = read_file("scripts/gameplay/evidence_board.gd") or ""
 
-    if '"show_cg": "cg_kai_office_prologue"' in dialogue_content and "正和科技安全調查員" in dialogue_content:
+    if '"show_cg": "cg_kai_office_prologue"' in dialogue_content:
         ok("New-game opening shows Kai office prologue CG before Mei Ling enters")
     else:
         fail("Opening still lacks the Kai office prologue CG setup")
@@ -2288,7 +2286,7 @@ def test_ch1_expanded_dual_route_and_eagle_eye_readings():
     else:
         fail("Eagle-eye overuse count or warning flag is missing")
 
-    if "_get_evidence_reading_text" in board_content and '"eye_reading"' in board_content and "GameManager.eagle_eye_active" in board_content:
+    if "_get_evidence_reading_text" in board_content and '"eye_reading"' in board_content and "GameManager.read_evidence_card" in board_content:
         ok("Evidence board displays alternate evidence readings in eagle-eye mode")
     else:
         fail("Evidence board does not expose eagle-eye alternate evidence readings")
@@ -2715,7 +2713,7 @@ def test_chapter_and_ending_playthrough():
     log_path = os.path.join(tempfile.gettempdir(), "neon-playthrough-last.log")
     try:
         result = subprocess.run(
-            [godot, "--headless", "--path", PROJECT_ROOT, "--script", "res://tests/test_playthrough.gd"],
+            [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT, "--script", "res://tests/test_playthrough.gd"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
         )
     except subprocess.TimeoutExpired:
@@ -2744,7 +2742,7 @@ def test_hq_freedom_playthrough():
     log_path = os.path.join(tempfile.gettempdir(), "neon-freedom-last.log")
     try:
         result = subprocess.run(
-            [godot, "--headless", "--path", PROJECT_ROOT, "--script",
+            [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT, "--script",
              "res://tests/test_playthrough.gd", "--", "--freedom-matrix"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420,
         )
@@ -2778,7 +2776,7 @@ def test_energy_hud():
         warn("Godot unavailable; energy HUD runtime checks skipped. Set GODOT_BIN to enable.")
         return
     try:
-        result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+        result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                                  "--script", "res://tests/test_energy_hud.gd"],
                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     except subprocess.TimeoutExpired:
@@ -2789,7 +2787,7 @@ def test_energy_hud():
     with open(log_path, "w", encoding="utf-8") as log:
         log.write(output)
     if result.returncode == 0 and "ENERGY_HUD_PASS:" in output and "ERROR:" not in output:
-        ok("Energy HUD runtime: 0-10 states, drain/recharge, one-cell activation and visibility passed")
+        ok("Energy HUD runtime: 0-10 states, finite scans, migration, free observation and visibility passed")
     else:
         fail("Energy HUD runtime failed; log: " + log_path + "\n" + output[-2500:])
 
@@ -2802,8 +2800,8 @@ def test_bgm_playback():
         tracks = json.load(handle)
     for track in tracks:
         path = os.path.join(PROJECT_ROOT, "assets/audio/bgm", track["file"])
-        if os.path.isfile(path) and file_sha256(path) == track["sha256"] and track["license"] == "CC0-1.0":
-            ok("BGM original and license recorded: " + track["title"])
+        if os.path.isfile(path) and file_sha256(path) == track["sha256"] and track.get("license", track.get("sample_license")) == "CC0-1.0":
+            ok("BGM hash and recording license recorded: " + track["title"])
         else:
             fail("BGM missing or altered: " + track["title"])
     godot = find_godot()
@@ -2811,7 +2809,7 @@ def test_bgm_playback():
         warn("Godot unavailable; BGM playback checks skipped")
         return
     try:
-        result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+        result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                                  "--script", "res://tests/test_bgm.gd"],
                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         output = result.stdout + result.stderr
@@ -2850,7 +2848,7 @@ def test_dialogue_layout():
     if not godot:
         warn("Godot unavailable; dialogue layout checks skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_dialogue_layout.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
     output = result.stdout + result.stderr
@@ -2888,7 +2886,7 @@ def test_runtime_asset_loading():
     if not godot:
         warn("Godot unavailable; packed asset checks skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_runtime_assets.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
     output = result.stdout + result.stderr
@@ -2926,6 +2924,7 @@ def test_retired_resources_removed():
 
 # Bug regression: failed/repeated scans must not spend energy or rewrite choices;
 # evidence text must update with eagle-eye mode without resetting card positions.
+# Bug regression: scene scans and evidence-card reads share one saved lifetime budget.
 # Bug regression: scene markers and the investigation menu share scan charging,
 # saved results and one-shot choices; a recovery location cannot precede rescue.
 # Bug regression: repeated menu input must not stack investigation popups;
@@ -2938,7 +2937,7 @@ def test_eagle_eye_branch_runtime():
     if not godot:
         warn("Godot unavailable; eagle-eye branch checks skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_eagle_eye_branches.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
     output = result.stdout + result.stderr
@@ -2975,7 +2974,7 @@ def test_investigation_flow():
         warn("Godot unavailable; investigation and evidence-board regressions skipped")
         return
     result = subprocess.run(
-        [godot, "--headless", "--path", PROJECT_ROOT, "--script",
+        [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT, "--script",
          "res://tests/test_investigation_flow.gd"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240)
     output = result.stdout + result.stderr
@@ -2996,7 +2995,7 @@ def test_dialogue_pagination():
     if not godot:
         warn("Godot unavailable; full dialogue pagination audit skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_dialogue_pagination.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     output = result.stdout + result.stderr
@@ -3056,7 +3055,7 @@ def test_v04_experience():
     if not godot:
         warn("Godot unavailable; V0.4 experience checks skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_v04_experience.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     output = result.stdout + result.stderr
@@ -3064,6 +3063,44 @@ def test_v04_experience():
         ok("Memory inquiry, read-only history, settings, ending CG, SFX and rest checks pass")
     else:
         fail("V0.4 experience regression: " + output[-3500:])
+
+
+# Bug regression: slot-1-only UI, destructive overwrite, malformed saves,
+# missing pre-choice recovery, modal eye input and Ogg shutdown leaks.
+def test_v05_save_branches():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; V0.5 save/branch/exit checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_v05_save_branches.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "V05_SAVE_BRANCH_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("V0.5 manual slots, overwrite cancellation, checkpoint recovery, contact methods and clean exit pass")
+    else:
+        fail("V0.5 regression: " + output[-3500:])
+
+
+# Bug regression: misleading lie-detector help and tutorial modal input/state leakage.
+def test_tutorial():
+    menu = open(os.path.join(PROJECT_ROOT, "scripts/ui/main_menu.gd"), encoding="utf-8").read()
+    if '"審訊生物指標"' in menu:
+        fail("Controls advertise an unwired lie detector")
+    else:
+        ok("Controls describe actual eagle-eye investigation")
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; tutorial runtime checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_tutorial.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "TUTORIAL_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Tutorial invitation, pages, pause, practice and save restoration pass")
+    else:
+        fail("Tutorial regression: " + output[-3500:])
 
 
 # Bug regression: CI must fail instead of passing with every engine test skipped.
@@ -3076,6 +3113,205 @@ def test_ci_requires_godot():
             ok("CI rejects missing Godot instead of skipping runtime tests")
         else:
             fail("CI accepted missing Godot")
+
+
+# Bug regression: erosion must persist independently of energy, charge only on
+# successful new scans, preserve consent and freeze the chosen ending outcome.
+# Bug regression: new evidence questions must not be identified by array position;
+# ending cost prose must preserve the CG opening and full-sentence pagination.
+def test_erosion():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; erosion checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_erosion.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "EROSION_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Erosion thresholds, rest/save/replay, consent and two earned critical playthroughs pass")
+    else:
+        fail("Erosion regression: " + output[-4000:])
+
+
+# Bug regression: muting must affect already-playing effects; rapid travel and
+# ending silence must not restart stale audio, and save loads must not play erosion.
+def test_audio_atmosphere():
+    import hashlib
+    manifest = json.loads(read_file("assets/audio/atmosphere/manifest.json"))
+    for item in manifest:
+        for key, digest in [("runtime", "sha256"), ("source", "source_sha256")]:
+            with open(os.path.join(PROJECT_ROOT, item[key]), "rb") as stream:
+                assert hashlib.sha256(stream.read()).hexdigest() == item[digest], item[key]
+        assert item["license"] == "CC0-1.0" and 0 < item["peak"] < 0.8
+    ok("Atmosphere source/runtime hashes, licenses and peak headroom match")
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; audio atmosphere runtime checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_audio_atmosphere.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "AUDIO_ATMOSPHERE_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Atmosphere loops/travel, live mute, erosion consent, endings and shutdown pass")
+    else:
+        fail("Audio atmosphere regression: " + output[-4000:])
+
+
+# Bug regression: opening choices must not masquerade as scans; first-use help
+# must preserve branching, save/load, cancellation, energy and unlimited pairing.
+# Bug regression: generic dialogue navigation must not write opening tutorial flags.
+# Bug regression: evidence help must preserve saved deductions; scan confirmation
+# actions must remain visible below scrolling text at small sizes and large fonts.
+# Bug regression: playthrough shutdown releases ambience/effects as well as BGM.
+# Bug regression: controls text and scrollbar must fit at small/large font sizes,
+# with fixed header/footer and an accessible desktop quit button.
+def test_onboarding():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; onboarding runtime checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_onboarding.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "ONBOARDING_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Onboarding choices, scan consent/cancel/replay, legacy saves, unlimited pairs, responsive controls and quit pass")
+    else:
+        fail("Onboarding regression: " + output[-5000:])
+
+
+# Bug regression: state panels must not advance dialogue, recharge the eye,
+# replay choice effects or fabricate missing status history in legacy saves.
+# Bug regression: Mei's erosion reaction must occur after the call connects;
+# status detours must preserve Ajie's testimony, essential clues and consent.
+def test_kai_status():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; Kai status checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_kai_status.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "KAI_STATUS_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Kai status pause/resume, two meters, attributed history, legacy saves and erosion reactions pass")
+    else:
+        fail("Kai status regression: " + output[-5000:])
+
+
+# Bug regression: alternate apartment order leaked market/handshake conclusions and album replays farmed trust.
+# Bug regression: a message hid paid manual activation, and the police compared four minutes as seconds.
+# Bug regression: witness retraction replayed coercion, postponed deals replayed offers, and prior calls reset.
+# Bug regression: an old album save must keep its affinity without assuming a response.
+# Bug regression: negotiation forgot the letter choice and the ending called a coded payment field empty.
+# Bug regression: after rerouting in chapter two, the booking follow-up must use the active contact.
+# Bug regression: a missing recording orphaned the appointment pair and several paid leads lacked follow-ups.
+def test_chapter_one_story():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; chapter one story paths skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_chapter_one_story.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "CH1_STORY_PASS" in output and "ERROR:" not in output:
+        ok("Chapter one knowledge, return visits, optional evidence and chapter two callbacks")
+    else:
+        fail("Chapter one story regressions: " + output[-4500:])
+
+
+def test_chapter_one_clues():
+    # Bug regression: unswept clues stay hidden on the scene and in the investigation list.
+    # Bug regression: earned evidence, card text and scene scans must remain reviewable without spending after travel and reload.
+    # Bug regression: paper verification must reflect the chosen hypothesis, and
+    # resolved cases must not charge for an unavailable follow-up. Tab/I, both
+    # physical clues, dialogue restore and the deferred trade use real UI paths.
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; first chapter clue checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT, "--script",
+                             "res://tests/test_chapter_one_clues.gd"], capture_output=True,
+                            text=True, encoding="utf-8", errors="replace", timeout=60)
+    output = result.stdout + result.stderr
+    # An overlapping slice appears before focusing enables the caption and interaction.
+    # Bug regression: only the inner aperture reveals evidence and triggers the outer rim color.
+    if result.returncode == 0 and "CH1_RIM_REVEAL_PASS" in output and "CH1_INNER_APERTURE_PASS" in output:
+        ok("Inner aperture reveals clues before focus and controls the outer rim color")
+    else:
+        fail("Clue rim reveal regression: " + output[-1500:])
+    # Bug regression: sweeping reveals the clue locally; moving away hides it again without charging.
+    if result.returncode == 0 and "CH1_LENS_DISCOVERY_PASS" in output:
+        ok("Scene clues use the circular stencil and require pointer discovery")
+    else:
+        fail("Local lens and clue discovery regression: " + output[-1500:])
+    if result.returncode == 0 and "CH1_CLUES_PASS" in output and "ERROR:" not in output:
+        ok("Chapter one investigation, paper verification, shortcuts and route reminder")
+    else:
+        fail("Chapter one clues: " + output[-3500:])
+
+
+def test_receipt_inspection():
+    # Bug regression: both bar entrances show the paper and timestamps before any hypothesis.
+    # Bug regression: the on-site receipt conflated a booking code with the separately paid clock comparison.
+    if ("核對結帳與列印時間" in read_file("scenes/ui/receipt_inspection.tscn")
+            and "查包廂預約碼" in read_file("scripts/gameplay/evidence_board.gd")):
+        ok("Physical receipt and evidence card identify different readings before spending energy")
+    else:
+        fail("Either receipt action fails to identify its own reading")
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; receipt inspection checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_receipt_inspection.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "RECEIPT_PASS" in output and "ERROR:" not in output:
+        ok("Receipt discovery, consent, relative times, free review and testimony gates")
+    else:
+        fail("Receipt inspection regression: " + output[-3000:])
+
+
+def test_player_feedback():
+    # Bug regression: Esc in dialogue, disk resume without duplicated effects,
+    # dialogue padding/pagination and smooth volume sliders.
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; player feedback checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_player_feedback.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "FEEDBACK_V011_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Esc pause/save, dialogue resume, padded layout and continuous volume pass")
+    else:
+        fail("Player feedback regression: " + output[-5000:])
+
+
+# Bug regression: pause owns keyboard focus and blocks underlying dialogue choices.
+# Bug regression: tapping or clicking the toolbar menu must not advance dialogue.
+# Bug regression: malformed evidence origins must not partially load a save.
+# Bug regression: an unaffordable scan must preserve the previous autosave.
+# Bug regression: font changes and repeated saves must preserve exact dialogue history.
+# Bug regression: loading a rooftop ending must restore its music and ambience.
+def test_pause_and_resume():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; pause and resume regressions skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_pause_and_resume.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "PAUSE_RESUME_PASS" in output and "ERROR:" not in output:
+        ok("Pause focus, touch input, save validation, scan checkpoints, reflow and ending audio pass")
+    else:
+        fail("Pause and resume regressions: " + output[-4000:])
 
 
 def main():
@@ -3132,10 +3368,28 @@ def main():
     test_energy_hud()
     test_eagle_eye_branch_runtime()
     test_bgm_playback()
+    test_audio_atmosphere()
     test_dialogue_layout()
     test_dialogue_pagination()
     test_investigation_flow()
     test_v04_experience()
+    test_v05_save_branches()
+    test_tutorial()
+    test_onboarding()
+    test_receipt_inspection()
+    # Bug regression: all dialogue grants, including choices and fallback routes, record an acquisition source.
+    grants = [line for line in read_file("scripts/data/dialogue_data.gd").splitlines() if '"give_evidence":' in line]
+    if grants and all('"evidence_source": "' in line for line in grants):
+        ok("Each dialogue evidence grant names the actual acquisition source")
+    else:
+        fail("Dialogue evidence grant is missing its acquisition source")
+    # Bug regression: chip-first introductions and chapter-end knowledge are exercised through the dialogue player.
+    test_chapter_one_clues()
+    test_chapter_one_story()
+    test_kai_status()
+    test_player_feedback()
+    test_pause_and_resume()
+    test_erosion()
     test_core_story_flag_producers()
     test_runtime_asset_loading()
     test_asset_storage_manifest()
