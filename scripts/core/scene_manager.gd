@@ -11,6 +11,7 @@ const CaseDataScript: GDScript = preload("res://scripts/data/case_data.gd")
 
 var _transition_overlay: ColorRect = null
 var _is_transitioning: bool = false
+var _quitting := false
 
 # Scene path mapping
 var scene_paths: Dictionary = {
@@ -45,7 +46,21 @@ var scene_paths: Dictionary = {
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	_create_transition_overlay()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		request_quit()
+
+func request_quit() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	AudioManager.release_playback()
+	# Let the audio thread release stopped Ogg decoders before engine shutdown.
+	await get_tree().create_timer(0.2, true, false, true).timeout
+	get_tree().quit()
 
 func _create_transition_overlay() -> void:
 	_transition_overlay = ColorRect.new()

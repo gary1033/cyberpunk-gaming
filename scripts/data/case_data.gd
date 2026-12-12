@@ -23,16 +23,20 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"description": "美玲和浩然合住的公寓。浩然的房間裡可能有線索。",
 					"connections": ["detective_office", "east_district_street"],
 					"story_actions": [
+						{"id": "letter_pressure", "title": "問美玲委託信上劃掉的字", "dialogue": "ch1_letter_pressure", "requires_flag": "card_read_commission_letter", "hide_after_flag": "letter_pressure_done", "follow_up": true},
+						{
+							"id": "ask_birthday_light", "title": "問美玲餐桌上的白光", "dialogue": "ch1_birthday_light", "requires_flag": "card_read_family_memory_clip", "hide_after_flag": "birthday_light_discussed"
+						},
 						{
 							"id": "inspect_hao_ran_drawer",
-							"title": "調查浩然上鎖抽屜",
+							"title": "調查浩然上鎖的抽屜",
 							"dialogue": "ch1_hao_ran_drawer_search",
 							"story_cg": "cg_mei_ling_apartment_memory_trace",
 							"requires_evidence": "commission_letter"
 						},
 						{
 							"id": "inspect_original_backup_album",
-							"title": "檢視家庭相簿與原始備份提示",
+							"title": "翻看美玲家的相簿",
 							"dialogue": "ch1_original_backup_album",
 							"story_cg": "cg_mei_ling_apartment_memory_trace",
 							"requires_evidence": "hao_ran_drawer_note"
@@ -46,13 +50,14 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 						},
 						{
 							"id": "scan_broken_memory_player",
-							"title": "掃描損壞記憶播放器",
+							"title": "檢查損壞的記憶播放器",
 							"dialogue": "ch1_kai_eye_glitch_scan",
+							"scan_position": [0.325, 0.67], "scan_visual": "broken_memory_player",
 							"requires_evidence": "commission_letter"
 						},
 						{
 							"id": "inspect_eleven_pm_call_log",
-							"title": "查閱浩然最後一通電話",
+							"title": "查閱十一點的來電紀錄",
 							"dialogue": "ch1_eleven_pm_call_log",
 							"requires_evidence": "commission_letter"
 						}
@@ -65,8 +70,14 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"connections": ["detective_office", "east_district_street", "abyss_bar_backroom"],
 					"initial_dialogue": "ch1_abyss_bar_enter",
 					"story_actions": [
+						{"id": "compare_seven", "title": "把街口和收據的七分鐘分開核對", "dialogue": "ch1_compare_seven", "requires_evidence": "street_camera_gap", "requires_flag": "ajie_terminal_verified", "hide_after_flag": "two_sevens_compared", "follow_up": true},
+						{"id": "bar_booking", "title": "拿預約碼向阿傑查訂位", "dialogue": "ch1_bar_booking", "requires_flag": "card_read_abyss_receipt", "hide_after_flag": "bar_booking_done", "follow_up": true},
+						{"id": "bar_access", "title": "問阿傑誰能用清場權限", "dialogue": "ch1_bar_access", "requires_flag": "card_read_abyss_surveillance_delay_log", "hide_after_flag": "bar_access_done", "follow_up": true},
+						{"id": "snake_signature", "title": "問蛇女晶片上的螺旋簽章", "dialogue": "ch1_snake_signature", "requires_flags": ["card_read_data_chip", "snake_broker_met"], "hide_after_flag": "snake_signature_done", "follow_up": true},
 						{"id": "ask_ajie_again", "title": "拿收據回問阿傑／核對照片", "dialogue": "ch1_ajie_followup", "requires_evidence": "abyss_receipt"},
-						{"id": "scan_ajie_receipt", "title": "讀取收據／整理待查假設", "dialogue": "ch1_eye_ajie_statement", "requires_evidence": "abyss_receipt", "scan_flag": "eye_ajie_receipt_scanned", "scan_summary": "同筆交易的列印與結帳相差七分鐘。原因仍待終端紀錄核對，不能據此指認人影。", "scan_cost": 20.0, "scan_position": [0.21, 0.49], "hide_after_flag": "ajie_terminal_verified"},
+						{"id": "deep_receipt", "title": "深入讀取收據底層（可略過；侵蝕 +18）", "dialogue": "ch1_deep_receipt", "requires_missing_flags": ["ajie_terminal_verified"], "requires_flag": "eye_ajie_receipt_scanned", "hide_after_flag": "deep_receipt_read"},
+{"id": "receipt_paper", "title": "拿重送序號核對交班紙本", "dialogue": "ch1_receipt_paper", "requires_flag": "deep_receipt_read", "hide_after_flag": "ajie_terminal_verified"},
+{"id": "scan_ajie_receipt", "title": "讀取收據／核對結帳與列印時間", "dialogue": "ch1_eye_ajie_statement", "requires_evidence": "abyss_receipt", "scan_flag": "eye_ajie_receipt_scanned", "scan_summary": "同筆交易的列印與結帳相差七分鐘。原因仍待終端紀錄核對，不能據此指認人影。", "scan_cost": 20.0, "scan_position": [0.21, 0.527], "scan_visual": "bar_receipt", "record_title": "深淵酒吧收據・結帳與列印", "hide_after_flag": "ajie_terminal_verified"},
 						{"id": "verify_ajie_terminal", "title": "核對終端重送紀錄", "dialogue": "ch1_ajie_terminal_check", "requires_flag": "eye_ajie_receipt_scanned", "hide_after_flag": "ajie_terminal_verified"},
 						{"id": "ask_ajie_statement", "title": "帶核對結果詢問阿傑", "dialogue": "ch1_ajie_statement_check", "requires_flag": "ajie_terminal_verified", "hide_after_flag": "ajie_statement_resolved"},
 						{"id": "retract_ajie_statement", "title": "向阿傑更正指認", "dialogue": "ch1_ajie_retraction", "requires_decisions": {"ajie_statement": "coerced"}, "hide_after_flag": "ajie_statement_retracted"},
@@ -75,6 +86,8 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 							"title": "與蛇女探口風",
 							"dialogue": "ch1_snake_encounter",
 							"requires_evidence": "abyss_receipt",
+							"requires_missing_evidence": "data_chip",
+							"requires_missing_flags": ["snake_data_chip_choice_resolved"],
 							"hide_after_flag": "snake_broker_met"
 						},
 						{
@@ -94,6 +107,8 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"connections": ["east_district_street"],
 					"initial_dialogue": "ch1_workshop_enter",
 					"story_actions": [
+						{"id": "player_request", "title": "核對播放器的維修請求", "dialogue": "ch1_player_request", "requires_flag": "card_read_broken_memory_player", "hide_after_flag": "player_request_done", "follow_up": true},
+						{"id": "recover_comm_recording", "title": "聽工作室終端的未接留言", "dialogue": "ch1_comm_recording", "requires_evidence": "memory_device_log", "hide_after_flag": "comm_recording_saved"},
 						{
 							"id": "decode_eye_signature",
 							"title": "比對鷹眼異常訊號",
@@ -110,14 +125,14 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 						},
 						{
 							"id": "decode_hao_ran_last_message",
-							"title": "解讀浩然留給美玲的加密留言",
+							"title": "用相簿標籤解開離線終端的留言",
 							"dialogue": "ch1_hao_ran_encrypted_message",
 							"story_cg": "cg_hao_ran_encrypted_message",
 							"requires_evidence": "original_backup_hint"
 						},
 						{
 							"id": "consult_dr_chen_eye_warning",
-							"title": "聯絡 Dr. 陳解讀播放器協定",
+							"title": "撥打維修專線，核對播放器協定",
 							"dialogue": "ch1_dr_chen_eye_warning",
 							"requires_flag": "deduced_player_echo_codec",
 							"requires_evidence": "kai_eye_glitch_log"
@@ -139,7 +154,7 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"description": "雨中的東區街道。霓虹招牌照亮濕漉漉的路面。",
 					"connections": ["detective_office", "mei_ling_apartment", "abyss_bar", "hao_ran_workshop", "old_city_police_outpost", "dr_chen_clinic"],
 					"story_actions": [
-						{"id": "scan_grid_clock", "title": "比對配電箱與監控時鐘", "dialogue": "ch1_scan_grid", "scan_flag": "eye_grid_scanned", "scan_summary": "市電與備援監控使用不同時鐘，停電沒有覆蓋全部錄影缺口。人為刪片仍是假設，需要獨立回執核對。", "scan_cost": 20.0, "scan_position": [0.2, 0.57], "hide_after_flag": "grid_review_resolved"},
+						{"id": "scan_grid_clock", "title": "比對配電箱與監控時鐘", "dialogue": "ch1_scan_grid", "scan_flag": "eye_grid_scanned", "scan_summary": "市電與備援監控使用不同時鐘，停電沒有覆蓋全部錄影缺口。人為刪片仍是假設，需要獨立回執核對。", "scan_cost": 20.0, "scan_position": [0.2, 0.57], "scan_visual": "east_grid_cabinet", "record_title": "東區配電箱・停電與監控空窗", "hide_after_flag": "grid_review_resolved"},
 						{
 							"id": "review_east_district_camera_gap",
 							"title": "比對東區監控空窗",
@@ -155,6 +170,9 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"connections": ["east_district_street"],
 					"initial_dialogue": "ch1_old_city_police_outpost_enter",
 					"story_actions": [
+						{"id": "queue_history", "title": "用取號時間查轉窗紀錄", "dialogue": "ch1_queue_history", "requires_flag": "card_read_old_city_queue_ticket", "hide_after_flag": "queue_history_done", "follow_up": true},
+						{"id": "report_code", "title": "追查退案章下的分類碼", "dialogue": "ch1_report_code", "requires_flag": "card_read_rejected_missing_person_report", "hide_after_flag": "report_code_done", "follow_up": true},
+						{"id": "compare_call_and_camera", "title": "把十一點來電路由與監控空窗並排核對", "dialogue": "ch1_compare_call_and_camera", "requires_flags": ["card_read_eleven_pm_call_log", "card_read_street_camera_gap"], "hide_after_flag": "call_nodes_compared"},
 						{
 							"id": "inspect_old_city_queue_ticket",
 							"title": "檢視濕掉的等候號碼單",
@@ -182,6 +200,9 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"connections": ["east_district_street"],
 					"initial_dialogue": "ch1_dr_chen_encounter",
 					"story_actions": [
+						{"id": "patient_symptoms", "title": "問陳醫師白光出現的時間", "dialogue": "ch1_patient_symptoms", "requires_flag": "card_read_clinic_anonymous_case_note", "hide_after_flag": "patient_symptoms_done", "follow_up": true},
+						{"id": "warning_revision", "title": "追問被覆寫的維修警告", "dialogue": "ch1_warning_revision", "requires_flag": "card_read_clinic_eye_warning_log", "hide_after_flag": "warning_revision_done", "follow_up": true},
+						{"id": "ask_appointment_code", "title": "拿通訊錄音核對預約編號", "dialogue": "ch1_appointment_code", "requires_flag": "deduced_appointment_code", "hide_after_flag": "appointment_code_checked", "follow_up": true},
 						{
 							"id": "inspect_clinic_anonymous_case_note",
 							"title": "翻查匿名記憶污染病歷",
@@ -192,7 +213,7 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 						},
 						{
 							"id": "visit_dr_chen_clinic",
-							"title": "請 Dr. 陳解讀義眼握手",
+							"title": "請陳醫師解讀義眼握手",
 							"dialogue": "ch1_dr_chen_clinic_followup",
 							"story_cg": "cg_ch1_dr_chen_warning",
 							"requires_evidence": "kai_eye_glitch_log",
@@ -205,7 +226,7 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 				},
 				"abyss_bar_backroom": {
 					"name": "深淵酒吧後室",
-					"description": "包廂監控、隔音牆與清場紀錄都指向同一個事實：有人付錢讓浩然消失在沉默裡。",
+					"description": "隔音牆後的包廂走廊，櫃檯旁有台監控終端。",
 					"connections": ["abyss_bar"],
 					"initial_dialogue": "ch1_abyss_bar_backroom_enter",
 					"story_actions": [
@@ -245,6 +266,8 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"connections": ["memory_black_market", "zhengtek_exterior", "sewer_passage", "civic_archive", "referral_waiting_station"],
 					"initial_dialogue": "ch2_opening",
 					"story_actions": [
+						{"id": "missing_recipient", "title": "追問預約碼空白的接收欄", "dialogue": "ch2_missing_recipient", "requires_flag": "card_read_black_market_entry_hint", "hide_after_flag": "missing_recipient_done", "follow_up": true},
+{"id": "custody_contact", "title": "安排原件核對委託（可略過）", "dialogue": "ch2_custody_contact", "requires_flags": ["warehouse_investigated", "ch2_investigation_complete"], "requires_evidence": "zhengtek_memo", "hide_after_flag": "custody_contact_sent"},
 {"id": "branch_direction", "title": "整理第二章方向／換路", "dialogue": "ch2_branch_direction", "requires_missing_flags": ["ch2_branch_complete", "chapter_2_complete"]},
 						{"id": "scan_unsent_backup", "title": "核對未寄出備份", "dialogue": "ch2_eye_unsent_backup", "requires_flag": "warehouse_investigated", "requires_evidences": ["original_backup_hint", "hao_ran_diary"], "scan_flag": "eye_backup_scanned", "scan_summary": "封包標頭分出家庭修復、實驗摘要與追蹤路由；辨認用途不等於獲准閱讀私人內容。", "scan_cost": 20.0, "scan_position": [0.78, 0.53], "hide_after_flag": "backup_handling_resolved"},
 						{"id": "talk_to_kid", "title": "詢問小鬼", "dialogue": "ch2_kid_encounter", "hide_after_flag": "has_fake_id"},
@@ -272,7 +295,8 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"connections": ["sewer_passage"],
 					"initial_dialogue": "ch2_warehouse_explore",
 					"story_actions": [
-						{"id": "scan_warehouse_batch", "title": "掃描設備底座的維修批號", "dialogue": "ch2_scan_warehouse_batch", "requires_flag": "warehouse_investigated", "scan_flag": "eye_batch_scanned", "scan_summary": "多台設備底座具有相同維修批號。接收代碼可用於查詢照護去向，運送封條可用於追查設備流轉。", "scan_cost": 20.0, "scan_position": [0.75, 0.6], "hide_after_flag": "warehouse_batch_resolved"}
+						{"id": "deep_batch", "title": "深入讀取舊維修索引（可略過；侵蝕 +18）", "dialogue": "ch2_deep_batch", "requires_flag": "eye_batch_scanned", "hide_after_flag": "deep_batch_read"},
+{"id": "scan_warehouse_batch", "title": "掃描設備底座的維修批號", "dialogue": "ch2_scan_warehouse_batch", "requires_flag": "warehouse_investigated", "scan_flag": "eye_batch_scanned", "scan_summary": "多台設備底座具有相同維修批號。接收代碼可用於查詢照護去向，運送封條可用於追查設備流轉。", "scan_cost": 20.0, "scan_position": [0.75, 0.6], "hide_after_flag": "warehouse_batch_resolved"}
 					],
 					"hotspots": ["equipment", "desk_warehouse", "hidden_room", "diary_spot"]
 				},
@@ -297,6 +321,7 @@ static func get_chapter_data(chapter: int) -> Dictionary:
     "requires_chapter_route": "clinic",
     "initial_dialogue": "ch2_referral_enter",
     "story_actions": [
+      {"id": "manual_referral", "title": "把兩份原件交給轉介值班員（紙本）", "dialogue": "ch2_manual_referral", "requires_chapter_route": "clinic", "requires_evidences": ["hao_ran_diary", "victim_list"], "requires_missing_flags": ["ch2_branch_complete"]},
       {
         "id": "referral_number",
         "title": "掃描叫號紙與接收簿",
@@ -338,6 +363,7 @@ static func get_chapter_data(chapter: int) -> Dictionary:
     "requires_chapter_route": "black_market",
     "initial_dialogue": "ch2_auction_enter",
     "story_actions": [
+      {"id": "manual_market", "title": "核對公開貨單的存根（紙本）", "dialogue": "ch2_manual_market", "requires_chapter_route": "black_market", "requires_evidences": ["hao_ran_diary", "victim_list"], "requires_missing_flags": ["ch2_branch_complete"]},
       {
         "id": "auction_batch",
         "title": "掃描交割銅扣與新舊標籤",
@@ -440,7 +466,8 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 						{"id": "confront_dr_xiao", "title": "主動追問蕭博士", "dialogue": "ch3_dr_xiao_confrontation", "requires_flag": "memory_corridor_aligned", "hide_after_flag": "xiao_confronted", "requires_missing_flags": ["final_choice_resolved", "case_resolved"]},
 						{"id": "read_isolation_report", "title": "自行核對設備與隔離報告", "dialogue": "ch3_device_report", "requires_flag": "memory_corridor_aligned", "hide_after_flag": "hq_device_report_checked", "requires_missing_flags": ["final_choice_resolved", "case_resolved"]},
 						{"id": "prepare_rescue_exit", "title": "準備撤離出口／改用其他方法", "dialogue": "ch3_prepare_exit", "requires_flag": "memory_corridor_aligned", "hide_after_flag": "hq_exit_ready", "requires_missing_flags": ["hao_ran_rescued", "final_choice_resolved", "case_resolved"]},
-						{"id": "scan_override_console", "title": "掃描覆核站的本地簽章", "dialogue": "ch3_scan_override_console", "requires_flag": "xiao_confronted", "scan_flag": "eye_override_scanned", "scan_summary": "R-17 在本地已接收，之後有人簽章維持寫入排程。維持生命與繼續改寫有獨立控制，須與市政回執核對。", "scan_cost": 20.0, "scan_position": [0.22, 0.49], "hide_after_flag": "override_console_reviewed", "set_flag": "override_console_reviewed"},
+						{"id": "deep_signature", "title": "深入讀取撤回緩衝（可略過；侵蝕 +18）", "dialogue": "ch3_deep_signature", "requires_flag": "eye_override_scanned", "hide_after_flag": "deep_signature_read", "requires_missing_flags": ["final_choice_resolved", "case_resolved"]},
+{"id": "scan_override_console", "title": "掃描覆核站的本地簽章", "dialogue": "ch3_scan_override_console", "requires_flag": "xiao_confronted", "scan_flag": "eye_override_scanned", "scan_summary": "R-17 在本地已接收，之後有人簽章維持寫入排程。維持生命與繼續改寫有獨立控制，須與市政回執核對。", "scan_cost": 20.0, "scan_position": [0.22, 0.49], "hide_after_flag": "override_console_reviewed", "set_flag": "override_console_reviewed"},
 						{"id": "challenge_xiao_records", "title": "拿紀錄追問蕭博士", "dialogue": "ch3_xiao_record_challenge", "requires_flag": "eye_override_scanned", "hide_after_flag": "xiao_record_challenge_resolved", "requires_missing_flags": ["final_choice_resolved", "case_resolved"]},
 						{"id": "find_hao_ran", "title": "搜尋浩然", "dialogue": "ch3_hao_ran_found", "requires_flag": "memory_corridor_aligned", "hide_after_flag": "hao_ran_located", "requires_missing_flags": ["hao_ran_rescued", "final_choice_resolved", "case_resolved"]},
 						{"id": "rescue_hao_ran", "title": "隔離覆寫裝置並救出浩然", "dialogue": "ch3_rescue_hao_ran", "requires_flags": ["hao_ran_located", "hq_exit_ready"], "requires_evidence": "overwrite_report", "hide_after_flag": "hao_ran_rescued", "requires_missing_flags": ["final_choice_resolved", "case_resolved"]},
@@ -455,7 +482,8 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"initial_dialogue": "ch3_echo_ai",
 					"requires_flag": "memory_corridor_aligned",
 					"story_actions": [
-						{"id": "scan_memory_anchor", "title": "掃描記憶時間標記，留下甦醒紀錄", "dialogue": "ch3_scan_memory_anchor", "requires_flags": ["kai_memory_truth_reviewed", "hao_ran_rescued"], "requires_missing_flags": ["final_choice_resolved", "case_resolved"], "scan_flag": "eye_anchor_scanned", "scan_summary": "片段匯入時間與事件發生日期不同。外部生活紀錄或私信可以提供核對線索，都不能保證恢復後記得今天。", "scan_cost": 20.0, "scan_position": [0.18, 0.54], "hide_after_flag": "memory_anchor_resolved"},
+						{"id": "erosion_contact", "title": "處理迴響的接入要求（臨界侵蝕）", "dialogue": "ch3_erosion_contact", "min_erosion": 85, "requires_flag": "echo_contacted", "hide_after_flag": "erosion_contact_resolved", "requires_missing_flags": ["final_choice_resolved", "case_resolved"]},
+{"id": "scan_memory_anchor", "title": "掃描記憶時間標記，留下甦醒紀錄", "dialogue": "ch3_scan_memory_anchor", "requires_flags": ["kai_memory_truth_reviewed", "hao_ran_rescued"], "requires_missing_flags": ["final_choice_resolved", "case_resolved"], "scan_flag": "eye_anchor_scanned", "scan_summary": "片段匯入時間與事件發生日期不同。外部生活紀錄或私信可以提供核對線索，都不能保證恢復後記得今天。", "scan_cost": 20.0, "scan_position": [0.18, 0.54], "hide_after_flag": "memory_anchor_resolved"},
 						{"id": "record_kai_account", "title": "整理自己的維護責任與待查事項", "dialogue": "ch3_kai_account_response", "requires_flags": ["kai_zhao_account_checked", "kai_xiao_account_checked"], "hide_after_flag": "kai_account_response_recorded", "requires_missing_flags": ["final_choice_resolved", "case_resolved"]},
 						{"id": "review_kai_fragment_1", "title": "記憶一：與趙明的內部調查", "dialogue": "ch3_kai_fragment_1", "hide_after_flag": "kai_memory_1_seen"},
 						{"id": "review_kai_fragment_2", "title": "記憶二：與蕭博士的覆寫原型", "dialogue": "ch3_kai_fragment_2", "requires_flag": "kai_memory_1_seen", "hide_after_flag": "kai_memory_2_seen"},
@@ -497,7 +525,8 @@ static func get_chapter_data(chapter: int) -> Dictionary:
 					"initial_dialogue": "ch3_recovery_annex_enter",
 					"story_actions": [
 						{"id": "sit_with_hao_ran", "title": "暫停調查，問浩然現在需要什麼", "dialogue": "ch3_recovery_quiet", "requires_missing_flags": ["final_choice_resolved", "case_resolved"], "hide_after_flag": "recovery_quiet_resolved"},
-						{"id": "scan_recovery_route", "title": "核對轉運終端的待送收件者", "dialogue": "ch3_scan_recovery_route", "requires_missing_flags": ["final_choice_resolved", "case_resolved"], "scan_flag": "eye_recovery_scanned", "scan_summary": "待送的回診資料預設包含設備承包商收件者。可選離線紙本交接，或由本人確認後僅送指定醫師。", "scan_cost": 20.0, "scan_position": [0.855, 0.32], "hide_after_flag": "recovery_route_resolved"}
+						{"id": "batch_check", "title": "拿舊索引核對轉運設備", "dialogue": "ch3_batch_check", "requires_flag": "deep_batch_read", "hide_after_flag": "batch_device_quarantined", "requires_missing_flags": ["final_choice_resolved", "case_resolved"]},
+{"id": "scan_recovery_route", "title": "核對轉運終端的待送收件者", "dialogue": "ch3_scan_recovery_route", "requires_missing_flags": ["final_choice_resolved", "case_resolved"], "scan_flag": "eye_recovery_scanned", "scan_summary": "待送的回診資料預設包含設備承包商收件者。可選離線紙本交接，或由本人確認後僅送指定醫師。", "scan_cost": 20.0, "scan_position": [0.855, 0.32], "hide_after_flag": "recovery_route_resolved"}
 					]
 				},
 				"office_epilogue": {

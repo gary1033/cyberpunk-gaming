@@ -122,7 +122,7 @@ func interact() -> void:
 
 func _collect() -> void:
 	if evidence_id != "":
-		GameManager.collect_evidence(evidence_id)
+		GameManager.collect_evidence(evidence_id, hotspot_name)
 	interacted.emit()
 
 	# Visual feedback

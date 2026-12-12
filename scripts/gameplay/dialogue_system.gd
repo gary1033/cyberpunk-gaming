@@ -4,6 +4,7 @@ const RuntimeAssetsScript = preload("res://scripts/core/runtime_assets.gd")
 ## DialogueSystem - Handles dialogue display with typewriter effect, branching choices,
 ## and character portrait management.
 
+signal player_signal_returned
 signal dialogue_started
 signal dialogue_ended
 signal choice_made(choice_index: int)
@@ -26,18 +27,19 @@ const DIALOGUE_TEXT_HEIGHT := 96
 const CHOICE_PROMPT_TEXT_HEIGHT := 58
 const COMPACT_CHOICE_PROMPT_TEXT_HEIGHT := 58
 const NO_CHOICE_DIALOGUE_TOP_MARGIN := 28
-const NO_CHOICE_DIALOGUE_BOTTOM_MARGIN := 4
-const CHOICE_DIALOGUE_TOP_MARGIN := 0
-const CHOICE_DIALOGUE_BOTTOM_MARGIN := 0
+const NO_CHOICE_DIALOGUE_BOTTOM_MARGIN := 12
+const CHOICE_DIALOGUE_TOP_MARGIN := 12
+const CHOICE_DIALOGUE_BOTTOM_MARGIN := 12
 const NORMAL_CHOICE_BUTTON_HEIGHT := 40
 const COMPACT_CHOICE_BUTTON_HEIGHT := 32
 const NORMAL_CHOICE_GAP := 5
 const COMPACT_CHOICE_GAP := 3
 const NORMAL_CHOICE_FONT_SIZE := 18
 const COMPACT_CHOICE_FONT_SIZE := 18
-const DIALOGUE_SENTENCE_ENDS := "。！？!?\n"
-const DIALOGUE_CLOSING_MARKS := "，。、：；！？!?.,;:）)]】」』〉》…"
+const DIALOGUE_SENTENCE_ENDS := "。！？!?；;：:，,.…—\n"
+const DIALOGUE_CLOSING_MARKS := "，。、：；！？!?.,;:）)]】」』〉》…—"
 
+var completion_ending := ""
 var _current_dialogue: Array = []  # Array of dialogue entries
 var _current_index: int = 0
 var _current_entry_pages: Array = []
@@ -47,9 +49,14 @@ var _is_waiting_for_input: bool = false
 var _full_text: String = ""
 var _visible_chars: int = 0
 var _type_timer: float = 0.0
-var _page_recorded := false
+# Characters already in history, counted from the start of the displayed page.
+# A font change can put this boundary inside a page or several pages ahead.
+var _recorded_chars := 0
+var _reading_hint_active := false
 var _notebook_button: Button
+var pause_button: Button
 var _story_cg_overlay: TextureRect = null
+var _grid_comparison: Control
 
 # Dialogue entry format:
 # {
@@ -69,12 +76,12 @@ var _story_cg_overlay: TextureRect = null
 func _ready() -> void:
 	_notebook_button = Button.new()
 	_notebook_button.name = "NotebookButton"
-	_notebook_button.text = "紀錄／閱讀"
+	_notebook_button.text = "狀態／紀錄"
 	_notebook_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_notebook_button.offset_left = -170
 	_notebook_button.offset_right = -24
-	_notebook_button.offset_top = 130
-	_notebook_button.offset_bottom = 174
+	_notebook_button.offset_top = 96
+	_notebook_button.offset_bottom = 140
 	_notebook_button.pressed.connect(_open_notebook)
 	add_child(_notebook_button)
 	_ensure_story_cg_overlay()
@@ -96,16 +103,58 @@ func _ready() -> void:
 		if child is Container:
 			child.mouse_filter = Control.MOUSE_FILTER_PASS
 
-func start_dialogue(dialogue_data: Array) -> void:
+func start_dialogue(dialogue_data: Array, ending_id := "") -> void:
 	if dialogue_data.is_empty():
 		return
 
-	_current_dialogue = dialogue_data
+	completion_ending = ending_id
+	_current_dialogue = dialogue_data.duplicate(true)
+	_reading_hint_active = GameManager.get_dialogue_flag("onboarding_v09") and not GameManager.get_dialogue_flag("guide_seen_reading") and dialogue_data[0].get("show_cg", "") == "cg_kai_office_prologue"
 	_current_index = 0
 	visible = true
 	GameManager.set_state(GameManager.GameState.DIALOGUE)
 	dialogue_started.emit()
 	_show_entry(_current_dialogue[_current_index])
+
+func get_snapshot() -> Dictionary:
+	if not visible or _current_dialogue.is_empty():
+		return {}
+	return {
+		"entries": _current_dialogue.duplicate(true), "index": _current_index,
+		"pages": _current_entry_pages.duplicate(), "page": _current_page_index,
+		"recorded": _recorded_chars >= _full_text.length(), "recorded_chars": _recorded_chars,
+		"ending": completion_ending,
+		"reading_hint": _reading_hint_active,
+		"cg": _story_cg_overlay.texture.resource_path if _story_cg_overlay.visible and _story_cg_overlay.texture else "",
+		"cg_mode": _story_cg_overlay.stretch_mode
+	}
+
+func restore_snapshot(snapshot: Dictionary) -> void:
+	_current_dialogue = snapshot.entries.duplicate(true)
+	# Older saves keep a copy of the entries from before the score was added.
+	if not _current_dialogue[0].has("dialogue_bgm") and _current_dialogue.any(func(row): return row.get("set_flag", "") == "found_family_memory_clip"):
+		_current_dialogue[0]["dialogue_bgm"] = "birthday"
+	_current_index = snapshot.index
+	completion_ending = snapshot.get("ending", "")
+	_reading_hint_active = snapshot.get("reading_hint", false)
+	visible = true
+	GameManager.set_state(GameManager.GameState.DIALOGUE)
+	dialogue_text.add_theme_font_size_override("normal_font_size", (20 if InputManager.is_mobile else 24) + int(SaveManager.reading_settings.font_step) * 2)
+	var entry: Dictionary = _current_dialogue[_current_index]
+	var saved_page: String = snapshot.pages[snapshot.page]
+	var remaining := "".join(snapshot.pages.slice(int(snapshot.page)))
+	_recorded_chars = snapshot.get("recorded_chars", saved_page.length() if snapshot.get("recorded", false) else 0)
+	_current_entry_pages = _split_dialogue_pages(remaining, not _get_available_choices(entry.get("choices", [])).is_empty())
+	_current_page_index = 0
+	# The saved game already contains this entry's effects. Restore presentation only.
+	_show_entry_page(entry, _current_entry_pages[0], false)
+	var cg: String = snapshot.get("cg", "")
+	if not cg.is_empty() and ResourceLoader.exists(cg):
+		_story_cg_overlay.texture = load(cg)
+		_position_story_cg(cg.begins_with("res://assets/sprites/items/"))
+		_story_cg_overlay.stretch_mode = int(snapshot.get("cg_mode", TextureRect.STRETCH_KEEP_ASPECT_COVERED))
+		_story_cg_overlay.visible = true
+	_finish_typing()
 
 func _show_entry(entry: Dictionary) -> void:
 	while not GameManager.meets_story_conditions(entry):
@@ -122,16 +171,40 @@ func _show_entry(entry: Dictionary) -> void:
 		entry_text += "\n" + ("\n".join(facts) if not facts.is_empty() else "沒有額外交易或資料外流；仍須對原件與署名負責。")
 	_current_entry_pages = _split_dialogue_pages(entry_text, not _get_available_choices(entry.get("choices", [])).is_empty())
 	_current_page_index = 0
+	_recorded_chars = 0
 	_show_entry_page(entry, _current_entry_pages[_current_page_index], true)
 
 func _show_entry_page(entry: Dictionary, page_text: String, apply_effects: bool) -> void:
+	if _current_dialogue[0].get("dialogue_bgm", "") == "birthday":
+		AudioManager.set_dialogue_bgm(AudioManager.BIRTHDAY_BGM)
+	elif entry.get("label", "") == "statement_coerced":
+		AudioManager.set_dialogue_bgm(AudioManager.BACKROOM_BGM)
+	else:
+		AudioManager.set_dialogue_bgm("")
 	_apply_entry_speaker(entry)
+	_show_grid_comparison(entry.get("grid_comparison", false))
 
 	if apply_effects:
 		_apply_entry_effects(entry)
 
 	var will_show_choices := _entry_page_will_show_choices(entry)
 	_start_typewriter_page(page_text, will_show_choices)
+
+func _show_grid_comparison(show_chart: bool) -> void:
+	if not show_chart:
+		if _grid_comparison:
+			_grid_comparison.hide()
+		return
+	if not _grid_comparison:
+		_grid_comparison = preload("res://scripts/ui/grid_comparison.gd").new()
+		_grid_comparison.name = "GridComparison"
+		add_child(_grid_comparison)
+		move_child(_grid_comparison, 1)
+		_grid_comparison.anchor_left = 0.12
+		_grid_comparison.anchor_right = 0.88
+		_grid_comparison.anchor_top = 0.23
+		_grid_comparison.anchor_bottom = 0.48
+	_grid_comparison.show()
 
 func _apply_entry_speaker(entry: Dictionary) -> void:
 	var speaker: String = entry.get("speaker", "")
@@ -144,6 +217,8 @@ func _apply_entry_speaker(entry: Dictionary) -> void:
 	_update_portrait(speaker, mood, "left")
 
 func _apply_entry_effects(entry: Dictionary) -> void:
+	if entry.get("player_returns_signal", false):
+		player_signal_returned.emit()
 	if entry.has("sfx"):
 		AudioManager.play_optional_sfx(str(entry.sfx))
 	_apply_entry_cg_effect(entry)
@@ -159,6 +234,8 @@ func _apply_entry_cg_effect(entry: Dictionary) -> void:
 		_hide_story_cg()
 
 func _apply_dialogue_state_changes(source: Dictionary) -> void:
+	GameManager.add_eye_erosion(int(source.get("add_erosion", 0)), str(source.get("erosion_source", "深入讀取")))
+	GameManager.record_kai_observation(str(source.get("kai_observation", "")))
 	if source.get("review_public_record", false):
 		GameManager.review_public_record()
 	var flag: String = source.get("set_flag", "")
@@ -179,11 +256,10 @@ func _apply_dialogue_state_changes(source: Dictionary) -> void:
 
 	var evidence: String = source.get("give_evidence", "")
 	if evidence != "":
-		GameManager.collect_evidence(evidence)
+		GameManager.collect_evidence(evidence, source.get("evidence_source", ""))
 
 func _start_typewriter_page(page_text: String, will_show_choices: bool) -> void:
 	_set_dialogue_content_layout(will_show_choices)
-	_page_recorded = false
 	_full_text = page_text
 	dialogue_text.text = _full_text
 	dialogue_text.visible_characters = 0
@@ -197,6 +273,9 @@ func _start_typewriter_page(page_text: String, will_show_choices: bool) -> void:
 	if choices_scroll:
 		choices_scroll.visible = false
 	continue_indicator.visible = false
+	if _reading_hint_active:
+		continue_indicator.text = "點一下顯示整句，再點繼續"
+		continue_indicator.visible = true
 
 func _process(delta: float) -> void:
 	if not visible or get_tree().get_first_node_in_group("reading_panel") != null:
@@ -218,9 +297,9 @@ func _process(delta: float) -> void:
 
 func _finish_typing() -> void:
 	_is_typing = false
-	if not _page_recorded:
-		GameManager.record_dialogue(character_name_label.text, _full_text)
-		_page_recorded = true
+	if _recorded_chars < _full_text.length():
+		GameManager.record_dialogue(character_name_label.text, _full_text.substr(_recorded_chars))
+		_recorded_chars = _full_text.length()
 	dialogue_text.visible_characters = -1  # Show all
 
 	if _has_more_pages():
@@ -239,6 +318,8 @@ func _show_continue_indicator() -> void:
 	_is_waiting_for_input = true
 	continue_indicator.visible = true
 	continue_indicator.text = "續讀 %d/%d ▸" % [_current_page_index + 1, _current_entry_pages.size()] if _has_more_pages() else "下一段 ▾"
+	if _reading_hint_active:
+		continue_indicator.text = "點一下繼續；選項需自行選擇"
 
 func _wait_for_dialogue_advance() -> void:
 	_set_dialogue_content_layout(false)
@@ -370,6 +451,8 @@ func _is_choice_available(choice: Dictionary) -> bool:
 	return GameManager.meets_story_conditions(choice)
 
 func _on_choice_pressed(index: int) -> void:
+	if GameManager.current_state != GameManager.GameState.DIALOGUE or get_tree().get_first_node_in_group("reading_panel") != null:
+		return
 	if not visible or _is_typing or not choices_container.visible or _current_dialogue.is_empty():
 		return
 	var entry: Dictionary = _current_dialogue[_current_index]
@@ -405,8 +488,9 @@ func _input(event: InputEvent) -> void:
 	if not visible or get_tree().get_first_node_in_group("reading_panel") != null:
 		return
 
-	if (event is InputEventMouseButton or event is InputEventScreenTouch) and _notebook_button.get_global_rect().has_point(event.position):
-		return
+	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		if _notebook_button.get_global_rect().has_point(event.position) or (pause_button and pause_button.is_visible_in_tree() and pause_button.get_global_rect().has_point(event.position)):
+			return
 	var is_interact := false
 	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		is_interact = true
@@ -429,7 +513,11 @@ func _input(event: InputEvent) -> void:
 func _advance(choice_selected: bool = false) -> void:
 	if _current_dialogue.is_empty():
 		return
+	if _reading_hint_active:
+		GameManager.set_dialogue_flag("guide_seen_reading")
+		_reading_hint_active = false
 	if _has_more_pages():
+		_recorded_chars = maxi(0, _recorded_chars - _full_text.length())
 		_current_page_index += 1
 		_show_entry_page(_current_dialogue[_current_index], _current_entry_pages[_current_page_index], false)
 		return
@@ -459,7 +547,7 @@ func _has_more_pages() -> bool:
 func _dialogue_text_fits(text: String, has_choices: bool) -> bool:
 	var font := dialogue_text.get_theme_font("normal_font")
 	var font_size := dialogue_text.get_theme_font_size("normal_font_size")
-	var width := maxf(1.0, dialogue_panel.size.x - 4.0)
+	var width := maxf(1.0, dialogue_panel.size.x - dialogue_content_margin.get_theme_constant("margin_left") - dialogue_content_margin.get_theme_constant("margin_right") - 4.0)
 	var height := CHOICE_PROMPT_TEXT_HEIGHT if has_choices else DIALOGUE_TEXT_HEIGHT
 	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y <= height
 
@@ -485,7 +573,7 @@ func _split_dialogue_pages(text: String, has_choices: bool = false) -> Array:
 	return pages
 
 func _find_dialogue_page_break(text: String, start: int, hard_end: int) -> int:
-	# Keep closing quotes with their sentence, and prefer complete sentences.
+	# Keep closing quotes with their sentence, and prefer sentence or clause boundaries.
 	while hard_end > start + 1 and hard_end < text.length() and (DIALOGUE_CLOSING_MARKS.contains(text[hard_end]) or "（([【「『〈《".contains(text[hard_end - 1])):
 		hard_end -= 1
 	for i in range(hard_end - 1, start - 1, -1):
@@ -506,13 +594,18 @@ func _jump_to_label(label: String) -> void:
 	end_dialogue()
 
 func end_dialogue() -> void:
+	AudioManager.set_dialogue_bgm("")
 	visible = false
+	_reading_hint_active = false
 	_current_dialogue.clear()
 	_current_index = 0
 	_current_entry_pages.clear()
 	_current_page_index = 0
 	_hide_story_cg()
 	GameManager.set_state(GameManager.GameState.PLAYING)
+	if not completion_ending.is_empty():
+		GameManager.complete_case(completion_ending)
+		completion_ending = ""
 	dialogue_ended.emit()
 
 func _ensure_story_cg_overlay() -> void:
@@ -536,6 +629,12 @@ func _show_story_cg(cg_id: String, is_item: bool = false) -> void:
 	var texture := RuntimeAssetsScript.load_texture("%s/%s.png" % [folder, cg_id])
 	if texture == null:
 		return
+	_position_story_cg(is_item)
+	_story_cg_overlay.texture = texture
+	_story_cg_overlay.modulate = Color.WHITE
+	_story_cg_overlay.visible = true
+
+func _position_story_cg(is_item: bool) -> void:
 	_story_cg_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_story_cg_overlay.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if is_item else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	if is_item:
@@ -543,9 +642,6 @@ func _show_story_cg(cg_id: String, is_item: bool = false) -> void:
 		_story_cg_overlay.anchor_right = 0.64
 		_story_cg_overlay.anchor_top = 0.08
 		_story_cg_overlay.anchor_bottom = minf(0.48, (dialogue_panel.get_global_rect().position.y - 12.0) / get_viewport_rect().size.y)
-	_story_cg_overlay.texture = texture
-	_story_cg_overlay.modulate = Color.WHITE
-	_story_cg_overlay.visible = true
 
 func _hide_story_cg() -> void:
 	if _story_cg_overlay:
@@ -578,4 +674,6 @@ func _load_character_portrait(speaker: String, mood: String) -> Texture2D:
 
 func _open_notebook() -> void:
 	if get_tree().get_first_node_in_group("reading_panel") == null:
-		add_child(load("res://scripts/ui/case_notebook.gd").new())
+		var notebook = load("res://scripts/ui/case_notebook.gd").new()
+		notebook.initial_tab = 3
+		add_child(notebook)

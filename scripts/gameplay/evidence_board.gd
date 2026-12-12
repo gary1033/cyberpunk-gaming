@@ -54,6 +54,7 @@ var valid_connections: Dictionary = {
 }
 
 var valid_connection_flags: Dictionary = {
+	"comm_recording:dr_chen_schedule": "deduced_appointment_code",
 	"family_memory_clip:broken_memory_player": "deduced_hao_ran_family_motive",
 	"original_backup_hint:hao_ran_encrypted_message": "deduced_mei_ling_original_backup",
 	"broken_memory_player:memory_device_log": "deduced_player_echo_codec",
@@ -69,20 +70,6 @@ var valid_connection_flags: Dictionary = {
 
 var _cards: Dictionary = {}  # {evidence_id: CardNode}
 var _connecting_from: String = ""
-var _reading_eye_active := false
-
-func _process(_delta: float) -> void:
-	if not visible or _reading_eye_active == GameManager.eagle_eye_active:
-		return
-	_reading_eye_active = GameManager.eagle_eye_active
-	for evidence_id in _cards:
-		var card: PanelContainer = _cards[evidence_id]
-		var reading := card.find_child("ReadingText", true, false) as Label
-		if reading:
-			card.tooltip_text = _get_evidence_reading_text(evidence_id)
-			reading.text = _summarize_reading(card.tooltip_text)
-			reading.add_theme_color_override("font_color", Color(1.0, 0.0, 0.6) if _reading_eye_active else Color(0.55, 0.62, 0.68))
-
 func _ready() -> void:
 	visible = false
 
@@ -118,7 +105,6 @@ func close() -> void:
 	board_closed.emit()
 
 func _refresh_cards() -> void:
-	_reading_eye_active = GameManager.eagle_eye_active
 	if not cards_layer:
 		return
 
@@ -132,7 +118,7 @@ func _refresh_cards() -> void:
 	var evidence_list := GameManager.collected_evidence
 	var cols := clampi(int((size.x - 48.0) / 240.0), 1, 5)
 	var card_width := floorf((size.x - 80.0 - (cols - 1) * 20.0) / cols)
-	var card_size := Vector2(card_width, 240)
+	var card_size := Vector2(card_width, 290)
 	var padding := 20.0
 
 	for i in range(evidence_list.size()):
@@ -186,9 +172,21 @@ func _create_card(evidence_id: String, card_size: Vector2) -> PanelContainer:
 		reading_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		reading_label.text = _summarize_reading(reading_text)
 		reading_label.add_theme_font_size_override("font_size", 14)
-		reading_label.add_theme_color_override("font_color", Color(1.0, 0.0, 0.6) if GameManager.eagle_eye_active else Color(0.55, 0.62, 0.68))
+		reading_label.add_theme_color_override("font_color", Color(1.0, 0.0, 0.6) if GameManager.get_dialogue_flag("card_read_" + evidence_id) else Color(0.55, 0.62, 0.68))
 		reading_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(reading_label)
+
+	var item := preload("res://scripts/data/evidence_data.gd").get_evidence(evidence_id)
+	if not str(item.get("eye_reading", "")).is_empty():
+		var scan := Button.new()
+		scan.name = "ReadEvidence"
+		var known := GameManager.get_dialogue_flag("card_read_" + evidence_id)
+		scan.text = "回看鷹眼紀錄" if known else "讀取 20 能量／侵蝕 +3"
+		if evidence_id == "abyss_receipt" and not known:
+			scan.text = "查包廂預約碼\n20 能量／侵蝕 +3"
+		scan.disabled = not known and (GameManager.remaining_scans() == 0 or GameManager.get_dialogue_flag("final_choice_resolved"))
+		scan.pressed.connect(_read_card.bind(evidence_id))
+		vbox.add_child(scan)
 
 	card.add_child(vbox)
 	card.set_meta("evidence_id", evidence_id)
@@ -203,6 +201,13 @@ func _create_card(evidence_id: String, card_size: Vector2) -> PanelContainer:
 
 	return card
 
+func _read_card(evidence_id: String) -> void:
+	if GameManager.read_evidence_card(evidence_id):
+		_connecting_from = ""
+		_refresh_cards()
+		_update_progress()
+		_set_feedback(_get_evidence_reading_text(evidence_id) + "（剩 %d 次）" % GameManager.remaining_scans())
+
 func _on_board_resized() -> void:
 	if visible:
 		_connecting_from = ""
@@ -216,11 +221,7 @@ func _set_feedback(message: String) -> void:
 func _get_ajie_summary() -> String:
 	if not GameManager.get_dialogue_flag("eye_ajie_receipt_scanned"):
 		return "先選一項證據閱讀，再選另一項核對關係。尚未支持的猜測可以繼續查，不會扣分。"
-	if GameManager.get_dialogue_flag("ajie_terminal_verified"):
-		var state := "已修正" if GameManager.decisions.get("ajie_hypothesis_status", "") == "revised" else "已支持"
-		return state + "｜收據＋終端佇列：七分鐘是交易重送，不能指認人影。" + ("後室監控另有三分鐘清場紀錄，兩者不能混用。" if GameManager.has_evidence("abyss_surveillance_delay_log") else "監控是否被處理，仍需查後室原件。")
-	var topics := {"terminal": "終端是否延遲", "witness": "阿傑是否記錯時間", "monitor": "是否與監控清場有關", "none": "七分鐘時間差的原因"}
-	return "待驗證｜%s。收據只有時間差，可回酒吧核對終端重送紀錄。" % topics.get(GameManager.decisions.get("ajie_hypothesis", "none"), "七分鐘時間差的原因")
+	return GameManager.get_receipt_finding()
 
 func _handle_connection(evidence_id: String) -> void:
 	if not GameManager.has_evidence(evidence_id):
@@ -279,6 +280,7 @@ func _get_connection_flag(from_id: String, to_id: String) -> String:
 
 func _get_connection_conclusion(from_id: String, to_id: String) -> String:
 	var conclusions := {
+		"comm_recording": "兩處都有 J-06。可帶回診所核對編號，仍無法認出聲音。",
 		"commission_letter": "委託對象的姓名與工作身份一致，可追查浩然的工作室。",
 		"abyss_receipt": "消費與照片指向同次包廂會面，仍無法辨識面具下的人。",
 		"data_chip": "晶片可與設備使用紀錄對讀，需再查記憶提取的用途。",
@@ -287,12 +289,12 @@ func _get_connection_conclusion(from_id: String, to_id: String) -> String:
 		"broken_memory_player": "播放器與提取設備使用同類協定，可以追問義眼的呼叫來源。",
 		"kai_eye_glitch_log": "義眼異常與晶片簽章相符，可解讀共同的回聲線索。",
 		"eleven_pm_call_log": "一聲來電與被退回的報案連起失聯、求救與拒絕受理。",
-		"rejected_missing_person_report": "報案與監控空窗互相印證調查受到阻礙。",
+		"rejected_missing_person_report": "通報被退回，街口又缺七分鐘。仍缺兩者有關的證明。",
 		"masked_client_receipt": "包廂付款紀錄與照片指向同場交易，可追查黑市入口。",
 		"clinic_eye_warning_log": "診所警告與包廂格式連起義眼、浩然失蹤與黑市交易。",
 		"old_city_queue_ticket": "等候號碼與退件紀錄核對了美玲報案被拖延的經過。",
 		"clinic_anonymous_case_note": "匿名病歷支持義眼污染並非單一個案，不能直接認作浩然。",
-		"abyss_surveillance_delay_log": "監控維護與包廂交易指向付費清場；三分鐘不是收據重送的七分鐘。",
+		"abyss_surveillance_delay_log": "包廂附近的監控延遲三分鐘，仍要另查付款人。",
 		"echo_symbol": "回聲標記與倉庫位置相互指引。",
 		"memory_sample": "樣本與受害者名單可核對來源，不等於使用私人記憶的同意。",
 		"hao_ran_diary": "日記與帳本連起浩然的工作與交易經過。",
@@ -349,7 +351,7 @@ func _update_progress() -> void:
 		progress_bar.max_value = maxi(1, total_valid)
 		progress_bar.value = correct_count
 	if progress_label:
-		progress_label.text = "現有證據配對：%d / %d" % [correct_count, total_valid]
+		progress_label.text = "證據配對 %d/%d｜鷹眼剩 %d 次" % [correct_count, total_valid, GameManager.remaining_scans()]
 		progress_label.tooltip_text = "分母只計已取得證據可組成的配對；取得新證據後可能增加。"
 
 func _on_close() -> void:
@@ -364,7 +366,7 @@ func _get_evidence_reading_text(evidence_id: String) -> String:
 	var evidence: Dictionary = EvidenceDataScript.get_evidence(evidence_id)
 	if evidence.is_empty():
 		return ""
-	if GameManager.eagle_eye_active and evidence.get("eye_reading", "") != "":
+	if GameManager.get_dialogue_flag("card_read_" + evidence_id) and evidence.get("eye_reading", "") != "":
 		return "鷹眼讀取：" + evidence.get("eye_reading", "")
 	return evidence.get("description", "")
 
@@ -375,15 +377,4 @@ func _summarize_reading(reading_text: String) -> String:
 	return reading_text.substr(0, limit - 1) + "..."
 
 func _load_evidence_icon(evidence_id: String) -> Texture2D:
-	var EvidenceDataScript: GDScript = load("res://scripts/data/evidence_data.gd")
-	var evidence: Dictionary = EvidenceDataScript.get_evidence(evidence_id)
-	var fallback_icon_id: String = evidence.get("icon", evidence_id)
-	var preferred_icon_id: String = evidence.get("preferred_icon", "")
-	if preferred_icon_id != "":
-		var preferred_icon_path := "res://assets/sprites/items/%s.png" % preferred_icon_id
-		var preferred_icon := RuntimeAssetsScript.load_texture(preferred_icon_path)
-		if preferred_icon:
-			return preferred_icon
-
-	var icon_path := "res://assets/sprites/items/%s.png" % fallback_icon_id
-	return RuntimeAssetsScript.load_texture(icon_path)
+	return EvidenceData.get_icon_texture(EvidenceData.get_evidence(evidence_id), evidence_id)

@@ -9,6 +9,231 @@ static func get_dialogue(dialogue_id: String) -> Array:
 
 static func _get_all_dialogues() -> Dictionary:
 	return {
+
+  "ch1_deep_receipt": [
+    {
+      "speaker": "kai",
+      "text": "收據底層還留著一段褪色的機器序號。深入讀取會留下不可由休整消除的侵蝕；也可以照原本的方法核對終端。",
+      "choices": [
+        {
+          "text": "深入讀取（侵蝕 +18，休整無法消除）。",
+          "next": "read",
+          "requires_missing_flags": [
+            "deep_receipt_read", "ajie_terminal_verified"
+          ],
+          "set_flag": "deep_receipt_read",
+          "erosion_source": "深入讀取收據重送緩衝",
+          "add_erosion": 18
+        },
+        {
+          "text": "不冒險，保留原本查法。",
+          "next": "end"
+        }
+      ],
+      "next": "end"
+    },
+    {
+      "speaker": "narrator",
+      "text": "緩衝只留下重送序號，沒有客人姓名。帶著序號向阿傑索取當班紙本，才知道機器那晚如何交班。",
+      "label": "read",
+      "next": "end"
+    }
+  ],
+  "ch2_deep_batch": [
+    {
+      "speaker": "kai",
+      "text": "底座藏著舊維修索引。深入讀取可能補出轉運線索，也會加重記憶缺漏。原本的接收代碼與封條仍可繼續查。",
+      "choices": [
+        {
+          "text": "深入讀取（侵蝕 +18，休整無法消除）。",
+          "next": "read",
+          "requires_missing_flags": [
+            "deep_batch_read"
+          ],
+          "set_flag": "deep_batch_read",
+          "erosion_source": "深入讀取設備維修索引",
+          "add_erosion": 18
+        },
+        {
+          "text": "不冒險，保留原本查法。",
+          "next": "end"
+        }
+      ],
+      "next": "end"
+    },
+    {
+      "speaker": "narrator",
+      "text": "舊索引指向轉運端的同批機台，沒有標示病人身分。到轉運間拿實機底座核對，才能排除只是換殼。",
+      "label": "read",
+      "next": "end"
+    }
+  ],
+  "ch3_deep_signature": [
+    {
+      "speaker": "kai",
+      "text": "簽章底下還有撤回封包的緩衝序號。深入讀取會加重侵蝕；不讀也能拿市政回執循原路追問。",
+      "choices": [
+        {
+          "text": "深入讀取（侵蝕 +18，休整無法消除）。",
+          "next": "read",
+          "requires_missing_flags": [
+            "deep_signature_read"
+          ],
+          "set_flag": "deep_signature_read",
+          "erosion_source": "深入讀取撤回簽章",
+          "add_erosion": 18
+        },
+        {
+          "text": "不冒險，保留原本查法。",
+          "next": "end"
+        }
+      ],
+      "next": "end"
+    },
+    {
+      "speaker": "narrator",
+      "text": "緩衝保留 R-17 的接收序號。這只證明本地收到資料，還需要市政送出時間與操作簽章一起核對。",
+      "label": "read",
+      "next": "end"
+    }
+  ],
+  "ch1_receipt_paper": [
+    {
+      "speaker": "ajie",
+      "text": "這個 7 中間多一橫，是我的筆跡。機器一斷線，我就用紙記下重送序號，免得下班還得賠第二筆。紙上可沒客人的名字。",
+      "choices": [
+        {
+          "text": "把序號、紙本與收據放在一起核對。",
+          "next": "verified",
+          "requires_evidence": "abyss_receipt"
+        },
+        {
+          "text": "先不出示序號。",
+          "next": "end"
+        }
+      ],
+      "next": "end"
+    },
+    {
+      "speaker": "narrator",
+      "text": "紙本記下斷線後補印的順序，與收據序號吻合。這條紙本查法確認了終端延遲；現在可以帶結果詢問阿傑。",
+      "label": "verified",
+      "set_flag": "ajie_terminal_verified",
+      "set_decision": {
+        "ajie_verification_source": "paper"
+      },
+      "next": "end"
+    }
+  ],
+  "ch3_batch_check": [
+    {
+      "speaker": "dr_chen",
+      "text": "你帶來的舊索引對上外殼，但先別把它交給病人。底座還有第二組號碼。",
+      "choices": [
+        {
+          "text": "核對底座與維修封條，不接通寫入接口。",
+          "next": "checked"
+        },
+        {
+          "text": "先讓機器保持離線，稍後核對。",
+          "next": "end"
+        }
+      ],
+      "next": "end"
+    },
+    {
+      "speaker": "narrator",
+      "text": "封條確認這台曾經接上覆寫模組。陳醫師把它移出候用區，改由人工交接；你保存設備來源紀錄，沒有把它當成病人的身分證明。",
+      "label": "checked",
+      "set_flag": "batch_device_quarantined",
+      "next": "end"
+    }
+  ],
+  "ch3_erosion_contact": [
+    {
+      "speaker": "echo_ai",
+      "text": "你的義眼緩衝已經分不清哪段聲音來自你。我能接入提示通道，替你排列片段。我的聲音也會搶在你開口前出現。這不是恢復記憶，也不是融合。",
+      "choices": [
+        {
+          "text": "允許接入提示通道，承擔干擾風險。",
+          "next": "allow",
+          "min_erosion": 85,
+          "set_decision": {
+            "echo_intrusion": "allowed"
+          },
+          "set_flag": "erosion_contact_resolved"
+        },
+        {
+          "text": "切斷提示通道，靠紙本與同伴核對。",
+          "next": "refuse",
+          "set_decision": {
+            "echo_intrusion": "refused"
+          },
+          "set_flag": "erosion_contact_resolved"
+        },
+        {
+          "text": "先離開，不授權接入。",
+          "next": "end"
+        }
+      ],
+      "next": "end"
+    },
+    {
+      "speaker": "narrator",
+      "text": "你明確打開通道。腦中先響起一句「把我帶出去」，你停住，把它和自己的想法分開寫下。這份授權沒有替你選擇融合，也沒有替你決定案件結局。",
+      "label": "allow",
+      "next": "end"
+    },
+    {
+      "speaker": "kai",
+      "text": "我把接口切回離線。缺的那一段，去問見過的人。",
+      "label": "refuse",
+      "next": "end"
+    }
+  ]
+,
+		"ch2_custody_contact": [
+	{
+		"speaker": "kid",
+		"text": "你拿到原件前，總得知道該找哪一架。我可以拿掉姓名，只比批次和目錄。趙明那邊能查保管簽章，得由你自己交代。",
+		"choices": [
+			{
+				"text": "請趙明查保管簽章；提供設備編號，不附病人資料。",
+				"next": "contact_zhao",
+				"requires_flag": "trusted_zhao_ming"
+			},
+			{
+				"text": "請小鬼追目錄；只給去識別索引，不傳記憶。",
+				"next": "contact_kid"
+			},
+			{
+				"text": "暫不委託，我也能到現場自行核對。",
+				"next": "end"
+			}
+		],
+		"next": "end"
+	},
+	{
+		"label": "contact_zhao",
+		"speaker": "zhao_ming",
+		"text": "編號收到了。我會查誰簽收、封條在哪。回覆只當核對線索；到了總部，你還得看原件上的簽章。這份委託已送出，不能改寫成沒找過我。",
+		"set_decision": {
+			"custody_contact": "zhao"
+		},
+		"set_flag": "custody_contact_sent",
+		"next": "end"
+	},
+	{
+		"label": "contact_kid",
+		"speaker": "kid",
+		"text": "我只收目錄索引。舊架號可能還掛著，得追最後一張移交單。別拿我找的位置當鑑定書；到了那裡，你自己驗封條。這份我接了，不轉交別人。",
+		"set_decision": {
+			"custody_contact": "kid"
+		},
+		"set_flag": "custody_contact_sent",
+		"next": "end"
+	}
+],
 		"ch3_kai_zhao_followup": [
   {
     "speaker": "kai",
@@ -148,7 +373,7 @@ static func _get_all_dialogues() -> Dictionary:
 				{"text": "暫停核對。", "next": "end"}
 			], "next": "end"},
 			{"label": "device_unsafe", "speaker": "kai", "text": "那會連維持功能一起切掉。我還沒動手，先重新核對順序。", "next": "end"},
-			{"label": "device_verified", "speaker": "kai", "text": "我保存報告、設備序號及簽章來源。找到浩然、準備好離線出口，就能按程序救人。至於誰下令繼續覆寫，仍要另外追問。", "give_evidence": "overwrite_report", "set_flag": "hq_device_report_checked", "next": "end"}
+			{"label": "device_verified", "speaker": "kai", "text": "我保存報告、設備序號及簽章來源。找到浩然、準備好離線出口，就能按程序救人。至於誰下令繼續覆寫，仍要另外追問。", "evidence_source": "設備報告與機台簽章", "give_evidence": "overwrite_report", "set_flag": "hq_device_report_checked", "next": "end"}
 		],
 		"ch3_ghost_support": [
 			{"speaker": "ghost", "requires_decisions": {"ghost_followup_choice": "repaired"}, "text": "先說好，只接這一次。新地址不給你，證詞也不給。接應器留在舊頻道，你別追過來。"},
@@ -173,6 +398,8 @@ static func _get_all_dialogues() -> Dictionary:
 				{"text": "使用幽靈保留的原件傳輸窗口。", "next": "core_ghost", "requires_decisions": {"hq_entry_route": "ghost", "hq_ghost_support": "evidence"}},
 				{"text": "以企業資格具名調閱，保留本次紀錄。", "next": "core_corporate", "requires_decisions": {"hq_entry_route": "corporate"}, "requires_missing_flags": ["hq_corporate_access_disabled"]},
 				{"text": "自行比對紙本交接簿與機架封條。", "next": "core_offline"},
+				{"text": "依趙明回覆核對保管簽章。", "next": "core_zhao", "requires_decisions": {"custody_contact": "zhao"}, "requires_flags": ["custody_contact_sent", "trusted_zhao_ming"]},
+				{"text": "沿小鬼找到的索引追查移交單。", "next": "core_kid", "requires_decisions": {"custody_contact": "kid"}, "requires_flag": "custody_contact_sent"},
 				{"text": "停用企業資格，改用紙本核對。", "next": "core_offline", "requires_decisions": {"hq_entry_route": "corporate"}, "requires_missing_flags": ["hq_corporate_access_disabled"], "set_flag": "hq_corporate_access_disabled"},
 				{"text": "先不調閱，稍後再選。", "next": "end"}
 			], "next": "end"},
@@ -194,7 +421,12 @@ static func _get_all_dialogues() -> Dictionary:
 				{"text": "保留現況，稍後重查。", "next": "end"}
 			], "next": "end"},
 			{"label": "core_offline_wrong", "speaker": "kai", "text": "位置方便不代表來源正確。A 架只放摘要，保管編號也不同。我沒有取走任何東西，可以重新比對。", "next": "end"},
-			{"label": "core_offline_verified", "speaker": "kai", "text": "授權令、紙本接收簿和 C 架原件的簽章相符。我記下核對方式與原件位置，接下來可以封存。", "set_flag": "hq_core_verified", "set_decision": {"hq_core_method": "offline"}, "next": "end"}
+			{"label": "core_offline_verified", "speaker": "kai", "text": "授權令、紙本接收簿和 C 架原件的簽章相符。我記下核對方式與原件位置，接下來可以封存。", "set_flag": "hq_core_verified", "set_decision": {"hq_core_method": "offline"}, "next": "end"},
+			{"label": "core_zhao", "speaker": "zhao_ming", "text": "回覆上有接收簿的簽章編號：K-6、C 架、031。旁邊那張蓋章摘要是後來做的，別混在一起。", "choices": [{"text": "對照授權令、接收簿與現場封條三者。", "next": "core_zhao_verified"}, {"text": "有趙明署名，直接當作原件。", "next": "core_contact_wrong"}, {"text": "先收回覆，稍後自己核對。", "next": "end"}], "next": "end"},
+			{"label": "core_zhao_verified", "speaker": "kai", "text": "回覆給了我簽章編號，原件上也找到了同一組。三處逐項對上，我把趙明回覆和現場核對分開記。", "set_flag": "hq_core_verified", "set_decision": {"hq_core_method": "zhao"}, "next": "end"},
+			{"label": "core_kid", "speaker": "kid", "text": "舊目錄還指向 B 架，最新移交單寫著轉到 C 架，封條 031。我能追到這一步，裡面的付款紀錄得你核對。", "choices": [{"text": "沿最新移交單到 C 架，再比對 K-6 與 031。", "next": "core_kid_verified"}, {"text": "舊目錄也有 K-6，直接封存 B 架。", "next": "core_contact_wrong"}, {"text": "先保存索引，稍後重查。", "next": "end"}], "next": "end"},
+			{"label": "core_contact_wrong", "speaker": "kai", "text": "回覆和目錄只能帶路，不能代替現場原件。我還沒封存，可以重查，也能改走紙本交接簿。", "next": "end"},
+			{"label": "core_kid_verified", "speaker": "kai", "text": "最新移交單把 B 架的舊位置接到 C 架。原件的 K-6、031 和授權令對上了；我保留舊目錄，免得後來的人又走回去。", "set_flag": "hq_core_verified", "set_decision": {"hq_core_method": "kid"}, "next": "end"}
 		],
 		"ch3_prepare_exit": [
 			{"speaker": "kai", "text": "先確認一條通往屋頂避難間的離線出口。準備出口不會移動浩然；找到他、核對隔離報告後，才能真正救援。", "choices": [
@@ -356,6 +588,60 @@ static func _get_all_dialogues() -> Dictionary:
       "next": "end"
     }
   ],
+  "ch2_manual_referral": [
+  {
+    "speaker": "dr_chen",
+    "text": "先簽在「有人來問」這欄。接收欄我留白。你弟弟的去向，不能拿別人的簽名填。",
+    "choices": [
+      {
+        "text": "把日記頁碼與清單編號留在轉介站；接收人仍待查。",
+        "next": "file_copy",
+        "set_flags": [
+          "ch2_branch_complete",
+          "medical_paper_filed"
+        ]
+      },
+      {
+        "text": "先留著，我想再查。",
+        "next": "end"
+      }
+    ],
+    "next": "end"
+  },
+  {
+    "label": "file_copy",
+    "speaker": "kai",
+    "text": "把日記頁碼與清單編號留在轉介站；接收人仍待查。 我在自己的副本上記下今天能查到哪裡。",
+    "next": "end"
+  }
+],
+  "ch2_manual_market": [
+  {
+    "speaker": "mask_merchant",
+    "text": "公開聯在這。你可以抄日期和件數。底下那層壓的是哪一批貨，光看這張紙我不敢跟你保證。",
+    "choices": [
+      {
+        "text": "留下貨單存根的編號，貨物身份仍待查。",
+        "next": "file_copy",
+        "set_flags": [
+          "ch2_branch_complete",
+          "market_paper_filed"
+        ]
+      },
+      {
+        "text": "先留著，我想再查。",
+        "next": "end"
+      }
+    ],
+    "next": "end"
+  },
+  {
+    "label": "file_copy",
+    "speaker": "kai",
+    "text": "留下貨單存根的編號，貨物身份仍待查。 我在自己的副本上記下今天能查到哪裡。",
+    "next": "end"
+  }
+],
   "ch2_referral_reassigned": [
     {
       "speaker": "kid",
@@ -601,10 +887,11 @@ static func _get_all_dialogues() -> Dictionary:
 			{"label": "index_checked", "speaker": "kai", "text": "同一個人，被要求從頭開始三次。我留下三個日期，沒有把他算成三個人。公開時，這條退件經過也得有人回答。", "next": "end"},
 		],
 		"ch1_scan_grid": [
-			{"speaker": "kai", "text": "配電箱裡有兩枚時鐘：路燈用市電，監控用備援電池。鷹眼把停電時間與錄影缺口疊在一起——兩者沒有完全重合。"},
-			{"speaker": "kai", "text": "停電只能解釋一段黑畫面。剩下的差距，得去查接收端的原始回執。", "choices": [{"text": "分開記錄停電與監控缺口。", "next": "grid_infrastructure", "set_flag": "grid_review_resolved", "set_decision": {"grid_interpretation": "infrastructure"}}, {"text": "先把剩下的缺口列為人為嫌疑。", "next": "grid_sabotage", "set_flag": "grid_review_resolved", "set_decision": {"grid_interpretation": "sabotage"}}, {"text": "保存掃描，稍後判讀。", "next": "end"}], "next": "end"},
+			{"speaker": "kai", "grid_comparison": true, "text": "箱蓋內側有兩組紀錄。我把市電和備援監控的刻度對齊。"},
+			{"speaker": "kai", "grid_comparison": true, "requires_flag": "card_read_street_camera_gap", "text": "鏡頭收過遠端遮蔽指令。至於原檔有沒有被刪，光看這兩排時間還看不出來。"},
+			{"speaker": "kai", "grid_comparison": true, "text": "路燈恢復後，監控還黑著。剩下這段，該怎麼記？", "choices": [{"text": "分開記錄停電與監控缺口。", "next": "grid_infrastructure", "set_flag": "grid_review_resolved", "set_decision": {"grid_interpretation": "infrastructure"}}, {"text": "先把剩下的缺口列為人為嫌疑。", "next": "grid_sabotage", "set_flag": "grid_review_resolved", "set_decision": {"grid_interpretation": "sabotage"}}, {"text": "保存掃描，稍後判讀。", "next": "end"}], "next": "end"},
 			{"label": "grid_infrastructure", "speaker": "kai", "text": "我在時間線上畫了兩條線。網咖附近的市政離線檔案室，還留著不依賴監控系統的紙本回執；下一段調查去那裡核對。", "next": "end"},
-			{"label": "grid_sabotage", "speaker": "kai", "text": "我先寫上「疑似人為」，沒有填人名。這是要驗證的假設，不是證明；市政檔案室的回執可能支持它，也可能推翻它。", "next": "end"}
+			{"label": "grid_sabotage", "speaker": "kai", "text": "我先寫上「疑似人為」，沒填名字。得帶著這兩排時間去市政檔案室對回執。", "next": "end"}
 		],
 		"ch2_scan_warehouse_batch": [
 			{"speaker": "narrator", "text": "鷹眼掃過設備底座，磨損下露出相同的維修批號。浩然的那張椅子不是孤例。抽屜裡還有兩份資料：病床接收代碼與設備運送封條。"},
@@ -639,7 +926,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{"speaker": "narrator", "text": "蕭博士把視線移回螢幕，沒有回答。你保存接收時間與本地簽章；要追問撤回的來處，還能拿市政回執比對。", "next": "end"}
 		],
 		"ch3_xiao_record_challenge": [
-			{"speaker": "dr_xiao", "text": "資料都拿來了？放這裡。你想問哪一筆？", "choices": [{"text": "資金來自正和，所以是你按下繼續。", "next": "challenge_funding", "requires_evidence": "zhengtek_funding"}, {"text": "回執、接收碼、本地簽章一致；為何繼續寫入？", "next": "challenge_admitted", "requires_flag": "eye_withdrawal_scanned"}, {"text": "目前只能確認本地簽章，保留未核對的部分。", "next": "challenge_disputed", "set_flag": "xiao_record_challenge_resolved", "set_decision": {"xiao_accountability": "disputed"}}, {"text": "先回去比對資料。", "next": "end"}], "next": "end"},
+			{"speaker": "dr_xiao", "text": "資料都拿來了？放這裡。你想問哪一筆？", "choices": [{"text": "資金來自正和，所以是你按下繼續。", "next": "challenge_funding", "requires_evidence": "zhengtek_funding"}, {"text": "出示緩衝序號，只追問本地是否收到資料。", "next": "challenge_buffer", "requires_flag": "deep_signature_read"}, {"text": "回執、接收碼、本地簽章一致；為何繼續寫入？", "next": "challenge_admitted", "requires_flag": "eye_withdrawal_scanned"}, {"text": "目前只能確認本地簽章，保留未核對的部分。", "next": "challenge_disputed", "set_flag": "xiao_record_challenge_resolved", "set_decision": {"xiao_accountability": "disputed"}}, {"text": "先回去比對資料。", "next": "end"}], "next": "end"},
 			{"label": "challenge_funding", "speaker": "dr_xiao", "text": "正和付的錢，我沒否認。可你拿著付款單，就知道那天誰坐在終端前？撤回是哪一張，什麼時候送到的？", "next": "end"},
 			{"label": "challenge_admitted", "speaker": "dr_xiao", "mood": "calm", "text": "R-17。我記得，送去覆核了。那個時候停下來，病人後面的反應誰負責？"},
 			{"speaker": "kai", "text": "回執在這裡。你收到以後，寫入還在繼續。", "choices": [
@@ -655,7 +942,8 @@ static func _get_all_dialogues() -> Dictionary:
 			{"speaker": "kai", "text": "市政那邊已經暫停轉介。後面的人先擋下來了，前面這些，還得一筆一筆查。", "requires_decisions": {"xiao_accountability": "admitted", "archive_route": "frozen"}},
 			{"speaker": "kai", "text": "我們送的測試碼也到了同一站。回執、接收碼，還有你剛才這段話，我一起留下。", "requires_decisions": {"xiao_accountability": "admitted", "archive_route": "observed"}, "next": "end"},
 			{"speaker": "narrator", "text": "供述是補充資料；正式公開仍要核驗三份核心原件。", "requires_decisions": {"xiao_accountability": "admitted"}, "next": "end"},
-			{"label": "challenge_disputed", "speaker": "kai", "text": "本地簽章我留著。送達那一段還沒對完，就先留空，這次問話記為有爭議。", "next": "end"}
+			{"label": "challenge_buffer", "speaker": "dr_xiao", "text": "這個序號是我們的接收緩衝，我認得。你能證明它進來了；送出時是不是已經撤回、我何時看過，還得拿其他紀錄對。", "set_decision": {"xiao_accountability": "local_only"}, "next": "end"},
+{"label": "challenge_disputed", "speaker": "kai", "text": "本地簽章我留著。送達那一段還沒對完，就先留空，這次問話記為有爭議。", "next": "end"}
 		],
 		"ch3_recovery_annex_enter": [
 {"speaker": "dr_chen", "text": "等候站那通電話有回覆，浩然的接收人願意留下姓名。整批改派的核對還在等下一個窗口。", "requires_decisions": {"ch2_medical_priority": "patient"}},{"speaker": "dr_chen", "text": "整批改派回條有人接下了。浩然仍由原本的離線照護先承接，個別窗口我會繼續問。", "requires_decisions": {"ch2_medical_priority": "batch"}},
@@ -682,19 +970,53 @@ static func _get_all_dialogues() -> Dictionary:
 			{"label": "anchor_private", "speaker": "kai", "text": "信封寫著今天的日期。我只寫自己現在知道的事，沒有替醒來的人下命令。罪證另行封存；這封信不是案件原件的唯一副本。", "next": "end"}
 		],
 		"ch1_case_materials_review": [
-			{"speaker": "narrator", "text": "你倒出委託袋裡的東西。美玲把失聯日期寫在信上，工作室地址則抄在工作證背面：東區第七街，地下層。", "give_evidence": "commission_letter"},
-			{"speaker": "kai", "text": "永恆記憶。地址倒是不難找。", "give_evidence": "work_id", "set_flag": "knows_workshop_location"},
-			{"speaker": "narrator", "text": "袋底還夾著一張深淵酒吧的收據。你展平折角，把它和工作證一起收好。", "give_evidence": "abyss_receipt", "next": "end"}
+			{"speaker": "narrator", "requires_evidences": ["commission_letter", "work_id", "abyss_receipt"], "requires_flag": "knows_workshop_location", "text": "信、工作證、深淵酒吧的收據。你把工作證翻過來，背面是美玲的字。東區第七街，地下層。", "next": "end"},
+			{"speaker": "narrator", "text": "你倒出委託袋裡的東西。美玲把失聯日期寫在信上，工作室地址則抄在工作證背面：東區第七街，地下層。", "evidence_source": "美玲留下的委託袋", "give_evidence": "commission_letter"},
+			{"speaker": "kai", "text": "永恆記憶。地址倒是不難找。", "evidence_source": "美玲留下的委託袋", "give_evidence": "work_id", "set_flag": "knows_workshop_location"},
+			{"speaker": "narrator", "text": "袋底還夾著一張深淵酒吧的收據。你展平折角，把它和工作證一起收好。", "evidence_source": "美玲留下的委託袋", "give_evidence": "abyss_receipt", "next": "end"}
 		],
+		"ch1_compare_seven": [
+			{"speaker": "kai", "text": "街口少了七分鐘。你這張收據，晚了七分鐘。"},
+			{"speaker": "ajie", "text": "巧吧？盯著這個交易編號看。它重送幾次，跟街口的鏡頭黑多久，有什麼關係？"},
+			{"speaker": "kai", "requires_evidence": "abyss_surveillance_delay_log", "text": "還有後室那三支鏡頭，延遲三分鐘。這筆我也分開記。"},
+			{"speaker": "narrator", "text": "你把兩個七分鐘分開抄在筆記上。街口的錄影和收銀機的紙帶，還缺一樣能把它們連起來的東西。", "set_flag": "two_sevens_compared"}
+		],
+
+		"ch1_bar_booking": [
+			{"speaker": "kai", "text": "收據底下這半串預約碼，誰訂的位？"},
+			{"speaker": "ajie", "text": "那一欄是訂位的。付錢的在另一欄。你在我這裡請人喝過酒就知道，兩個人都能留空。"},
+			{"speaker": "kai", "requires_evidence": "masked_client_receipt", "text": "（後室那張單子倒是留了付款代碼。不能把兩欄當成同一個人。）"},
+			{"speaker": "narrator", "text": "你在收據背面分開寫下「訂位」和「付款」。兩邊都沒填人名。", "set_flag": "bar_booking_done"}
+		],
+
+		"ch1_bar_access": [
+			{"speaker": "kai", "text": "清場那三分鐘，用的是你的權限碼。誰還能用？"},
+			{"speaker": "ajie", "mood": "suspicious", "text": "交班時，後面那台機器要等下一個人接手才登出。收錢的事我認。你要我從一個代碼認出坐在那裡的人，我辦不到。"},
+			{"speaker": "kai", "requires_decisions": {"ajie_verification_source": "paper"}, "text": "那張交班紙能核對收銀機補印，沒記誰坐在監控前。"},
+			{"speaker": "narrator", "text": "你留著兩個代碼，把操作人那格空下來。", "set_flag": "bar_access_done"}
+		],
+
 		"ch1_ajie_followup": [
-			{"speaker": "narrator", "requires_decisions": {"ajie_statement": "coerced"}, "text": "阿傑把照片推到你面前，卻把寫著名字的紙抽了回去。收銀紀錄還能核對，那個指認他不肯再說一遍。"},
-			{"speaker": "ajie", "mood": "suspicious", "requires_decisions": {"ajie_statement": "coerced"}, "text": "照片還在，你拿去。上回那個名字是你逼我說的，別又拿來問我認不認得。"},
-			{"speaker": "ajie", "mood": "cooperative", "requires_decisions": {"ajie_statement": "voluntary"}, "text": "帳要再對一遍也行。這張臉就算了吧，面具擋成這樣，我認得出什麼？"},
-			{"speaker": "ajie", "requires_missing_flags": ["ajie_told_about_meeting"], "text": "是我們的收據。浩然那晚進了二號包廂，裡頭那位戴著全息面具。喏，照片在這。"},
-			{"speaker": "narrator", "text": "照片傳到你的終端上。放大後，面具底下仍看不見五官。阿傑朝後室偏了偏頭，繼續擦他的杯子。", "give_evidence": "stranger_photo", "set_flag": "ajie_told_about_meeting", "next": "end"}
+			{"speaker": "kai", "text": "視野邊緣還留著一道亮痕。我把收據移到沒有反光的地方，等字重新清楚。", "min_erosion": 3, "max_erosion": 17, "kai_observation": "ajie_glare"},
+			{"speaker": "ajie", "text": "紙別對著燈。字在紙上，不會跑。", "min_erosion": 3, "max_erosion": 17},
+			{"speaker": "kai", "text": "亮痕壓住了收據上的數字。我停下來，把紙放平。", "min_erosion": 18, "kai_observation": "ajie_glare", "choices": [
+				{"text": "先看紙本，確認自己要問的那一行。", "next": "ajie_status_paper"},
+				{"text": "把問題拆開，請阿傑一次只回答一件。", "next": "ajie_status_repeat"}
+			]},
+			{"label": "ajie_status_resume", "speaker": "kai", "text": "我把要核對的地方指出來。先從你能確認的說。", "min_erosion": 18},
+			{"speaker": "ajie", "mood": "suspicious", "requires_flag": "ajie_statement_retracted", "text": "更正我看到了。帳本給你。要我再簽一次，免談。"},
+			{"speaker": "ajie", "mood": "suspicious", "requires_decisions": {"ajie_statement": "coerced"}, "requires_missing_flags": ["ajie_statement_retracted"], "text": "上回那個名字是你逼我說的，別又拿來問我認不認得。"},
+			{"speaker": "ajie", "mood": "cooperative", "requires_decisions": {"ajie_statement": "voluntary"}, "text": "帳要再對一遍也行。面具擋成這樣，你別問我那張臉。"},
+			{"speaker": "ajie", "requires_decisions": {"ajie_statement": "withheld"}, "text": "上回講好了，查帳可以，別把我列成證人。"},
+			{"speaker": "ajie", "requires_decisions": {"ajie_statement": "none"}, "requires_evidence": "stranger_photo", "text": "傳給你的就是原圖。放再大，也看不穿那張面具。"},
+			{"speaker": "narrator", "requires_evidence": "stranger_photo", "text": "阿傑朝後室偏了偏頭，繼續擦他的杯子。", "next": "end"},
+			{"speaker": "ajie", "text": "是我們的收據。浩然那晚進了二號包廂，裡頭那位戴著全息面具。喏，照片在這。"},
+			{"speaker": "narrator", "text": "照片傳到你的終端上。放大後，面具底下仍看不見五官。阿傑朝後室偏了偏頭。", "evidence_source": "阿傑提供的包廂照片", "give_evidence": "stranger_photo", "set_flag": "ajie_told_about_meeting", "next": "end"},
+			{"label": "ajie_status_paper", "speaker": "narrator", "text": "你用指尖沿著紙上的一行往下讀，將想問的事寫在旁邊。", "next": "ajie_status_resume"},
+			{"label": "ajie_status_repeat", "speaker": "ajie", "text": "可以。一件一件問，別替我把沒說的接上去。", "next": "ajie_status_resume"}
 		],
 		"ch1_eye_ajie_statement": [
-			{"speaker": "narrator", "text": "鷹眼掃過褪色的收據，兩行時間亮了起來。結帳、列印，中間差了七分鐘。交易編號相同，紙上卻沒寫為什麼。", "set_flag": "eye_ajie_receipt_scanned"},
+			{"speaker": "narrator", "text": "收據下緣磨得發白。你把它壓在吧台上，手指停在最後一行。", "set_flag": "eye_ajie_receipt_scanned"},
 			{"speaker": "kai", "text": "（七分鐘。卡在機器上，還是另有別的事？）", "choices": [
 				{"text": "先查七分鐘是否來自終端延遲。", "next": "hypothesis_terminal", "set_decision": {"ajie_hypothesis": "terminal", "ajie_hypothesis_status": "pending"}},
 				{"text": "先查阿傑是否把見面時間記錯。", "next": "hypothesis_witness", "set_decision": {"ajie_hypothesis": "witness", "ajie_hypothesis_status": "pending"}},
@@ -709,14 +1031,14 @@ static func _get_all_dialogues() -> Dictionary:
 			{"speaker": "ajie", "text": "喏，機器轉過來了。斷線、重送，都在這一欄。紙上哪印得下這些。"},
 			{"speaker": "narrator", "text": "你把收據貼在螢幕邊，逐位比對交易編號。同一筆帳：結帳成功，斷線，重送。七分鐘後才印出來。紀錄裡沒有客人的姓名。"},
 			{"speaker": "kai", "text": "（錢先結了，紙卻晚了七分鐘。）", "choices": [
-				{"text": "確認終端重送；身份仍待查。", "next": "terminal_confirm", "set_flag": "ajie_terminal_verified"},
+				{"text": "確認終端重送；身份仍待查。", "next": "terminal_confirm", "set_flag": "ajie_terminal_verified", "set_decision": {"ajie_verification_source": "terminal"}},
 				{"text": "筆記假設：七分鐘能證明他認得那人。", "next": "terminal_overreach"},
 				{"text": "先不下結論，回去重看收據。", "next": "end"}
 			], "next": "end"},
-			{"label": "terminal_confirm", "speaker": "narrator", "requires_decisions": {"ajie_hypothesis": "terminal"}, "text": "你在「終端延遲」旁打了勾，把收據和原始紀錄放在一起。那七分鐘就在這幾行重送紀錄裡。", "set_decision": {"ajie_hypothesis_status": "supported"}},
-			{"speaker": "narrator", "requires_decisions": {"ajie_hypothesis": "none"}, "text": "你記下重送的起迄時間，把原始紀錄和收據放在一起。來客姓名那一欄，仍舊空著。", "set_decision": {"ajie_hypothesis_status": "supported"}},
-			{"speaker": "kai", "requires_decisions": {"ajie_hypothesis": "witness"}, "text": "（先怪到他頭上了。這七分鐘，機器已經交代清楚。至於那晚他看見什麼，還得問。）", "set_decision": {"ajie_hypothesis_status": "revised"}},
-			{"speaker": "kai", "requires_decisions": {"ajie_hypothesis": "monitor"}, "text": "（是重送。我把兩件事扯在一起了。監控得另查後室的紀錄。）", "set_decision": {"ajie_hypothesis_status": "revised"}},
+			{"label": "terminal_confirm", "speaker": "narrator", "requires_decisions": {"ajie_hypothesis": "terminal"}, "text": "你在「終端延遲」旁打了勾，把收據和原始紀錄放在一起。那七分鐘就在這幾行重送紀錄裡。"},
+			{"speaker": "narrator", "requires_decisions": {"ajie_hypothesis": "none"}, "text": "你記下重送的起迄時間，把原始紀錄和收據放在一起。來客姓名那一欄，仍舊空著。"},
+			{"speaker": "kai", "requires_decisions": {"ajie_hypothesis": "witness"}, "text": "（先怪到他頭上了。這七分鐘，機器已經交代清楚。至於那晚他看見什麼，還得問。）"},
+			{"speaker": "kai", "requires_decisions": {"ajie_hypothesis": "monitor"}, "text": "（是重送。我把兩件事扯在一起了。監控得另查後室的紀錄。）"},
 			{"speaker": "narrator", "text": "你收好筆記。阿傑還站在吧台後，等著看你會不會再問。核對結果已存入證據板。", "next": "end"},
 			{"label": "terminal_overreach", "speaker": "kai", "text": "（等等。哪一行寫了他認得那個人？只有編號和時間。我想得太快了。）", "next": "end"}
 		],
@@ -724,12 +1046,14 @@ static func _get_all_dialogues() -> Dictionary:
 			{"speaker": "kai", "text": "帳對上了。阿傑，還有件事想問你。", "requires_flag": "ajie_terminal_verified"},
 			{"speaker": "ajie", "mood": "nervous", "text": "能不能把那隻眼睛關了？你拿它照著我，還嫌我心跳快。問吧。", "requires_flag": "ajie_terminal_verified", "requires_missing_flags": ["ajie_statement_resolved"], "choices": [
 				{"text": "讓他核對時間，不逼他認人。", "next": "statement_voluntary", "set_flag": "ajie_statement_resolved", "set_decision": {"ajie_statement": "voluntary"}, "affinity": {"ajie": 2}},
-				{"text": "逼他指認（不可靠，留下施壓紀錄；本章可更正）。", "next": "statement_coerced", "set_flag": "ajie_statement_resolved", "set_decision": {"ajie_statement": "coerced", "interrogation_pressure_ajie": 80}, "affinity": {"ajie": -2}},
+				{"text": "逼他指認（不可靠，留下施壓紀錄，本章可更正）。", "next": "statement_coerced", "set_flag": "ajie_statement_resolved", "set_decision": {"ajie_statement": "coerced", "interrogation_pressure_ajie": 80}, "affinity": {"ajie": -2}},
 				{"text": "只留時間差，不使用他的證詞。", "next": "statement_withheld", "set_flag": "ajie_statement_resolved", "set_decision": {"ajie_statement": "withheld"}},
 				{"text": "先保存掃描，稍後再問。", "next": "end"}
 			], "next": "end"},
 			{"label": "statement_voluntary", "speaker": "ajie", "mood": "cooperative", "text": "斷線重送，七分鐘。這個我能作證。要拿出去，你怎麼問的也一起放，別到時候變成我認出了誰。", "next": "end"},
-			{"label": "statement_coerced", "speaker": "ajie", "mood": "angry", "text": "行，名字照你的意思報了。滿意了？我連他的臉都沒見著。你要拿這段出去，剛才怎麼逼我的，也給我放進去。", "next": "end"},
+			{"label": "statement_coerced", "speaker": "narrator", "text": "你把自己猜的名字寫在紙上，推到阿傑面前。"},
+			{"speaker": "kai", "text": "把「見過」改成「認得」。照著這張紙念。"},
+			{"speaker": "ajie", "mood": "angry", "text": "行，名字照你的意思報了。滿意了？我連他的臉都沒見著。你要拿這段出去，剛才怎麼逼我的，也給我放進去。", "next": "end"},
 			{"label": "statement_withheld", "speaker": "kai", "text": "今天就到這。我留一份機器紀錄，不把你列成證人。", "next": "end"}
 		],
 		"ch1_ajie_retraction": [
@@ -801,7 +1125,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
 				"show_cg": "cg_kai_office_prologue",
-				"text": "雨打在九龍延伸區的窗上。檯燈壞了，咖啡機也過了保固。牆上那只正和科技安全調查員識別框倒還好好的，你一直沒把它摘下來。"
+				"text": "你叫凱·川崎，靠接委託維生。雨打在辦公室的窗上。牆上還掛著你在正和科技擔任安全調查員時的識別證，你一直沒把它取下來。"
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
@@ -809,14 +1133,9 @@ static func _get_all_dialogues() -> Dictionary:
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "（義眼又在響。這次又怎麼了？）",
-				"choices": [
-					{"text": "按掉義眼警示，整理委託紀錄。", "next": "kai_office_after_warning", "set_flag": "kai_suppressed_eye_warning"},
-					{"text": "讓鷹眼掃過辦公室一次。", "next": "kai_office_after_warning", "set_flag": "kai_checked_office_with_eagle_eye"}
-				]
+				"text": "（義眼又在響。這次維修費，得等那筆尾款了。）"
 			},
 			{
-				"label": "kai_office_after_warning",
 				"speaker": "narrator", "name": "", "portrait_side": "left",
 				"text": "你把舊案照片翻過去，騰出桌面。關抽屜時，藥瓶撞了一下義眼維護盒。"
 			},
@@ -827,261 +1146,183 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "mei_ling", "name": "林美玲", "mood": "worried", "portrait_side": "left",
 				"clear_cg": true,
-				"text": "川崎凱先生？我弟弟林浩然，三天沒消息了。我在舊城警署等了四個小時，他們還是叫我回家。你這裡……還接委託嗎？"
+				"text": "凱·川崎先生？我弟弟林浩然，三天沒消息了。我在舊城警署等了四個小時，他們還是叫我回家。你這裡……還接委託嗎？"
 			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "default", "portrait_side": "right",
-				"text": "接。你慢慢說。",
-				"choices": [
-					{"text": "先坐下，把你知道的照順序說。", "next": "mei_ling_case_intro", "affinity": {"mei_ling": 1}},
-					{"text": "如果只是家人失聯，我不一定接。", "next": "mei_ling_prove_case", "affinity": {"mei_ling": -1}},
-					{"text": "你怎麼知道該來找我？", "next": "mei_ling_found_kai"}
-				]
-			},
-			{
-				"label": "mei_ling_case_intro",
-				"speaker": "mei_ling", "name": "林美玲", "mood": "worried", "portrait_side": "left",
-				"text": "他在東區開了一間記憶工作室，叫永恆記憶。警察說他是成年人，也許只是想出去幾天。"
-			},
-			{
-				"label": "mei_ling_prove_case",
-				"speaker": "mei_ling", "name": "林美玲", "mood": "worried", "portrait_side": "left",
-				"text": "他不會連電話也不接。每天十一點，他都打來問我吃藥了沒，窗邊那盞燈關了沒。那晚電話響了一聲就斷了。我再打，他就沒接。",
-				"give_evidence": "commission_letter"
-			},
-			{
-				"label": "mei_ling_found_kai",
-				"speaker": "mei_ling", "name": "林美玲", "mood": "nervous", "portrait_side": "left",
-				"text": "你的名字，是浩然留給我的。他說萬一出了事，就找你。我問他為什麼不找警察，他只說，你以前在正和做過，查得懂那些記憶。",
-				"give_evidence": "commission_letter"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "default", "portrait_side": "right",
-				"text": "他沒來找過我。倒把名字留給你了。",
-				"choices": [
-					{"text": "他失蹤前有沒有反常行為？", "next": "mei_ling_abnormal"},
-					{"text": "他的工作室在哪？", "next": "mei_ling_workshop"},
-					{"text": "你還沒說為什麼信任我。", "next": "mei_ling_trust_test"}
-				]
-			},
-			{
-				"label": "mei_ling_abnormal",
-				"speaker": "mei_ling", "name": "林美玲", "mood": "nervous", "portrait_side": "left",
-				"text": "這幾個月常常半夜出門，問就說加班。手機上的訊息全加了密，家裡那台舊播放器也鎖進房間，還叫我別碰。",
-				"set_flag": "knows_hao_ran_abnormal"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "worried", "portrait_side": "left",
-				"text": "還有這張收據，在他房裡找到的。深淵酒吧……他連生日都嫌外面吵，只肯在家吃飯。怎麼會跑去那裡？",
-				"give_evidence": "abyss_receipt",
-				"choices": [
-					{"text": "我接下這個案子。", "next": "mei_ling_accept", "set_flag": "accepted_case", "affinity": {"mei_ling": 1}},
-					{"text": "先給我他的工作室地址。", "next": "mei_ling_workshop"}
-				]
-			},
-			{
-				"label": "mei_ling_workshop",
-				"speaker": "mei_ling", "name": "林美玲", "mood": "default", "portrait_side": "left",
-				"text": "東區第七街，地下層。工作證給你，地址也寫在背面。我沒有鑰匙，得回他房裡找找，看有沒有多留一把。",
-				"give_evidence": "work_id",
-				"set_flag": "knows_workshop_location",
-				"next": "mei_ling_accept"
-			},
-			{
-				"label": "mei_ling_trust_test",
-				"speaker": "mei_ling", "name": "林美玲", "mood": "nervous", "portrait_side": "left",
-				"text": "我不知道能不能信你。浩然說過，你恨正和，但不會拿來求你的人去換錢。我現在也只能信他。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "這話倒很少聽。東西先留給我，你們公寓我也得去一趟。"
-			},
-			{
-				"label": "mei_ling_accept",
-				"speaker": "kai", "name": "凱", "mood": "default", "portrait_side": "right",
-				"text": "我去找他。這幾天有人找你要備份，先打給我。陌生號碼別回撥，警署要拿東西，你也先跟我說一聲。",
-				"give_evidence": "work_id",
-				"set_flags": ["knows_workshop_location", "accepted_case"]
-			},
-			{
-				"speaker": "narrator", "text": "美玲把酒吧收據推到你面前，指尖壓著紙角。等你拿出委託袋，她才鬆手，讓你把它和工作證一起收進去。",
-				"give_evidence": "abyss_receipt"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "relieved", "portrait_side": "left",
-				"text": "謝謝。要是找到他，先讓他打個電話給我。說一句也好。"
-			}
+			{"speaker": "kai", "text": "椅子上那疊放地上就好。妳先坐。", "choices": [
+				{"text": "妳慢慢說。他平常在哪裡工作？", "next": "mei_ling_case_intro", "affinity": {"mei_ling": 1}},
+				{"text": "三天沒回家，就能確定他失蹤了？", "next": "mei_ling_prove_case", "affinity": {"mei_ling": -1}},
+				{"text": "我的名字，誰給妳的？", "next": "mei_ling_found_kai"}
+			]},
+			{"label": "mei_ling_case_intro", "speaker": "mei_ling", "text": "他在東區開了間工作室，叫永恆記憶。忙起來會睡在店裡，可他一定會打電話。", "next": "mei_ling_call"},
+			{"label": "mei_ling_prove_case", "speaker": "mei_ling", "mood": "worried", "text": "警察也這樣問。那天我等到天亮。不是等他回家，是等他打電話。", "next": "mei_ling_call"},
+			{"label": "mei_ling_found_kai", "speaker": "mei_ling", "mood": "nervous", "text": "浩然。紙條一直壓在電話底下。以前我嫌它礙事，差一點就扔了。"},
+			{"label": "mei_ling_call", "speaker": "mei_ling", "text": "每天十一點，他都打來問我吃藥了沒，窗邊那盞燈關了沒。那晚電話響了一聲就斷了。我再打，他就沒接。"},
+			{"speaker": "mei_ling", "text": "他交代過，萬一出事就找你。說你以前在正和做過，看得懂他修的那些記憶。", "evidence_source": "美玲交付", "give_evidence": "commission_letter"},
+			{"speaker": "kai", "mood": "thoughtful", "text": "他沒來找過我。倒把名字留給妳了。", "choices": [
+				{"text": "他最後幾天有什麼反常的地方？", "next": "mei_ling_abnormal"},
+				{"text": "他的工作室在哪？", "next": "mei_ling_workshop"},
+				{"text": "妳就這麼信得過我？", "next": "mei_ling_trust_test"}
+			]},
+			{"label": "mei_ling_abnormal", "speaker": "mei_ling", "mood": "nervous", "text": "常常半夜出門，問就說加班。連家裡那台舊播放器都鎖進房間，還叫我別碰。", "set_flag": "knows_hao_ran_abnormal"},
+			{"speaker": "mei_ling", "text": "還有這張收據。深淵酒吧……他連過生日都嫌外面吵，只肯在家吃飯。", "choices": [
+				{"text": "好，這件事交給我。", "next": "mei_ling_accept", "affinity": {"mei_ling": 1}},
+				{"text": "先給我他的工作室地址。", "next": "mei_ling_workshop"}
+			]},
+			{"label": "mei_ling_workshop", "speaker": "mei_ling", "text": "東區第七街，地下層。地址寫在工作證背面。那裡我沒有鑰匙。", "next": "mei_ling_accept"},
+			{"label": "mei_ling_trust_test", "speaker": "mei_ling", "mood": "nervous", "text": "我不知道。浩然說過，你恨正和，但不會拿來求你的人去換錢。我現在也只能信他。", "set_flag": "mei_ling_vouched"},
+			{"speaker": "kai", "mood": "thoughtful", "text": "這話倒很少聽。"},
+			{"label": "mei_ling_accept", "speaker": "kai", "text": "我去找他。這幾天有人來拿他的東西，先打給我。", "evidence_source": "美玲交付", "give_evidence": "work_id", "set_flags": ["knows_workshop_location", "accepted_case"]},
+			{"speaker": "narrator", "text": "美玲把深淵酒吧的收據推到你面前，指尖壓著紙角。等你拿出委託袋，她才鬆手，讓你把它和工作證一起收進去。", "evidence_source": "美玲交付", "give_evidence": "abyss_receipt"},
+			{"speaker": "mei_ling", "mood": "relieved", "text": "謝謝。要是找到他，先讓他打個電話給我。說一句也好。"}
 		],
 
 		# --- Mei Ling's apartment: eagle-eye foreshadowing ---
 		"ch1_kai_eye_glitch_scan": [
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
+				"show_item": "broken_memory_player",
 				"text": "浩然房間的床邊放著一台被拆開的家用記憶播放器。外殼被撬開，內部的保固封條早就失效。"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
 				"text": "這不是普通維修。有人把家用播放器改成了記憶編碼讀取器。",
-				"give_evidence": "broken_memory_player",
+				"evidence_source": "床邊的記憶播放器", "give_evidence": "broken_memory_player",
 				"set_flag": "found_broken_memory_player"
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "你啟動鷹眼掃描。播放器殘留的記憶波形忽然反向流入義眼，畫面閃爍了一下：雨夜、白色實驗燈、某個你不記得的地下走廊。"
+				"show_cg": "cg_kai_eye_glitch", "player_returns_signal": true,
+				"text": "你才把視線移到接口，播放器就向義眼送回一串訊號。畫面閃過雨夜、白色實驗燈，還有一條你不記得的地下走廊。"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "surprised", "portrait_side": "right",
-				"text": "不對。它不是在回放浩然的記憶，它在呼叫我的鷹眼。",
-				"give_evidence": "kai_eye_glitch_log",
+				"text": "等等。我還沒讀完。它怎麼先呼叫了我的鷹眼？",
+				"evidence_source": "凱的義眼與播放器握手時自動記錄", "give_evidence": "kai_eye_glitch_log", "kai_observation": "player_feedback",
 				"set_flag": "kai_eye_glitch_seen"
 			},
 			{
 				"speaker": "mei_ling", "name": "林美玲", "mood": "frightened", "portrait_side": "left",
-				"text": "浩然說那台播放器壞了，叫我不要碰。他還說...如果有一天有人問起，就說他從沒修過它。"
+				"clear_cg": true,
+				"text": "浩然說那台播放器壞了，叫我不要碰。他還說……如果有一天有人問起，就說他從沒修過它。"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "我要把這段錯誤紀錄和浩然工作室裡的設備比對。若它們使用同一套握手協定，這件案子就不只是失蹤。"
+				"text": "得把這段錯誤紀錄跟工作室的設備對一下。"
 			}
 		],
 
+		"ch1_compare_call_and_camera": [
+			{"speaker": "narrator", "text": "你在窗口攤開兩份紀錄。照紙上的時間，電話先斷，街口的鏡頭才黑。通話經過警署附近的公共節點，沒有留下分機號碼。"},
+			{"speaker": "kai", "text": "電話是十一點整。街口是十一點零四。照表上看，中間隔了四分鐘。"},
+			{"speaker": "kai", "text": "兩邊的鐘準不準？我要查這四分鐘的原檔，還有誰保管它。", "set_flag": "call_nodes_compared"}
+		],
+		"ch1_letter_pressure": [
+			{"speaker": "narrator", "text": "你翻到那行劃掉的字。「浩然在替非法客戶修記憶。」美玲正背對著你洗杯子。", "choices": [
+				{"text": "把信翻面。「妳慢慢說，我聽。」", "next": "letter_listen", "set_flag": "letter_pressure_done", "set_decision": {"letter_response": "listen"}},
+				{"text": "「妳還有多少事沒告訴我？」", "next": "letter_press", "set_flag": "letter_pressure_done", "set_decision": {"letter_response": "press"}},
+				{"text": "「那些客戶，妳見過嗎？」", "next": "letter_clients", "set_flag": "letter_pressure_done", "set_decision": {"letter_response": "clients"}},
+				{"text": "把信收好，讓她自己決定要不要說。", "next": "letter_silent", "set_flag": "letter_pressure_done", "set_decision": {"letter_response": "silent"}}
+			]},
+			{"label": "letter_listen", "speaker": "mei_ling", "text": "你看出來了？那一行我寫了三次。最後想想，還是劃掉了。"},
+			{"speaker": "kai", "text": "怕我不接？"},
+			{"speaker": "mei_ling", "mood": "worried", "text": "我在警署等了四個鐘頭。你要是也把信推回來，我今晚還能去哪裡？"},
+			{"speaker": "mei_ling", "requires_evidence": "broken_memory_player", "text": "你也看過他改的機器了。現在還肯找他嗎？"},
+			{"speaker": "mei_ling", "requires_missing_evidence": "broken_memory_player", "requires_missing_flags": ["knows_hao_ran_abnormal"], "text": "接了這些活以後，連家裡的播放器他都收進房間了。你去看看吧。"},
+			{"speaker": "kai", "text": "我答應過妳了。寫不寫那行，我都會繼續找。", "next": "end"},
+			{"label": "letter_press", "speaker": "narrator", "text": "水龍頭關了。她背對你，把同一只杯子擦了兩遍。"},
+			{"speaker": "mei_ling", "mood": "nervous", "text": "他接了不能開收據的活。我知道的就這麼多。要我也簽個名嗎？", "next": "end"},
+			{"label": "letter_clients", "speaker": "mei_ling", "text": "沒見過。電話我倒是接過一次。那人一聽是我，就問「這支也能留言嗎？」"},
+			{"speaker": "kai", "requires_evidence": "comm_recording", "text": "（工作室那段斷掉的留言，是同一個人嗎？）", "next": "end"},
+			{"speaker": "kai", "text": "（去工作室看看，終端裡還有沒有留言。）", "next": "end"},
+			{"label": "letter_silent", "speaker": "narrator", "text": "你把信收進委託袋。美玲端來兩杯水，問你要不要加冰。那一行字，你沒問出口。"}
+		],
+
+		"ch1_birthday_light": [
+			{"speaker": "kai", "text": "蠟燭旁邊有一格白光。你們那天有開別的燈嗎？"},
+			{"speaker": "mei_ling", "text": "餐桌那盞燈一直是黃的。我記得他拿手護著火。你要問我那格白光是哪來的，我真的答不出來。"},
+			{"speaker": "kai", "text": "我在那格旁邊寫下「來源未明」。她記得的那隻手，我另外記。", "set_flag": "birthday_light_discussed"}
+		],
 		"ch1_family_memory_clip": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "播放器的私人槽裡還殘留著一段沒有標題的家庭記憶。影像不完整，只剩晚餐桌、窗外雨聲，和浩然把蠟燭移到美玲面前的手。"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "worried", "portrait_side": "left",
-				"text": "那是我生日。浩然說記憶備份太貴，結果他還是偷偷錄了下來。"
-			},
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "你啟動鷹眼校正破損片段。畫面邊緣浮出一行被抹掉的維修註記：如果我回不來，別讓美玲交出原始備份。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "他不是單純接了黑市私活。他在保護某個只剩在家庭記憶裡的東西。",
-				"give_evidence": "family_memory_clip",
-				"set_flag": "found_family_memory_clip"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "nervous", "portrait_side": "left",
-				"text": "他最後幾天一直問我，如果有一天記憶可以證明一個人還是自己，我會不會相信它。當時我以為他只是太累了。",
-				"set_flag": "mei_ling_trust_opened"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "我要把這段家庭記憶和那台被拆開的播放器一起看。浩然藏起來的不是回憶，是求救方式。"
-			}
+			{"speaker": "narrator", "dialogue_bgm": "birthday", "text": "播放器的私人槽裡有一段沒取名字的錄影。窗外下著雨。浩然把蠟燭移到美玲面前，手還留在畫面裡。"},
+			{"speaker": "mei_ling", "text": "那是我生日。他買了蛋糕，還特地拐去巷口，挑一間蠟燭不用錢的店。"},
+			{"speaker": "narrator", "text": "美玲笑了一下。畫面卡住，雨還在下。"},
+			{"speaker": "mei_ling", "mood": "worried", "text": "我那天還嫌他小氣。明明一直說備份太貴，結果……他把這頓飯留了下來。"},
+			{"speaker": "narrator", "text": "你把影像往回拉。邊緣閃過一行維修註記。「如果我回不來，別讓美玲交出原始備份。」", "evidence_source": "家庭播放器的晚餐備份", "give_evidence": "family_memory_clip", "set_flag": "found_family_memory_clip"},
+			{"speaker": "kai", "text": "這行字，妳以前看過嗎？"},
+			{"speaker": "mei_ling", "mood": "nervous", "text": "沒有。可以再退一點嗎？我想聽他唱完。", "set_flag": "mei_ling_trust_opened"},
+			{"speaker": "narrator", "text": "你把進度拉回蠟燭亮起來的地方。"},
+			{"speaker": "kai", "requires_evidence": "broken_memory_player", "text": "（同一台機器。這段留給她，那條走廊呢？）"},
+			{"speaker": "kai", "requires_missing_evidence": "broken_memory_player", "text": "（等她看完，我得仔細檢查這台播放器。）"}
 		],
 
 		"ch1_hao_ran_drawer_search": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "浩然房間的抽屜上有兩道鎖。一道是便宜的機械鎖，另一道藏在把手內側，會在開啟時刪除夾層裡的資料晶片。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "他不是防小偷，是防熟人。"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "nervous", "portrait_side": "left",
-				"text": "我試過打開。浩然以前不會對我鎖東西，至少不會鎖得像在防公司稽核。"
-			},
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "抽屜底部貼著一張維修便條：播放器校正失敗時，不要重啟，不要連網，把原始備份藏回相簿。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "這不是遺言，但已經很接近了。浩然把下一步調查留在你家裡，而不是工作室。",
-				"give_evidence": "hao_ran_drawer_note",
-				"set_flag": "found_hao_ran_drawer_note"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "worried", "portrait_side": "left",
-				"text": "原始備份...他是說我的？為什麼有人會想要我的記憶？"
-			}
+			{"speaker": "narrator", "text": "抽屜上了鎖。往外拉，只有半寸的空隙。"},
+			{"speaker": "mei_ling", "text": "別扯。你摸摸底下。他以前連零用錢都藏在那裡。"},
+			{"speaker": "narrator", "text": "一角膠帶黏上你的指尖。你從抽屜底下揭出一張維修便條。"},
+			{"speaker": "narrator", "text": "「播放器校正失敗。別重啟，別連網。原始備份的標籤放回相簿。」", "evidence_source": "浩然房間上鎖的抽屜底面", "give_evidence": "hao_ran_drawer_note", "set_flag": "found_hao_ran_drawer_note"},
+			{"speaker": "mei_ling", "mood": "worried", "text": "家裡只有一本相簿。我拿給你。"}
 		],
 
 		"ch1_original_backup_album": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "家庭相簿被放在書架最普通的位置，普通到像是刻意要讓它看起來不重要。封底夾層裡嵌著一枚薄到幾乎透明的備份標籤。"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "worried", "portrait_side": "left",
-				"text": "那本相簿是媽媽留下來的。浩然說實體照片比較安全，不會被雲端服務拿去訓練什麼情感模型。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "他把原始備份提示藏在這裡，是因為你一定會保留它。浩然很了解你。"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "nervous", "portrait_side": "left",
-				"text": "他一直說我太念舊。可如果他真的在保護我的記憶，那我是不是害他被盯上了？",
-				"choices": [
-					{"text": "不是你害他，是有人盯上你們。", "next": "backup_reassure", "affinity": {"mei_ling": 2}},
-					{"text": "現在先別下結論，證據還不夠。", "next": "backup_cautious", "affinity": {"mei_ling": 1}}
-				]
-			},
-			{
-				"label": "backup_reassure",
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "責任在拿記憶當貨物的人身上。浩然留下線索，是因為他相信你會活著把它交給對的人。",
-				"next": "backup_collected"
-			},
-			{
-				"label": "backup_cautious",
-				"speaker": "kai", "name": "凱", "mood": "default", "portrait_side": "right",
-				"text": "愧疚會讓人漏看細節。先把它當作線索，不要急著把自己放進罪名裡。"
-			},
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"label": "backup_collected",
-				"text": "你把備份標籤掃進證據板。它不包含完整記憶，只保留一串座標式雜訊，像是等著和另一段留言拼合。",
-				"give_evidence": "original_backup_hint",
-				"set_flag": "mei_ling_trust_deepened"
-			}
+			{"speaker": "narrator", "requires_evidence": "original_backup_hint", "requires_flag": "album_reassured", "text": "美玲替你按住翹起的照片。這次，她自己翻到封底，把標籤指給你看。", "next": "end"},
+			{"speaker": "narrator", "requires_evidence": "original_backup_hint", "requires_flag": "album_cautious", "text": "美玲把相簿放在桌上，等你說要看哪一頁。你重新核對了一遍封底的標籤。", "next": "end"},
+			{"speaker": "narrator", "requires_evidence": "original_backup_hint", "text": "封底的標籤還在。上面只有一串像座標的雜訊。", "next": "end"},
+			{"speaker": "narrator", "text": "相簿的書背已經磨白。封底夾層嵌著一枚近乎透明的備份標籤。"},
+			{"speaker": "mei_ling", "text": "媽媽留下來的。浩然一直笑我念舊，搬了三次家都捨不得丟。"},
+			{"speaker": "kai", "text": "那他倒是挑對地方了。"},
+			{"speaker": "mei_ling", "mood": "nervous", "text": "要是他真的在保護我的記憶……是我害他被盯上了嗎？", "choices": [
+				{"text": "先陪她把相簿放好。", "next": "backup_reassure", "set_flag": "album_reassured", "affinity": {"mei_ling": 2}},
+				{"text": "先問清楚相簿的事。", "next": "backup_cautious", "set_flag": "album_cautious", "affinity": {"mei_ling": 1}}
+			]},
+			{"label": "backup_reassure", "speaker": "kai", "text": "他知道妳會好好收著。換我，我也會交給妳。", "next": "backup_collected"},
+			{"label": "backup_cautious", "speaker": "kai", "text": "還不知道他在躲誰。妳最後一次看見他翻這本，是哪天？"},
+			{"speaker": "mei_ling", "text": "我沒看見他翻。那天早上我出門，書背是朝裡的。"},
+			{"label": "backup_collected", "speaker": "narrator", "text": "你抄下標籤上的座標式雜訊。這裡沒有完整記憶，得找一台能讀它的設備。", "evidence_source": "家庭相簿夾層的備份標籤", "give_evidence": "original_backup_hint", "set_flag": "mei_ling_trust_deepened"}
 		],
 
 		"ch1_eleven_pm_call_log": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "美玲家的終端機還亮著未讀通話紀錄。浩然失蹤那晚，十一點整有一通只響了一聲的來電，來源被抹成公共節點。"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "nervous", "portrait_side": "left",
-				"text": "我以為那只是騷擾電話。可是浩然以前說過，如果有一天他只打一聲就掛，表示他被人盯上，不能留下聲音。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "這不是騷擾電話。來電路由被切斷得太乾淨，像有人不想讓警署留下通報時間。",
-				"give_evidence": "eleven_pm_call_log",
-				"set_flag": "found_eleven_pm_call_log"
-			}
+			{"speaker": "narrator", "text": "浩然失蹤那晚，十一點整。家用終端記下一通只響了一聲的來電。號碼欄是空的。"},
+			{"speaker": "mei_ling", "mood": "nervous", "text": "我打回去的是他平常那支。"},
+			{"speaker": "kai", "text": "沒顯示號碼，妳怎麼知道是他？"},
+			{"speaker": "mei_ling", "text": "他跟我約好，旁邊有人盯著，不能開口，就讓它響一聲。"},
+			{"speaker": "kai", "text": "那妳還打回去？"},
+			{"speaker": "narrator", "text": "她把通話紀錄又滑回那一行。"},
+			{"speaker": "mei_ling", "mood": "worried", "text": "那時候……我只想聽他說個喂。"},
+			{"speaker": "narrator", "text": "你抄下來電時間。路由只剩一個公共節點，還得查它的位置。", "evidence_source": "美玲的家用通訊終端", "give_evidence": "eleven_pm_call_log", "set_flag": "found_eleven_pm_call_log"}
+		],
+
+		"ch1_queue_history": [
+			{"speaker": "kai", "text": "她等了四小時。這三次轉窗，有哪一次見到了人？"},
+			{"speaker": "narrator", "text": "你輸入取號時間。三欄依次亮起。受理機、分流機、原受理機。最後又跳回「請先取號」。", "set_flag": "queue_history_done"}
+		],
+
+		"ch1_report_code": [
+			{"speaker": "kai", "text": "章底下這個企業風險碼，誰填的？"},
+			{"speaker": "narrator", "text": "隔板裡的人把單子推了回來。「分類可以查。要查經手人，去市政檔案室調回執。」"},
+			{"speaker": "kai", "requires_flag": "queue_history_done", "text": "三次轉窗都沒有人工簽收。這個碼，得再查是哪一步加的。"},
+			{"speaker": "narrator", "text": "你把分類碼抄在單子背面。經手人那欄暫時留白。", "set_flag": "report_code_done"}
 		],
 
 		"ch1_old_city_police_outpost_enter": [
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "舊城警署前哨的白燈亮得刺眼。排隊號碼、企業協調窗口與自動受理機排成一條冷冰冰的動線，像是每個人都能說自己只是照程序辦事。"
+				"text": "舊城警署的白燈亮得刺眼。你看著企業協調窗口連叫了三個號。失蹤通報那排椅子上，沒一個人站起來。"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "default", "portrait_side": "right",
-				"text": "美玲不是沒找過人。她只是被這套系統慢慢推出門外。"
+				"text": "美玲那天坐在哪兒？那兒連叫號的燈都看不見。"
 			}
 		],
 
 		"ch1_old_city_queue_ticket": [
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "自動受理機旁的失物盒裡，夾著一張濕掉的等候號碼單。紙面被雨水泡開，背面仍印著美玲報案當晚的時間戳。"
+				"text": "受理機旁的失物盒裡有張濕掉的號碼單。背面抄著浩然的工作室地址，最後那個「層」字跟委託信上一樣，歪到旁邊去了。"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "四小時。她坐在這裡，看著號碼跳過企業協調、義體事故、身份晶片糾紛，最後只換到一張退案章。",
-				"give_evidence": "old_city_queue_ticket",
+				"text": "還看得出半個號碼。背面這排小字都泡開了。",
+				"evidence_source": "受理機旁的失物盒", "give_evidence": "old_city_queue_ticket",
 				"set_flag": "old_city_queue_ticket_found"
 			}
 		],
@@ -1089,7 +1330,7 @@ static func _get_all_dialogues() -> Dictionary:
 		"ch1_old_city_police_outpost": [
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "舊城警署前哨只有一盞壞掉的藍燈。值班窗口後方堆著未處理案件，螢幕上卻優先跳出企業風險分類。"
+				"text": "你在窗口按了兩次鈴。隔板後面傳來一聲「報案人姓名」。"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "default", "portrait_side": "right",
@@ -1097,8 +1338,8 @@ static func _get_all_dialogues() -> Dictionary:
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "窗口吐出一張薄薄的紙。上面蓋著「成年人自願離開，暫不受理」。鷹眼掃過印泥，底層還有一個被遮住的企業風險碼。",
-				"give_evidence": "rejected_missing_person_report",
+				"text": "「成年人自願離開，暫不受理。」窗口吐出一張薄紙。你把紙斜過來，紅章底下還壓著一排細小的印痕。",
+				"evidence_source": "報案窗口列印的退案單", "give_evidence": "rejected_missing_person_report",
 				"set_flag": "police_report_seen"
 			}
 		],
@@ -1110,12 +1351,12 @@ static func _get_all_dialogues() -> Dictionary:
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "七分鐘的空白。單靠這個，還看不出是誰被帶走，也看不出去了哪裡。"
+				"text": "七分鐘。連路口那支也沒拍到？"
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "鷹眼補出封包節奏。這不是設備老化，而是遠端遮蔽；指令沒有署名，只留下一種像回音般重複的節拍。",
-				"give_evidence": "street_camera_gap",
+				"text": "你逐支調出攝影機的狀態。最後一格，時間全都停在同一分鐘。",
+				"evidence_source": "街口監控桿的公共查詢端", "give_evidence": "street_camera_gap",
 				"set_flag": "street_camera_gap_found"
 			}
 		],
@@ -1169,7 +1410,7 @@ static func _get_all_dialogues() -> Dictionary:
 				"label": "ajie_receipt",
 				"speaker": "ajie", "name": "阿傑", "mood": "nervous", "portrait_side": "left",
 				"text": "是這筆啊。來過，進了二號包廂。裡頭那位戴著全息面具，我哪認得。照片給你，能看清的也就這些。",
-				"give_evidence": "stranger_photo",
+				"evidence_source": "阿傑提供的包廂照片", "give_evidence": "stranger_photo",
 				"set_flag": "ajie_told_about_meeting",
 				"next": "end"
 			},
@@ -1210,8 +1451,8 @@ static func _get_all_dialogues() -> Dictionary:
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "包廂紀錄裡只剩遮罩客戶的付款殘影。鷹眼讀到黑市預約格式，卻同時閃過一段不屬於酒吧的白色走廊。",
-				"give_evidence": "masked_client_receipt",
+				"text": "付款人那一欄沒有姓名。預約碼的格式你在黑市見過。低頭抄寫時，眼底亮了一瞬，像條白色的走廊。",
+				"evidence_source": "酒吧包廂付款系統", "give_evidence": "masked_client_receipt",
 				"set_flag": "masked_client_receipt_found"
 			}
 		],
@@ -1228,44 +1469,45 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
 				"text": "三支鏡頭，三分鐘。我把這份紀錄帶走。收的是誰的錢，還得往下查。",
-				"give_evidence": "abyss_surveillance_delay_log",
+				"evidence_source": "後室監控紀錄", "give_evidence": "abyss_surveillance_delay_log",
 				"set_flag": "abyss_surveillance_delay_log_found"
 			}
 		],
 
+		"ch1_snake_signature": [
+			{"speaker": "kai", "text": "這枚晶片缺了一角。你們看中的，是外面那圈螺旋簽章？"},
+			{"speaker": "snake", "requires_flag": "accepted_snake_deal", "text": "副本一送出去，他們先問簽章，連裡頭有幾段記憶都沒問。你說呢？"},
+			{"speaker": "snake", "requires_flag": "rejected_snake_deal", "text": "沒拿你的副本，我就沒替你問價。倒是有人只收簽章，從來不買故事。"},
+			{"speaker": "snake", "requires_missing_flags": ["accepted_snake_deal", "rejected_snake_deal"], "text": "少一角，裡面也許什麼都讀不到了。可只要有人認那個簽章，照樣能開價。"},
+			{"speaker": "kai", "text": "（有人要的，可能是能替這枚晶片作保的人。）", "set_flag": "snake_signature_done"}
+		],
+
 		"ch1_snake_data_chip_choice": [
+			{"speaker": "kai", "requires_decisions": {"letter_response": "listen"}, "requires_missing_flags": ["snake_letter_recalled"], "text": "（她怕我把信推回去。現在，輪到我決定把什麼交給別人了。）", "set_flag": "snake_letter_recalled"},
+			{"speaker": "kai", "requires_decisions": {"letter_response": "press"}, "requires_missing_flags": ["snake_letter_recalled"], "text": "（我逼她說清楚浩然替誰做事。輪到我，連這枚晶片會交給誰都答不出來。）", "set_flag": "snake_letter_recalled"},
+			{"speaker": "kai", "requires_decisions": {"letter_response": "clients"}, "requires_missing_flags": ["snake_letter_recalled"], "text": "（美玲接過那個客人的電話。萬一晶片又回到那人手上呢？）", "set_flag": "snake_letter_recalled"},
+			{"speaker": "kai", "requires_decisions": {"letter_response": "silent"}, "requires_missing_flags": ["snake_letter_recalled"], "text": "（信上那行字，我沒問她。這枚晶片裡會不會就有答案？）", "set_flag": "snake_letter_recalled"},
+			{"speaker": "snake", "requires_flag": "snake_price_heard", "text": "還是那個價。一份副本，一張門票。", "next": "snake_decide"},
 			{"speaker": "snake", "mood": "amused", "requires_flag": "snake_requested_data_chip", "text": "找到了？先別接讀取器。你上次說找到再談，我記得。"},
-			{"speaker": "snake", "mood": "amused", "requires_flag": "snake_broker_met", "requires_missing_flags": ["snake_requested_data_chip"], "text": "不是說不替我跑腿？坐吧。晶片還在你手上，肯坐下不算答應。"},
-			{
-				"speaker": "snake", "name": "蛇女", "mood": "amused", "portrait_side": "left",
-				"text": "原件你留著。我取一份副本，替你弄到黑市拍賣的入口。回聲網路的東西在那裡轉手，你應該想去看看。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "副本會流到哪裡？"
-			},
-			{
-				"speaker": "snake", "name": "蛇女", "mood": "default", "portrait_side": "left",
-				"text": "我會拿去問價，不保證只給你一個人看。你要是不願意，晶片收好。我也省得白忙。",
-				"choices": [
-					{"text": "交出可被轉手的副本，換拍賣入口（留下交易紀錄）。", "next": "snake_trade_accept", "requires_missing_flags": ["rejected_snake_deal"], "set_flag": "accepted_snake_deal", "set_flags": ["snake_data_chip_choice_resolved"], "set_decision": {"accepted_snake_deal": true, "black_market_route_opened": true, "black_market_compromise_count": 1}, "affinity": {"snake": 2}},
-					{"text": "拒絕交易，改走診所與義眼追查。", "next": "snake_trade_reject", "requires_missing_flags": ["accepted_snake_deal"], "set_flag": "rejected_snake_deal", "set_flags": ["snake_data_chip_choice_resolved"], "set_decision": {"rejected_snake_deal": true, "clinic_route_opened": true}, "affinity": {"snake": -1}},
-					{"text": "晶片先收起來，之後再談（暫不選路線）。", "next": "end"}
-				]
-			},
-			{
-				"label": "snake_trade_accept",
-				"speaker": "snake", "name": "蛇女", "mood": "amused", "portrait_side": "left",
-				"text": "副本收到了。下一場交割前，邀請會送到你手上。進去先看貨，別一開口就找人。",
-				"set_flag": "black_market_route_opened",
-				"next": "end"
-			},
-			{
-				"label": "snake_trade_reject",
-				"speaker": "snake", "name": "蛇女", "mood": "default", "portrait_side": "left",
-				"text": "那就收好。你那隻眼睛，陳醫師倒是能看看。拍賣的入口，這次我就不替你安排了。",
-				"set_flag": "clinic_route_opened"
-			}
+			{"speaker": "snake", "mood": "amused", "requires_flag": "snake_broker_met", "requires_missing_flags": ["snake_requested_data_chip", "snake_chip_first", "snake_left_early"], "text": "不是說不替我跑腿？坐吧。晶片還在你手上，肯坐下不算答應。"},
+			{"speaker": "snake", "requires_flag": "snake_chip_first", "text": "晶片還收著？好，那就接著談。"},
+			{"speaker": "snake", "requires_flag": "snake_left_early", "text": "上回你沒坐。這次帶了什麼？"},
+			{"speaker": "narrator", "requires_missing_flags": ["snake_broker_met"], "text": "你把裂了角的晶片擱在杯墊上。戴蛇形面具的女人看了一眼，先把桌上的讀取器推回你這邊。"},
+			{"speaker": "snake", "mood": "amused", "requires_missing_flags": ["snake_broker_met"], "text": "凱·川崎？叫我蛇女。少一角也有人買。放心，你點頭我才接。", "set_flags": ["snake_broker_met", "snake_chip_first"]},
+			{"speaker": "snake", "text": "原件你留著。我取一份副本，替你弄到黑市拍賣的入口。回聲網路的東西在那裡轉手。"},
+			{"speaker": "kai", "text": "副本會流到哪裡？"},
+			{"speaker": "snake", "text": "我拿去問價。經過幾雙手，可就難說了。你不願意，現在就收回去。"},
+			{"speaker": "kai", "requires_flag": "mei_ling_vouched", "text": "（「你不會拿來求你的人去換錢。」美玲交給我的收據還在口袋裡。）"},
+			{"label": "snake_decide", "speaker": "snake", "text": "今天要我開機嗎？", "choices": [
+				{"text": "「只取一份。」換拍賣入口，副本可能轉手並留下紀錄。", "next": "snake_trade_accept", "requires_missing_flags": ["rejected_snake_deal"], "set_flag": "accepted_snake_deal", "set_flags": ["snake_data_chip_choice_resolved"], "set_decision": {"accepted_snake_deal": true, "black_market_route_opened": true, "black_market_compromise_count": 1}, "affinity": {"snake": 2}},
+				{"text": "「讀取器收起來。」不交副本，改查義眼來源。", "next": "snake_trade_reject", "requires_missing_flags": ["accepted_snake_deal"], "set_flag": "rejected_snake_deal", "set_flags": ["snake_data_chip_choice_resolved"], "set_decision": {"rejected_snake_deal": true, "clinic_route_opened": true}, "affinity": {"snake": -1}},
+				{"text": "「少一角還能賣？」拿螺旋簽章問價。", "next": "snake_ask_signature", "requires_flag": "card_read_data_chip", "requires_missing_flags": ["snake_signature_done"]},
+				{"text": "「先別開機。」之後再談，暫不選路。", "next": "end", "set_flag": "snake_price_heard"}
+			]},
+			{"label": "snake_ask_signature", "speaker": "kai", "text": "你們買的是外面那圈螺旋簽章？"},
+			{"speaker": "snake", "mood": "amused", "text": "外行看裡面存了什麼，內行先看誰肯替它作保。你能讀到那一圈，進場就別急著報價。", "set_flag": "snake_signature_done", "next": "snake_decide"},
+			{"label": "snake_trade_accept", "speaker": "snake", "mood": "amused", "text": "副本收到了。下一場交割前，邀請會送到你手上。進去先看貨，別一開口就找人。", "set_flag": "black_market_route_opened", "next": "end"},
+			{"label": "snake_trade_reject", "speaker": "snake", "text": "那就收好。你那隻眼睛，陳醫師倒是能看看。拍賣的入口，這次我就不替你安排了。", "set_flag": "clinic_route_opened"}
 		],
 
 		# --- Snake the information broker ---
@@ -1288,7 +1530,7 @@ static func _get_all_dialogues() -> Dictionary:
 				"choices": [
 					{"text": "你知道林浩然的事嗎？", "next": "snake_info"},
 					{"text": "你是什麼人？", "next": "snake_intro"},
-					{"text": "我沒興趣和情報販子聊天。", "next": "end", "affinity": {"snake": -2}}
+					{"text": "我沒興趣和情報販子聊天。", "next": "end", "set_flags": ["snake_broker_met", "snake_left_early"], "affinity": {"snake": -2}}
 				]
 			},
 			{
@@ -1301,10 +1543,11 @@ static func _get_all_dialogues() -> Dictionary:
 				"speaker": "snake", "name": "蛇女", "mood": "amused", "portrait_side": "left",
 				"text": "浩然，那個記憶技師。最近市場多了一批貨，也許跟他有關。你別急著點頭，我還沒說價錢。",
 				"choices": [
-					{"text": "什麼商品？", "next": "snake_deal"},
+					{"text": "什麼商品？", "next": "snake_goods"},
 					{"text": "直說吧，你要什麼交換條件？", "next": "snake_deal"}
 				]
 			},
+			{"label": "snake_goods", "speaker": "snake", "text": "記憶。誰的，得進場才知道。"},
 			{
 				"label": "snake_deal",
 				"speaker": "snake", "name": "蛇女", "mood": "default", "portrait_side": "left",
@@ -1328,27 +1571,34 @@ static func _get_all_dialogues() -> Dictionary:
 		],
 
 		"ch1_dr_chen_clinic_followup": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "Dr. 陳的診所藏在東區招牌後方。門口沒有診療科別，只有一行褪色字：義體維修，現金優先。"
-			},
-			{
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "worried", "portrait_side": "left",
-				"text": "我看過這種握手協定。正和早期義眼維修用的，後來被禁掉，因為外部設備可以把它叫醒。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "也就是說，浩然留下的播放器不是線索，是鑰匙孔。"
-			},
-			{
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "default", "portrait_side": "left",
-				"text": "鑰匙孔，或者後門。凱，你每次開鷹眼，不只是在看別人的秘密，也可能是在讓別人看見你。",
-				"give_evidence": "clinic_eye_warning_log",
-				"set_flag": "clinic_eye_warning_seen"
-			}
+			{"speaker": "narrator", "text": "陳醫師把檯燈壓低，讓你盯著他的指尖。"},
+			{"speaker": "dr_chen", "text": "眼睛跟著走。別轉頭。碰到那台播放器的時候，你看見什麼？"},
+			{"speaker": "kai", "text": "白燈，一條走廊。眨了一下眼就沒了。"},
+			{"speaker": "dr_chen", "requires_missing_flags": ["dr_chen_warned_eye_backdoor"], "text": "正和早年的維修協定。舊款義眼閉著，外頭的機器也能把它叫醒。"},
+			{"speaker": "dr_chen", "requires_flag": "dr_chen_warned_eye_backdoor", "text": "電話裡我只知道型號。現在看清楚了，那條維修通道真還開著。"},
+			{"speaker": "dr_chen", "mood": "nervous", "text": "凱，這幾天別一個人做校正。萬一又有人從外面接進來，你自己未必察覺。"},
+			{"speaker": "narrator", "text": "他撕下維修紀錄遞給你。最後一行的墨色深得透過了紙背。", "evidence_source": "陳醫師解讀維修協定", "give_evidence": "clinic_eye_warning_log", "set_flag": "clinic_eye_warning_seen"}
 		],
 
 		# --- Hao Ran's Workshop ---
+		"ch1_comm_recording": [
+			{"speaker": "narrator", "text": "設備日誌的最後一頁夾著一筆未接留言。終端只救回幾秒聲音，畫面角落還有個編號，J-06。"},
+			{"speaker": "narrator", "text": "「……回聲……交貨……」一陣電流聲蓋掉了後半句。", "give_evidence": "comm_recording", "evidence_source": "工作室離線終端的未接留言", "set_flag": "comm_recording_saved"},
+			{"speaker": "kai", "requires_evidence": "dr_chen_schedule", "text": "J-06。陳醫師給我的預約表上也有個編號。把兩份擺在一起看看。", "next": "end"},
+			{"speaker": "kai", "text": "連聲音都聽不清。先記下編號，看看還有誰用過。"}
+		],
+
+		"ch1_appointment_code": [
+			{"speaker": "kai", "text": "預約表跟工作室的留言都寫著 J-06。能查到留話的人嗎？"},
+			{"speaker": "dr_chen", "mood": "nervous", "text": "那是預約號。取消、改期，誰拿著這個號碼都能留話。浩然以前也替我改過班。"},
+			{"speaker": "kai", "text": "所以能對上這筆預約。電話那頭是誰，還差一份紀錄。", "set_flag": "appointment_code_checked"}
+		],
+
+		"ch1_player_request": [
+			{"speaker": "narrator", "text": "你把播放器送出的維修請求抄進工作室的離線檢修表。第一格是設備型號，第二格卻要填佩戴者。"},
+			{"speaker": "kai", "text": "家用的機器，怎麼會問是誰戴著眼睛？", "set_flag": "player_request_done"}
+		],
+
 		"ch1_workshop_enter": [
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
@@ -1360,17 +1610,17 @@ static func _get_all_dialogues() -> Dictionary:
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "鷹眼掃描到設備日誌還沒完全清除。最近三天內，有大量非授權記憶提取操作，時間點正好接在浩然失蹤前後。",
-				"give_evidence": "memory_device_log"
+				"text": "螢幕上還留著近三天的操作日誌。浩然失蹤前後，機器接連執行了多筆未經授權的記憶提取。",
+				"evidence_source": "記憶提取設備的操作日誌", "give_evidence": "memory_device_log"
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "桌腳下卡著一枚被踩裂的加密數據晶片。它的外層封包和你剛才在公寓看到的義眼錯誤紀錄有相同雜訊。",
-				"give_evidence": "data_chip"
+				"text": "桌腳下卡著一枚被踩裂的加密數據晶片。你把它從桌腳底下抽出來，裂口還沾著木屑。",
+				"evidence_source": "工作桌腳下拾獲", "give_evidence": "data_chip"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "default", "portrait_side": "right",
-				"text": "（播放器、設備日誌、資料晶片...這三者之間一定有連線。先把證據板整理出來。）"
+				"text": "誰在他失蹤後用過這台機器？先把日誌和晶片收好。"
 			}
 		],
 
@@ -1381,194 +1631,141 @@ static func _get_all_dialogues() -> Dictionary:
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "這不是浩然寫的加密。這是正和科技鷹眼維護協定，被某人改成了回聲網路的鑰匙。",
+				"text": "正和的維修協定。這段我認得。怎麼會接著回聲網路的簽章？",
 				"set_flag": "eye_signature_decoded"
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "訊號尾端殘留著一個被遮蔽的維修識別碼。它不是指向浩然，而是指向你的義眼出廠批次。"
+				"text": "你把訊號末尾的維修碼抄在手背上。和義眼維護盒上的出廠批次一樣。"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "如果我的鷹眼能開啟這套協定，浩然可能不是第一個碰到它的人。也許我才是。"
+				"text": "我以為我在查他的設備。查到自己的批次來了。"
 			}
 		],
 
 		"ch1_hao_ran_family_motive": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "你把家庭記憶片段和損壞播放器的維修紀錄重疊。浩然反覆避開的不是付款紀錄，而是美玲的原始記憶備份位置。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "他知道有人會來找美玲。播放器被改成回聲編碼讀取器，是為了確認她的備份還沒有被污染。"
-			},
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "鷹眼短暫失焦。家庭餐桌的燭光和白色實驗燈重疊在一起，像是有人曾經用同一套方法封住你的某段記憶。",
-				"set_flag": "hao_ran_family_motive_reconstructed"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "浩然的動機不是錢。他在替美玲守住一段能證明她還是她自己的記憶。"
-			}
+			{"speaker": "narrator", "text": "你把生日影像停在維修註記上。同一行字，在播放器的校正紀錄裡出現了三次。"},
+			{"speaker": "kai", "text": "「別讓美玲交出原始備份。」他怕有人找上她。"},
+			{"speaker": "narrator", "text": "燭光在你眼底晃了一下。再眨眼，白色實驗燈又變回一小簇火苗。", "set_flag": "hao_ran_family_motive_reconstructed"},
+			{"speaker": "kai", "text": "他替別人做過什麼，我還沒查完。這一份，他想替姐姐保住。"},
+			{"speaker": "kai", "requires_flag": "card_read_commission_letter", "text": "信上劃掉的那一行，我要留著問他本人。"}
 		],
 
 		"ch1_hao_ran_encrypted_message": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "你把原始備份提示接到浩然工作室的離線終端。螢幕沒有連上網路，卻像被人從另一端喚醒，逐行吐出破碎的加密留言。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "他用美玲的備份提示當解鎖鑰匙。這封留言不是給我，是給她。"
-			},
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "留言被刻意切成不完整片段：不要相信回聲網路的買家。不要把原始備份交出去。如果我回不來，就讓凱看到播放器。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "他知道我的鷹眼會回應播放器。浩然不是偶然把我拖進來，他在用自己失蹤後唯一能控制的方式選擇調查者。",
-				"give_evidence": "hao_ran_encrypted_message",
-				"set_flag": "hao_ran_message_decoded"
-			},
-			{
-				"speaker": "mei_ling", "name": "林美玲", "mood": "frightened", "portrait_side": "left",
-				"text": "所以他早就知道自己可能回不來？他為什麼不直接告訴我？"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "因為知道的人越少，你活下來的機率越高。現在我們要做的是把這段留言和原始備份提示連起來，找出他真正藏起來的位置。"
-			}
+			{"speaker": "narrator", "requires_evidence": "hao_ran_encrypted_message", "text": "你調出留給美玲的訊息。最後一句仍然停在螢幕上。「如果我回不來，就讓凱看到播放器。」", "next": "message_question"},
+			{"speaker": "narrator", "text": "相簿標籤上的數字一個個對上離線終端的格子。螢幕亮了。收件人寫著「姊」。"},
+			{"speaker": "narrator", "text": "「別信回聲網路的買家。原始備份，誰來要都別給。」"},
+			{"speaker": "narrator", "text": "「如果我回不來，就讓凱看到播放器。」", "evidence_source": "用相簿提示解開工作室離線終端的留言", "give_evidence": "hao_ran_encrypted_message", "set_flag": "hao_ran_message_decoded"},
+			{"speaker": "narrator", "text": "你撥通美玲的電話，把留言念給她聽。念到自己的名字時，停了一下。"},
+			{"speaker": "mei_ling", "mood": "frightened", "text": "他連要你看什麼都交代了。怎麼就沒說，他人在哪？"},
+			{"speaker": "kai", "text": "我再讀了一遍。他沒寫。"},
+			{"label": "message_question", "speaker": "kai", "requires_missing_evidence": "kai_eye_glitch_log", "text": "（他要我看一台家用播放器。得回美玲那兒一趟。）", "next": "end"},
+			{"speaker": "kai", "requires_flag": "card_read_kai_eye_glitch_log", "text": "（他點了我的名。可那筆手動喚醒，是誰留的？）", "next": "end"},
+			{"speaker": "kai", "text": "（我還沒讀完，那台機器就先找上我了。他料到這一步了嗎？）"}
 		],
 
 		"ch1_dr_chen_eye_warning": [
-			{
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "frightened", "portrait_side": "left",
-				"text": "你說播放器和浩然的設備都用了同一套編碼？不，那不是民用協定。那是正和科技早期義眼植入體的維護握手。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "我的鷹眼在掃描時回應了它。"
-			},
-			{
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "nervous", "portrait_side": "left",
-				"text": "那就代表它不是單純掃描器。有人在你的義眼裡留下了後門，或者...留下了某段被鎖住的記憶入口。",
-				"set_flag": "dr_chen_warned_eye_backdoor"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "浩然不是隨機失蹤。他碰到的東西，早就在我身上。"
-			}
+			{"speaker": "narrator", "requires_missing_evidence": "dr_chen_schedule", "text": "提取設備背面有張褪色的維修貼紙。你照著號碼撥過去，對方自稱陳醫師。"},
+			{"speaker": "narrator", "requires_evidence": "dr_chen_schedule", "text": "你撥通陳醫師的維修專線，念出兩台設備的型號。"},
+			{"speaker": "kai", "text": "工作室的設備和一台家用播放器，用的是同一套編碼。我的義眼回應了它。"},
+			{"speaker": "dr_chen", "requires_missing_flags": ["clinic_eye_warning_seen"], "text": "先拔線。那是正和早期的維修協定，能從外面喚醒義眼。有沒有暈？來診所一趟，我得當面看。"},
+			{"speaker": "dr_chen", "requires_flag": "clinic_eye_warning_seen", "text": "連提取設備也有？那就不只你帶來的那一筆。先把線拔了，別讓兩台機器互相接上。"},
+			{"speaker": "dr_chen", "mood": "nervous", "text": "維修通道敞著，就跟留了後門一樣。誰用過，光聽型號我答不了。", "set_flag": "dr_chen_warned_eye_backdoor"}
 		],
 
 		"ch1_three_evidence_inference": [
+			{"speaker": "narrator", "text": "你按停晚餐的影像，把診所的維修紀錄和酒吧的匿名付款單攤在桌上。"},
+			{"speaker": "kai", "requires_flag": "hao_ran_family_motive_reconstructed", "text": "他把警告寫進了姐姐的生日裡。有人想拿走她的原始備份，他在防著這件事。"},
+			{"speaker": "kai", "requires_evidence": "hao_ran_encrypted_message", "requires_missing_flags": ["card_read_kai_eye_glitch_log"], "text": "「讓凱看到播放器。」連我的名字都寫下來了。他到底想讓我看見哪一段？"},
+			{"speaker": "kai", "requires_evidence": "hao_ran_encrypted_message", "requires_flag": "card_read_kai_eye_glitch_log", "text": "他連我的名字都寫下來了。機器裡也留下了一筆手動喚醒。可要是動手的另有其人呢？"},
+			{"speaker": "kai", "requires_missing_evidence": "hao_ran_encrypted_message", "requires_flag": "card_read_kai_eye_glitch_log", "text": "有一筆手動喚醒。美玲說浩然要她來找我，可碰過這台機器的還有誰？"},
+			{"speaker": "kai", "requires_missing_evidence": "hao_ran_encrypted_message", "requires_missing_flags": ["card_read_kai_eye_glitch_log"], "text": "陳醫師說，外面的機器能喚醒我的義眼。浩然知道這件事嗎？"},
+			{"speaker": "kai", "requires_flag": "eye_signature_decoded", "text": "維修碼只對到我這一批。誰拿得到這批名單？"},
+			{"speaker": "kai", "requires_flag": "deduced_mei_ling_original_backup", "text": "他把話鎖好，鑰匙放在姐姐捨不得丟的相簿裡。她才是他想先告訴的人。"},
+			{"speaker": "kai", "requires_flag": "card_read_masked_client_receipt", "text": "這串預約碼的前綴我解開了。有人透過回聲網路借了一個臨時身分來付款。真名還藏著。"},
 			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "證據板上三條線終於交會：家庭備份證明浩然想保護美玲，義眼握手證明他知道凱能讀懂訊號，遮罩客戶紀錄則把失蹤案推向記憶黑市。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
-				"text": "浩然不是單純求救。他把線索留給會看見第二層的人。問題是，他把我當偵探，還是當鑰匙？"
-			},
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "鷹眼在資料晶片、診所警告與家庭記憶之間標出同一種回聲式節拍。它沒有說話，只留下痕跡。",
-				"give_evidence": "black_market_entry_hint",
-				"set_flag": "echo_trust_axis_seeded"
+				"speaker": "narrator", "text": "你抄下包廂紀錄裡的黑市預約碼，圈起付款人欄裡那串臨時代碼。",
+				"evidence_source": "凱核對包廂預約碼與案件證物", "give_evidence": "black_market_entry_hint", "set_flag": "echo_trust_axis_seeded"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "他知道我的義眼能讀這些東西。接下來，得查清楚是誰把他帶走。",
+				"text": "代碼後面的人，跟浩然一起離開二號包廂了嗎？",
 				"choices": [
 					{"text": "追查蛇女提供的黑市拍賣入口。", "next": "route_black_market", "requires_flag": "accepted_snake_deal"},
-					{"text": "沿著 Dr. 陳的義眼警告追查。", "next": "route_clinic", "requires_flag": "rejected_snake_deal"},
-					{"text": "先回深淵酒吧處理蛇女的交易條件。", "next": "route_unresolved", "requires_missing_flags": ["accepted_snake_deal", "rejected_snake_deal"]}
+					{"text": "沿著陳醫師的義眼警告追查。", "next": "route_clinic", "requires_flag": "rejected_snake_deal"},
+					{"text": "先回深淵酒吧打聽晶片的價碼。", "next": "route_unresolved", "requires_missing_flags": ["accepted_snake_deal", "rejected_snake_deal"]}
 				]
 			},
 			{
 				"label": "route_black_market",
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "蛇女的訊息在終端亮起：拍賣會只認副本，不認名字。你已經買到速度，也把自己的調查交給黑市聞到。",
+				"text": "終端亮起蛇女的訊息。「門票替你留好了。」你把晶片裝回口袋。原件在你手上，副本現在到了誰手上？",
 				"set_flags": ["chapter_1_complete", "chapter_1_route_chosen"],
 				"set_decision": {"chapter_1_complete": true, "chapter_1_route_chosen": "black_market"}, "next": "end"
 			},
 			{
 				"label": "route_clinic",
 				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "Dr. 陳會從網咖聯絡你。下一步去離線轉介等候站查人的去向；你沒有把副本交給蛇女，得從被退回的求助裡逐項核對。",
+				"text": "你把晶片收回口袋，沒有人拿走副本。陳醫師回了訊息。「去比特風暴網咖等我電話。離線轉介站還留著當晚的收件紀錄。」",
 				"set_flags": ["chapter_1_complete", "chapter_1_route_chosen"],
 				"set_decision": {"chapter_1_complete": true, "chapter_1_route_chosen": "clinic"}, "next": "end"
 			},
 			{
-				"label": "route_unresolved",
+				"label": "route_unresolved", "set_flag": "ch1_return_to_snake",
 				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "蛇女還在等答覆。先回深淵酒吧；要不要拿晶片副本換入口，當面說清楚。"
+				"text": "得帶晶片回深淵酒吧。這串預約碼，去卡座問問價。"
 			}
 		],
 
 		# --- Dr. Chen ---
+		"ch1_patient_symptoms": [
+			{"speaker": "kai", "text": "這個人接線前就看見白光了。有人跟我一樣，看見一條走廊嗎？"},
+			{"speaker": "dr_chen", "text": "有一位說是手術燈，另一位說是清晨的車站。問得太細，他們會以為我在暗示答案。"},
+			{"speaker": "narrator", "text": "陳醫師拿鉛筆在「白光」旁畫了一個圈。「這兩個字，我敢寫在一起。」", "set_flag": "patient_symptoms_done"}
+		],
+
+		"ch1_warning_revision": [
+			{"speaker": "kai", "text": "「斷開外接播放器後再校正。」誰把這行警告蓋掉了？"},
+			{"speaker": "dr_chen", "mood": "nervous", "text": "我拿到這版的時候就沒了。看紙背，我自己又補了一遍。"},
+			{"speaker": "kai", "text": "鉛筆寫的。這次我會先翻到背面。", "set_flag": "warning_revision_done"}
+		],
+
 		"ch1_dr_chen_encounter": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "Dr. 陳診所的候診區亮著過白的消毒燈。幾名義體工人低頭避開你的視線，像是每個人都怕自己的病歷被寫進正式系統。"
-			},
-			{
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "nervous", "portrait_side": "left",
-				"text": "你...你在找浩然？我已經好幾天沒見到他了。",
-				"give_evidence": "dr_chen_schedule"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "default", "portrait_side": "right",
-				"text": "他最近有沒有什麼不一樣的地方？",
-			},
-			{
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "nervous", "portrait_side": "left",
-				"text": "他...他接了一些私活。不是普通的記憶備份。更像是...記憶提取和加工。我警告過他那很危險。",
-				"choices": [
-					{"text": "什麼樣的私活？", "next": "chen_details"},
-					{"text": "他的客戶是誰？", "next": "chen_clients"},
-					{"text": "你看起來很緊張，陳醫生。", "next": "chen_nervous"}
-				]
-			},
-			{
-				"label": "chen_details",
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "nervous", "portrait_side": "left",
-				"text": "從人的大腦中提取特定記憶...然後加工成可以販售的格式。這在法律上是灰色地帶，但道德上..."
-			},
-			{
-				"label": "chen_clients",
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "nervous", "portrait_side": "left",
-				"text": "我不知道。他很謹慎，從不在工作室裡跟那些人見面。但我聽說過一個名字...「回聲」。"
-			},
-			{
-				"label": "chen_nervous",
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "frightened", "portrait_side": "left",
-				"text": "有人來過了。問我同樣的問題——但他們不像你這麼客氣。請你...別告訴任何人我跟你說過這些。"
-			}
+			{"speaker": "narrator", "text": "候診區的白燈亮得刺眼。你才走到櫃檯，裡頭的人就把預約表翻了過去。"},
+			{"speaker": "dr_chen", "mood": "nervous", "requires_flag": "dr_chen_warned_eye_backdoor", "text": "是你。電話裡說的那台播放器，你沒再接上吧？"},
+			{"speaker": "kai", "requires_flag": "dr_chen_warned_eye_backdoor", "text": "我來找修過它的人。林浩然。"},
+			{"speaker": "kai", "requires_missing_flags": ["dr_chen_warned_eye_backdoor"], "text": "陳醫師？林浩然的姐姐託我來找他。"},
+			{"speaker": "dr_chen", "mood": "nervous", "text": "我有幾天沒見到他了。上回還勸他，別再接那種私活。", "choices": [
+				{"text": "他接的是什麼活？", "next": "chen_details"},
+				{"text": "他的客戶是誰？", "next": "chen_clients"},
+				{"text": "你一直看著門口。在等誰？", "next": "chen_nervous"}
+			]},
+			{"label": "chen_details", "speaker": "dr_chen", "text": "他以前替人備份一整天。這回客人只挑其中幾秒，還要他做成能轉賣的格式。", "next": "chen_schedule"},
+			{"label": "chen_clients", "speaker": "dr_chen", "text": "沒見過。浩然只在電話裡提過兩個字，「回聲」。我問他是誰，他就換了話題。", "next": "chen_schedule"},
+			{"label": "chen_nervous", "speaker": "dr_chen", "mood": "frightened", "text": "怕他們回來。麻煩你，把門帶上。"},
+			{"label": "chen_schedule", "speaker": "narrator", "text": "陳醫師用掌心遮住其他病人的名字，只印出浩然失聯那天的一格。「J-06　特殊客戶」。", "evidence_source": "陳醫師交付的單筆預約節錄", "give_evidence": "dr_chen_schedule"},
+			{"speaker": "kai", "requires_evidence": "comm_recording", "text": "（J-06。工作室那段錄音上有這串字。等會兒把兩份對一下。）"},
+			{"speaker": "dr_chen", "mood": "frightened", "text": "你來之前，有人也來打聽浩然。他們可沒問我願不願意。這張紙是誰給的，請你保密。"}
 		],
 
 		"ch1_clinic_anonymous_case_note": [
-			{
-				"speaker": "narrator", "name": "", "portrait_side": "left",
-				"text": "離線病歷櫃裡有幾份被遮去姓名的病例。症狀欄反覆出現同一句話：記憶回放後短暫看見白色走廊，義眼或神經接口回報不明握手。"
-			},
-			{
-				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "frightened", "portrait_side": "left",
-				"text": "那些人不是浩然的客戶。至少不是同一批。但症狀太像了，所以我把它們留在離線櫃，沒有上傳。"
-			},
-			{
-				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
-				"text": "別的病人也有……這套協定為什麼還在我的義眼裡？",
-				"give_evidence": "clinic_anonymous_case_note",
-				"set_flag": "clinic_anonymous_case_note_found"
-			}
+			{"speaker": "narrator", "text": "陳醫師從離線櫃裡抽出幾份病例。姓名都遮住了。症狀欄反覆出現白光和眩暈，設備欄記著義眼握手錯誤。"},
+			{"speaker": "dr_chen", "text": "我留著這幾頁，是想知道下一個人再來的時候，該先問哪一句。"},
+			{"speaker": "kai", "text": "白光……我也看見過。", "evidence_source": "診所的匿名病例", "give_evidence": "clinic_anonymous_case_note", "set_flag": "clinic_anonymous_case_note_found"}
 		],
 
 		# ============================================
 		# CHAPTER 2: 記憶黑市
 		# ============================================
+
+		"ch2_missing_recipient": [
+			{"speaker": "narrator", "text": "你在網咖撥通電話，念出第一晚抄下的預約碼。接收人那一格，還是空的。"},
+			{"speaker": "kai", "text": "這一欄，誰能補上？"},
+			{"speaker": "snake", "requires_chapter_route": "black_market", "text": "引介能讓你進門。誰在另一頭簽收，我可沒看見。去看交割原簿。有人願意記下接手的時間，未必願意留名字。"},
+			{"speaker": "dr_chen", "requires_chapter_route": "clinic", "text": "我沒經手這筆預約。等候站那裡，轉出跟簽收用兩張紙。你得分開查。"},
+			{"speaker": "kai", "text": "我把預約跟簽收各留一行。光看引介欄，還不能說人送到了。", "set_flag": "missing_recipient_done"}
+		],
 
 		"ch2_opening": [
 {"speaker": "dr_chen", "text": "離線等候站還在收件。先核對叫號與簽收，再去市政檔案室查改派。我在電話這頭等你。", "requires_chapter_route": "clinic"},{"speaker": "snake", "text": "交割後室的門今晚開著。引介只管那一道門；要不要具名查表，等你看清價錢再說。", "requires_chapter_route": "black_market"},{"speaker": "kid", "text": "換方向可以在網咖找我。等最後一份交接完成，另一邊今晚的窗口就收了；沒有暗中倒數，你決定交接時我會再提醒。"},
@@ -1583,7 +1780,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "snake", "name": "蛇女", "mood": "amused", "portrait_side": "left", "requires_flag": "accepted_snake_deal",
 				"text": "副本收到了。拍賣入口替你留著，身份晶片在網咖取。記住，我賣的是門票，裡面的每一筆交易都另算。",
-				"set_flag": "has_fake_id", "give_evidence": "fake_id_chip", "next": "end"
+				"set_flag": "has_fake_id", "evidence_source": "蛇女安排的網咖取件", "give_evidence": "fake_id_chip", "next": "end"
 			},
 			{
 				"speaker": "dr_chen", "name": "Dr. 陳", "mood": "nervous", "portrait_side": "left", "requires_flag": "rejected_snake_deal",
@@ -1623,7 +1820,7 @@ static func _get_all_dialogues() -> Dictionary:
 				"speaker": "kid", "name": "小鬼", "mood": "default", "portrait_side": "left",
 				"text": "讓我掃描一下你的鷹眼。我想研究一下正和科技的加密協議。三分鐘就好。",
 				"choices": [
-					{"text": "離線掃描；不准上傳我的記憶。", "next": "kid_deal", "set_flag": "has_fake_id", "set_flags": ["kid_scanned_eagle_eye", "found_eagle_eye_backdoor"], "give_evidence": "fake_id_chip"},
+					{"text": "離線掃描；不准上傳我的記憶。", "next": "kid_deal", "set_flag": "has_fake_id", "set_flags": ["kid_scanned_eagle_eye", "found_eagle_eye_backdoor"], "evidence_source": "小鬼的離線義眼掃描交易", "give_evidence": "fake_id_chip"},
 					{"text": "不行，太冒險了。", "next": "kid_refuse"}
 				]
 			},
@@ -1649,7 +1846,7 @@ static func _get_all_dialogues() -> Dictionary:
 				"label": "kid_echo_info",
 				"speaker": "kid", "name": "小鬼", "mood": "serious", "portrait_side": "left",
 				"text": "回聲網路...你最好小心。他們不是普通的數據販子。聽說他們在做一些...改變人的東西。",
-				"give_evidence": "echo_symbol",
+				"evidence_source": "小鬼提供的回聲網路線索", "give_evidence": "echo_symbol",
 				"next": "end"
 			}
 		],
@@ -1680,14 +1877,14 @@ static func _get_all_dialogues() -> Dictionary:
 				"label": "zhao_info",
 				"speaker": "zhao_ming", "name": "趙明", "mood": "conflicted", "portrait_side": "left",
 				"text": "我不能說太多。但...公司最近批准了一個叫『回聲計畫』的項目。預算巨大，保密級別最高。",
-				"give_evidence": "zhengtek_memo",
+				"evidence_source": "趙明提供", "give_evidence": "zhengtek_memo",
 				"next": "end"
 			},
 			{
 				"label": "zhao_zhengtek",
 				"speaker": "zhao_ming", "name": "趙明", "mood": "nervous", "portrait_side": "left",
 				"text": "凱...有些事情，知道得越多越危險。但你是我的朋友，我不能看你走進陷阱。",
-				"give_evidence": "zhengtek_memo",
+				"evidence_source": "趙明提供", "give_evidence": "zhengtek_memo",
 				"next": "end"
 			},
 			{
@@ -1703,14 +1900,14 @@ static func _get_all_dialogues() -> Dictionary:
 				"label": "zhao_trusted",
 				"speaker": "zhao_ming", "name": "趙明", "mood": "determined", "portrait_side": "left",
 				"text": "好。這份備忘錄只有預算代碼，還不能證明人被送去哪裡。去倉庫找同批次的名單和日記，再回來。到時候，你決定要不要讓我把名字簽上去。",
-				"give_evidence": "zhengtek_memo",
+				"evidence_source": "趙明提供", "give_evidence": "zhengtek_memo",
 				"next": "end"
 			},
 			{
 				"label": "zhao_untrusted",
 				"speaker": "zhao_ming", "name": "趙明", "mood": "sad", "portrait_side": "left",
 				"text": "……我理解。備忘錄你仍然拿走。倉庫的轉運批次若能對上它，你不必相信我，也能繼續查。",
-				"give_evidence": "zhengtek_memo",
+				"evidence_source": "趙明提供", "give_evidence": "zhengtek_memo",
 				"next": "end"
 			}
 		],
@@ -1803,7 +2000,7 @@ static func _get_all_dialogues() -> Dictionary:
 				"label": "ghost_confront",
 				"speaker": "ghost", "name": "幽靈", "mood": "cautious", "portrait_side": "left",
 				"text": "（沉默了幾秒）你做了不少功課。好吧，浩然確實跟我們合作過。但他最近...不見了。連我們也找不到他。",
-				"give_evidence": "comm_frequency",
+				"evidence_source": "幽靈提供", "give_evidence": "comm_frequency",
 				"set_flag": "ghost_encounter_resolved",
 				"next": "end"
 			}
@@ -1821,7 +2018,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
 				"text": "你在一個被遺棄的工作台下面找到了浩然的個人日記——部分內容已經被加密。",
-				"give_evidence": "hao_ran_diary"
+				"evidence_source": "廢棄工作台下拾獲", "give_evidence": "hao_ran_diary"
 			},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
@@ -1830,7 +2027,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
 				"text": "在倉庫的角落，你還發現了一份受害者名單。上面有些名字被劃掉，旁邊標注著「已完全提取」。",
-				"give_evidence": "victim_list"
+				"evidence_source": "倉庫角落的轉運文件", "give_evidence": "victim_list"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
@@ -1845,8 +2042,8 @@ static func _get_all_dialogues() -> Dictionary:
 				"speaker": "mask_merchant", "name": "面具商人", "mood": "interested", "portrait_side": "left",
 				"text": "樣本帶倉庫地址，來源不開放查詢。今天不用付款，留個身份就好。下次拿到線索，先讓我們報價。交易都會記帳，您往後要公開查案經過，這筆也在裡面。",
 				"choices": [
-					{"text": "買樣本與地址（欠優先報價權，增加交易紀錄）。", "next": "trade_buy", "requires_missing_flags": ["market_trade_resolved"], "set_flag": "market_trade_resolved", "set_decision": {"memory_trade_method": "buy"}, "add_decision": {"black_market_compromise_count": 1}, "give_evidence": "warehouse_map"},
-					{"text": "侵入樣本：暴露身份並承受污染。", "next": "trade_intrude", "requires_missing_flags": ["market_trade_resolved"], "set_flags": ["market_trade_resolved", "identity_exposed_market"], "set_decision": {"memory_trade_method": "intrude"}, "add_decision": {"eagle_eye_overuse_count": 1}, "give_evidence": "trade_ledger"},
+					{"text": "買樣本與地址（欠優先報價權，增加交易紀錄）。", "next": "trade_buy", "requires_missing_flags": ["market_trade_resolved"], "set_flag": "market_trade_resolved", "set_decision": {"memory_trade_method": "buy"}, "add_decision": {"black_market_compromise_count": 1}, "evidence_source": "面具商人出售的樣本附件", "give_evidence": "warehouse_map"},
+					{"text": "侵入樣本：暴露身份、侵蝕 +18。", "add_erosion": 18, "erosion_source": "侵入黑市樣本", "next": "trade_intrude", "requires_missing_flags": ["market_trade_resolved"], "set_flags": ["market_trade_resolved", "identity_exposed_market"], "set_decision": {"memory_trade_method": "intrude"}, "add_decision": {"eagle_eye_overuse_count": 1}, "evidence_source": "從市場交易終端複製", "give_evidence": "trade_ledger"},
 					{"text": "拒絕：到倉庫另找線索。", "next": "trade_refuse", "requires_missing_flags": ["market_trade_resolved"], "set_flag": "market_trade_resolved", "set_decision": {"memory_trade_method": "refuse"}},
 					{"text": "先離開交易台。", "next": "end"}
 				],
@@ -1855,12 +2052,12 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"label": "trade_buy", "speaker": "mask_merchant", "name": "面具商人", "mood": "default", "portrait_side": "left",
 				"text": "收好了，樣本和地址都在。下一份線索先來問價，記在這個身份底下。有人來查這筆買賣，我們也按帳回答。",
-				"give_evidence": "memory_sample", "next": "end"
+				"evidence_source": "面具商人交付", "give_evidence": "memory_sample", "next": "end"
 			},
 			{
 				"label": "trade_intrude", "speaker": "kai", "name": "凱", "mood": "surprised", "portrait_side": "right",
 				"text": "（疼……這是誰的記憶？）帳本複製下來了，轉運編號也在。糟了，終端上那串是我的裝置碼。",
-				"give_evidence": "memory_sample", "next": "end"
+				"evidence_source": "從市場交易終端複製", "give_evidence": "memory_sample", "next": "end"
 			},
 			{
 				"label": "trade_refuse", "speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
@@ -1882,8 +2079,8 @@ static func _get_all_dialogues() -> Dictionary:
 				"speaker": "ghost", "name": "幽靈", "mood": "cautious", "portrait_side": "left",
 				"text": "我能交出一次轉運頻率。你可以把我當匿名證人。也能把這個編號賣回市場，換到供應端的完整帳本。那樣，我就得再消失一次。",
 				"choices": [
-					{"text": "保護身份，只保留匿名證詞。", "next": "ghost_protect", "requires_missing_flags": ["ghost_identity_resolved"], "set_flags": ["ghost_identity_resolved", "helped_ghost", "ghost_protected"], "set_decision": {"ghost_identity_choice": "protect"}, "affinity": {"ghost": 2}, "give_evidence": "comm_frequency"},
-					{"text": "出賣身份換帳本：他將失去藏身處。", "next": "ghost_expose", "requires_missing_flags": ["ghost_identity_resolved"], "set_flags": ["ghost_identity_resolved", "ghost_identity_exposed"], "set_decision": {"ghost_identity_choice": "expose"}, "add_decision": {"black_market_compromise_count": 1}, "affinity": {"ghost": -2}, "give_evidence": "trade_ledger"},
+					{"text": "保護身份，只保留匿名證詞。", "next": "ghost_protect", "requires_missing_flags": ["ghost_identity_resolved"], "set_flags": ["ghost_identity_resolved", "helped_ghost", "ghost_protected"], "set_decision": {"ghost_identity_choice": "protect"}, "affinity": {"ghost": 2}, "evidence_source": "幽靈提供的匿名證詞", "give_evidence": "comm_frequency"},
+					{"text": "出賣身份換帳本：他將失去藏身處。", "next": "ghost_expose", "requires_missing_flags": ["ghost_identity_resolved"], "set_flags": ["ghost_identity_resolved", "ghost_identity_exposed"], "set_decision": {"ghost_identity_choice": "expose"}, "add_decision": {"black_market_compromise_count": 1}, "affinity": {"ghost": -2}, "evidence_source": "供應端回傳的交易帳本", "give_evidence": "trade_ledger"},
 					{"text": "暫時不處理他的身份。", "next": "end"}
 				],
 				"next": "end"
@@ -1891,21 +2088,22 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"label": "ghost_protect", "speaker": "ghost", "name": "幽靈", "mood": "cautious", "portrait_side": "left",
 				"text": "只記批次和時間。若你找到肯簽名的人，我會再回一通電話。這是倉庫位置。不要把保護我的承諾寫成救贖——我也替他們送過人。",
-				"give_evidence": "warehouse_map", "next": "end"
+				"evidence_source": "幽靈提供的倉庫位置", "give_evidence": "warehouse_map", "next": "end"
 			},
 			{
 				"label": "ghost_expose", "speaker": "narrator", "name": "", "portrait_side": "left",
 				"text": "你把採樣編號傳回市場，收到供應端帳本、轉運頻率，以及用那個身份開出的企業通行資格。幽靈關閉了私人頻道。情報是真的；往後再需要他的證詞，你已沒有權利要求。",
-				"give_evidence": "comm_frequency"
+				"evidence_source": "市場回傳的轉運資料", "give_evidence": "comm_frequency"
 			},
 			{
 				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right",
 				"text": "帳本附的地圖對上倉庫位置。這筆交易有了憑據，欠下的人情卻無法用另一張表抵銷。",
-				"give_evidence": "warehouse_map", "next": "end"
+				"evidence_source": "供應端帳本所附地圖", "give_evidence": "warehouse_map", "next": "end"
 			}
 		],
 
 		"ch2_verify_zhengtek_memo": [
+			{"speaker": "zhao_ming", "text": "你把電話中斷和鏡頭失訊分成兩行，這樣我能分開申請調閱。要是寫成「警署掛掉電話」，第一道核對就過不了。", "requires_flag": "call_nodes_compared"},
 			{
 				"speaker": "zhao_ming", "name": "趙明", "mood": "conflicted", "portrait_side": "left",
 				"text": "倉庫的批次對上公司預算了。不是普通外包事故。把日記、名單和備忘錄放在一起，我們才有資格指向同一條轉運線。",
@@ -1929,7 +2127,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"label": "verify_route", "speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
 				"text": "地下第十層，退役資料中心。倉庫不是終點，是轉運站。先把現有線索收好，再確認進入總部。",
-				"set_flag": "ch2_investigation_complete", "give_evidence": "comm_frequency", "next": "end"
+				"set_flag": "ch2_investigation_complete", "evidence_source": "核對倉庫批次與企業紀錄", "give_evidence": "comm_frequency", "next": "end"
 			}
 		],
 
@@ -1937,12 +2135,23 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "narrator", "text": "網咖角落的舊電話不接公共雲端。小鬼接好轉接線，把螢幕轉向牆壁。你撥出委託書上的號碼；第一聲還沒響完，美玲就接了。"
 			},
+			{"speaker": "mei_ling", "requires_decisions": {"letter_response": "listen"}, "text": "我又想起幾件他出門前的事，抄在另一張信紙上。這回一行都沒劃掉。"},
+			{"speaker": "mei_ling", "requires_decisions": {"letter_response": "press"}, "text": "等一下。你旁邊還有誰在聽？……我不想再被問一遍那封信的事。"},
+			{"speaker": "mei_ling", "requires_decisions": {"letter_response": "clients"}, "text": "上次你問起那個客人。後來我一直守著電話，他沒再打來。"},
+			{"speaker": "mei_ling", "requires_decisions": {"letter_response": "silent"}, "text": "有件事我一直沒敢寫進信裡。他替人修過一些不能見光的記憶。是我自己想跟你說的。"},
 			{
 				"speaker": "mei_ling", "name": "林美玲", "mood": "worried",
 				"text": "我把飯收進冰箱了。不是催你……只是想問，我今晚還要不要留門？"
 			},
+			{"speaker": "kai", "text": "我記得委託時她要我找到人就回電。現在能確認的，先照筆記說。", "max_erosion": 29},
+			{"speaker": "kai", "text": "話到了嘴邊，剛才要說的細節卻接不上。我翻到記下倉庫的那頁。", "min_erosion": 30, "max_erosion": 59, "kai_observation": "mei_recall"},
+			{"speaker": "kai", "text": "電話裡的聲音很熟，名字卻一時接不上。我低頭看委託書：林美玲。", "min_erosion": 60, "kai_observation": "mei_name"},
+			{"speaker": "mei_ling", "text": "凱？你還在嗎？", "min_erosion": 30, "choices": [
+				{"text": "先對照筆記，再回報能確認的事。", "next": "family_status_notes"},
+				{"text": "坦白自己卡住了，請她慢一點說。", "next": "family_status_repeat"}
+			]},
 			{
-				"speaker": "kai", "name": "凱", "mood": "thoughtful",
+				"label": "family_status_report", "speaker": "kai", "name": "凱", "mood": "thoughtful",
 				"text": "倉庫名單證明浩然被轉運，卻沒有寫他現在是否清醒。電話另一端的人，需要的不是我的推測。",
 				"choices": [
 					{"text": "說明提取風險，讓她準備照護。", "next": "family_update_candid", "requires_flag": "warehouse_investigated", "requires_evidence": "victim_list", "requires_missing_flags": ["family_update_resolved"], "set_flag": "family_update_resolved", "set_decision": {"family_update_choice": "candid"}, "affinity": {"mei_ling": 1}},
@@ -1977,7 +2186,10 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"label": "family_update_close", "speaker": "narrator",
 				"text": "美玲念了一次回撥號碼，拿筆記下。你等她掛斷，才放回話筒。這通電話沒有增加一件證據，但她現在知道該等誰的消息。", "next": "end"
-			}
+			},
+			{"label": "family_status_notes", "speaker": "narrator", "text": "你用手指壓住筆記的日期。名單、轉運、還沒見到本人；寫下來的事情仍然能逐項核對。", "next": "family_status_report"},
+			{"label": "family_status_repeat", "speaker": "kai", "text": "我還在。剛才有一段接不上，讓我慢一點說。"},
+			{"speaker": "mei_ling", "text": "好。我是美玲。我先不插話，你看到什麼，就從那裡開始。", "next": "family_status_report"}
 		],
 
 		"ch2_conclude_investigation": [
@@ -2068,7 +2280,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"label": "xiao_records", "speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
 				"text": "門是你鎖的。這份覆寫報告我帶走，設備序號、版本、簽章都在。隔離怎麼做，寫入又是誰排的，我分開查。",
-				"give_evidence": "overwrite_report", "set_flag": "xiao_confronted"
+				"evidence_source": "與蕭博士對質時封存的設備報告", "give_evidence": "overwrite_report", "set_flag": "xiao_confronted"
 			},
 			{"speaker": "kai", "text": "我先去看浩然。出口準備好，就問他願不願意走。這幾份紀錄，你先別碰。", "requires_missing_flags": ["hao_ran_rescued"], "next": "end"},
 			{"speaker": "kai", "text": "浩然在離線避難間。等他緩過來，願意說的，我再問他。你的話跟設備紀錄分開放。", "requires_flag": "hao_ran_rescued", "next": "end"}
@@ -2106,7 +2318,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "echo_ai", "name": "AI「迴響」", "mood": "default", "portrait_side": "left",
 				"text": "我是從數千份被提取的記憶中誕生的意識碎片。他們叫我「迴響」。我不屬於任何一個人，但我擁有所有人的記憶片段。",
-				"give_evidence": "echo_ai_log"
+				"evidence_source": "迴響的通訊紀錄", "give_evidence": "echo_ai_log"
 			},
 			{
 				"speaker": "echo_ai", "name": "AI「迴響」", "mood": "default", "portrait_side": "left",
@@ -2131,7 +2343,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"label": "corridor_aligned", "speaker": "kai", "name": "凱", "mood": "serious", "portrait_side": "right",
 				"text": "授權對象是『人格覆寫部署』，不是一般醫療。我保存簽章原件。接下來可先到實驗室救人，也可在總部查付款；記憶空間留待逐段核對。",
-				"give_evidence": "authorization_order", "set_flag": "memory_corridor_aligned", "next": "end"
+				"evidence_source": "走廊終端的授權簽章", "give_evidence": "authorization_order", "set_flag": "memory_corridor_aligned", "next": "end"
 			}
 		],
 
@@ -2147,7 +2359,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"label": "core_secured", "speaker": "narrator", "name": "", "portrait_side": "left",
 				"text": "資金流向和原始簽章封存在離線副本中。付款者、承接者、部署時間都有了名字。實驗室的技術報告，將補上這筆錢買走了什麼。",
-				"give_evidence": "zhengtek_funding", "set_flag": "core_evidence_secured", "next": "end"
+				"evidence_source": "伺服器資金流向原件", "give_evidence": "zhengtek_funding", "set_flag": "core_evidence_secured", "next": "end"
 			}
 		],
 
@@ -2159,7 +2371,7 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "kai", "name": "凱", "mood": "thoughtful", "portrait_side": "right", "requires_flag": "memory_corridor_aligned",
 				"text": "我確實查過他們。可是清單旁邊的維護簽名，也是我的。這段只能證明我起過疑，不能替我洗清後面的事。",
-				"give_evidence": "kai_memory_fragment", "set_flag": "kai_memory_1_seen", "next": "end"
+				"evidence_source": "凱重訪的調查室記憶", "give_evidence": "kai_memory_fragment", "set_flag": "kai_memory_1_seen", "next": "end"
 			}
 		],
 
@@ -2219,6 +2431,11 @@ static func _get_all_dialogues() -> Dictionary:
 			{
 				"speaker": "narrator", "text": "屋頂避難間裡，浩然正試著把紙杯放穩。對講機接著美玲的電話。你將錄音器放在桌上，開關朝著他，沒有按下。"
 			},
+			{"speaker": "kai", "text": "我把已確認的事和撤離時間寫下。有一段記不清，先留空。", "min_erosion": 30, "max_erosion": 59, "kai_observation": "mei_recall"},
+			{"speaker": "kai", "text": "美玲的聲音從對講機傳來。我先看紙上的名字，才接著回答。", "min_erosion": 60, "kai_observation": "mei_name"},
+			{"speaker": "mei_ling", "text": "你之前肯把不知道的告訴我，現在也可以。我記著那通電話，時間我跟你對。", "min_erosion": 30, "requires_decisions": {"family_update_choice": "candid"}},
+			{"speaker": "mei_ling", "text": "你先看筆記，我等。但之前沒說的那一段，我們晚點還是要談。", "min_erosion": 30, "requires_decisions": {"family_update_choice": "guarded"}},
+			{"speaker": "mei_ling", "text": "先把現在能確認的寫給我。之前沒等到回電的事，等你們安頓好再說。", "min_erosion": 30, "requires_decisions": {"family_update_choice": "none"}},
 			{
 				"speaker": "mei_ling", "name": "林美玲", "mood": "relieved", "requires_decisions": {"family_update_choice": "candid"},
 				"text": "浩然，我把相簿收好了。今天不用考試。你說想喝什麼，我去買。"
@@ -2315,6 +2532,8 @@ static func _get_all_dialogues() -> Dictionary:
 		],
 
 		"ch3_zhao_whistleblower": [
+{"speaker": "narrator", "text": "蕭博士承認了本地接收序號。紀錄保留這段說明，沒有把尚未核對的撤回時間寫成已證實的認罪。", "requires_decisions": {"xiao_accountability": "local_only"}},
+{"speaker": "zhao_ming", "text": "你可以看著紀錄說。記不起來的就留空，交接由我簽收，證據的來源不會因此被刪掉。", "min_erosion": 60},
 			{"speaker": "zhao_ming", "requires_decisions": {"kai_account_response": "signed"}, "text": "你那份維護說明我收到了。和簽章放同一袋，封存時你也簽名；以後有人問，不會只有我替你回答。"},
 			{"speaker": "zhao_ming", "requires_decisions": {"kai_account_response": "pending"}, "text": "你列的疑問另放一頁，別混進已確認的欄位。原件上的維護簽名還在，有人問起，你得照實說。"},
 {"speaker": "zhao_ming", "text": "交割後室的完整批次帳目能作調查起點，還要和這裡的三份原件分開核驗。你沒有拿市場名稱代替受害者身份。", "requires_decisions": {"ch2_market_priority": "ledger"}},{"speaker": "zhao_ming", "text": "你記下的接收站能定位設備去向。局部帳頁只引用看得到的欄位，其他部分仍以原件核對。", "requires_decisions": {"ch2_market_priority": "dispatch"}},
@@ -2385,6 +2604,7 @@ static func _get_all_dialogues() -> Dictionary:
 		],
 
 		"ch3_epilogue_family": [
+			{"speaker": "mei_ling", "text": "你後來給我看的那頁，我留著了。蠟燭是他的。那格白光，我們誰也沒替他認下來。", "requires_flag": "birthday_light_discussed"},
 			{
 				"speaker": "narrator", "requires_flag": "case_resolved",
 				"text": "幾天後，美玲帶著浩然來到辦公室。她沒有先拿出委託書，而是把一只保溫盒放上桌。蓋子邊緣還黏著超市的折價貼紙。"
@@ -2454,6 +2674,11 @@ static func _get_all_dialogues() -> Dictionary:
 		],
 
 		"ch3_epilogue_contacts": [
+			{"speaker": "narrator", "text": "交割窗口寄回存根抄件。件數對得上，收貨人一欄仍蓋著遮章。", "requires_flag": "market_paper_filed"},
+			{"speaker": "narrator", "text": "轉介站回覆了紙本編號：詢問已登記，接收人尚待回電。你在空欄旁留了日期。", "requires_flag": "medical_paper_filed"},
+			{"speaker": "narrator", "text": "你翻到阿傑那頁。問過哪些事，得沿著日期重新讀；他沒看見的臉，紙上仍沒有答案。", "min_erosion": 30, "requires_flag": "ajie_told_about_meeting", "kai_observation": "ajie_recall"},
+			{"speaker": "ajie", "text": "要再對帳就把那頁帶來，我留著收銀紀錄。慢慢看，別硬猜。", "min_erosion": 30, "requires_decisions": {"ajie_statement": "voluntary"}},
+			{"speaker": "ajie", "text": "記不住就翻原紀錄。更正我收到了，作證的事還是免談。", "min_erosion": 30, "requires_flag": "ajie_statement_retracted"},
 			{"speaker": "narrator", "text": "整理筆記時，你把浩然進入避難間的時間放在前面。之後才封存資金原件；救人的順序，沒有替任何人的責任畫上句點。", "requires_decisions": {"hq_first_objective": "rescue"}},
 			{"speaker": "narrator", "text": "筆記先記著資金原件的封存時間，接著才是浩然的安全撤離。資料留下了，人的照護仍要繼續。", "requires_decisions": {"hq_first_objective": "evidence"}},
 			{"speaker": "narrator", "text": "幽靈留下最後一次門控回覆：撤離窗口已關閉。他替你守過的那扇門，在筆記裡有明確用途。", "requires_decisions": {"hq_ghost_support": "rescue", "hq_exit_method": "ghost"}},
@@ -2566,7 +2791,7 @@ static func _get_all_dialogues() -> Dictionary:
 				"speaker": "narrator",
 				"text": "你核對兩台終端各自簽署的時間摘要，保留來源與矛盾。這能證明身份被重複使用，還不能辨認使用者。",
 				"label": "trace_verify",
-				"give_evidence": "ghost_identity_trace",
+				"evidence_source": "核對兩台終端的時間摘要", "give_evidence": "ghost_identity_trace",
 				"set_flag": "ghost_trace_verified"
 			},
 			{
@@ -2615,7 +2840,7 @@ static func _get_all_dialogues() -> Dictionary:
 							"ghost_followup_resolved",
 							"ghost_relay_ready"
 						],
-						"give_evidence": "ghost_relay_token"
+						"evidence_source": "幽靈透過私人頻道安排接應", "give_evidence": "ghost_relay_token"
 					},
 					{
 						"text": "註銷企業捷徑，保留交易證據，請求有限接應。",
@@ -2631,7 +2856,7 @@ static func _get_all_dialogues() -> Dictionary:
 							"ghost_repaired",
 							"ghost_relay_ready"
 						],
-						"give_evidence": "ghost_relay_token"
+						"evidence_source": "幽靈透過私人頻道安排接應", "give_evidence": "ghost_relay_token"
 					},
 					{
 						"text": "保留企業捷徑，接受失去他的接應。",
@@ -2923,11 +3148,18 @@ static func _get_all_dialogues() -> Dictionary:
 
 		# --- Endings ---
 		"ending_a_justice": [
+			{"speaker": "narrator", "text": "舉報附件有兩個時間欄。趙明分開送出通聯與錄影保管紀錄的調閱單，簽名處都還空著。", "requires_flag": "call_nodes_compared"},
+			{"speaker": "zhao_ming", "text": "你圈出的兩枚簽章我看到了。公司准許執行的那份放第一頁；當事人的同意，我們另列一欄。", "requires_flag": "card_read_authorization_order"},
 			{"speaker": "narrator", "text": "市政端的錯誤轉介已暫停，人工受理留下可追查的簽收。案件公開之後，調查人員開始核對其他被退回的撤回申請。", "requires_decisions": {"archive_route": "frozen"}},
 			{"speaker": "narrator", "text": "沒有真人資料的測試代碼，將調查帶到實驗室覆核站。市政窗口已改成人工受理；接收站的管理責任成為後續調查的一部分。", "requires_decisions": {"archive_route": "observed"}},
 			{"speaker": "narrator", "text": "蕭博士的供述與三段時間紀錄被一併提交。它沒有取代核心原件，也沒有讓其他管理者免於說明。", "requires_decisions": {"xiao_accountability": "admitted"}},
 			{"speaker": "narrator", "requires_flag": "ghost_repaired", "text": "幽靈確認維修門已關閉，卻拒絕加入舉報。他提供過有限接應，沒有撤回你出賣身份的紀錄。"},
 			{"speaker": "narrator", "text": "你與趙明把封存原件放入離線保管箱，公開副本另行交接。", "show_cg": "cg_public_evidence_handover", "sfx": "res://assets/audio/sfx/handover_confirm.ogg"},
+{"speaker": "narrator", "text": "蕭博士承認了本地接收序號。紀錄保留這段說明，沒有把尚未核對的撤回時間寫成已證實的認罪。", "requires_decisions": {"xiao_accountability": "local_only"}},
+{"speaker": "narrator", "text": "離開核心後，那句「把我帶出去」仍混進你的內語。你曾授權提示通道接入；現在每次作答前，都得先分清是哪個聲音。這份連線沒有替你作出最後選擇。", "min_erosion": 85, "requires_decisions": {"echo_intrusion": "allowed"}},
+{"speaker": "narrator", "text": "你親自說出取證經過，仍記得美玲第一次敲門的聲音。", "max_erosion": 29},
+{"speaker": "narrator", "text": "作證時，你得翻開筆記才能排出那幾天的順序。證據完整，記憶卻已有空白。", "min_erosion": 30, "max_erosion": 59},
+{"speaker": "narrator", "text": "趙明接下原件與交接紀錄。你坐在證人席，認得紙上的簽名，卻想不起美玲第一次來找你的模樣；公開的真相沒有填回那段空白。", "min_erosion": 60},
 			{"speaker": "narrator", "text": "【正義之光・共同作證】趙明在你旁邊簽名。來源與交接都有各自負責的人；沒有人替另一個人承諾免於追責。", "requires_public_liability": false},
 			{"speaker": "narrator", "text": "【正義之光・帶罪揭露】你把自己的交易與資料處置一併交出。調查者收下企業罪證，也約了下一次向你詢問的時間。", "requires_public_liability": true},
 			{
@@ -2965,7 +3197,12 @@ static func _get_all_dialogues() -> Dictionary:
 		],
 
 		"ending_b_grey_deal": [
+			{"speaker": "kai", "text": "我把授權令折回簽名那一頁。我的交易可以換照護，那張公司的簽名仍不能代浩然點頭。", "requires_flag": "card_read_authorization_order"},
 			{"speaker": "narrator", "text": "回診室裡，浩然把預約單折成四折，壓在水杯下面。美玲問他冷不冷，他搖頭，自己把椅子挪離出風口。", "show_cg": "cg_ending_b_care", "sfx": "res://assets/audio/sfx/handover_confirm.ogg"},
+{"speaker": "narrator", "text": "離開核心後，那句「把我帶出去」仍混進你的內語。你曾授權提示通道接入；現在每次作答前，都得先分清是哪個聲音。這份連線沒有替你作出最後選擇。", "min_erosion": 85, "requires_decisions": {"echo_intrusion": "allowed"}},
+{"speaker": "narrator", "text": "交易簽下後，你還記得自己答應與放棄了什麼，沒有記憶缺口可以替你卸責。", "max_erosion": 29},
+{"speaker": "narrator", "text": "你把交易條款另外抄了一份。每次接到回診通知，都先核對紙上的字，才敢回答。", "min_erosion": 30, "max_erosion": 59},
+{"speaker": "narrator", "text": "對方把義眼維護排入下一次談判。你請陳醫師保留離線評估，仍得面對記憶破碎讓自己更容易依賴交易窗口的事實。", "min_erosion": 60},
 			{"speaker": "hao_ran", "requires_decisions": {"grey_care_terms": "independent"}, "text": "下次能換近一點的地方嗎？我不想每回都讓她請假。"},
 			{"speaker": "mei_ling", "requires_decisions": {"grey_care_terms": "independent"}, "text": "能。我明天問那間診所。費用照回執走，你先把水喝了。"},
 			{"speaker": "narrator", "requires_decisions": {"grey_care_terms": "corporate"}, "text": "美玲想換一個較近的回診點。櫃檯把預約單推回來，指著指定窗口那一欄。她收起單子，重新翻自己的班表。"},
@@ -2998,6 +3235,11 @@ static func _get_all_dialogues() -> Dictionary:
 		],
 
 		"ending_c_memory_rebirth": [
+			{"speaker": "kai", "text": "我把迴響的匯入順序抄在紙邊。明天醒來，就算先想起某一天，也還能問：那天真的比較早嗎？", "requires_flag": "card_read_echo_ai_log"},
+{"speaker": "narrator", "text": "融合之前，你就已允許迴響進入提示通道。醒來後的紀錄把這次接入與後來的恢復同意分開列出；那句曾打斷你思緒的話，也原樣留著，沒有改寫成你自己的願望。", "min_erosion": 85, "requires_decisions": {"echo_intrusion": "allowed"}},
+{"speaker": "narrator", "text": "融合開始前，你仍能辨認那段偵探生活；把它交出去，是清醒時作出的選擇。", "max_erosion": 29},
+{"speaker": "narrator", "text": "融合開始前，你先對照筆記，分出已經遺失與即將改變的片段。那些空白不是這一刻才出現。", "min_erosion": 30, "max_erosion": 59},
+{"speaker": "narrator", "text": "融合開始前，你已經需要別人提醒最近幾天的事情。恢復舊記憶不會自動找回侵蝕留下的缺口；醒來的人仍要從留下的來源重新認識這段生活。", "min_erosion": 60},
 			{
 				"speaker": "narrator", "name": "", "portrait_side": "left",
 				"text": "你選擇讓迴響恢復舊記憶。被剪開的片段重新連接：你曾調查正和科技，也被列為記憶覆寫技術的早期成功案例。「揭發腐敗後離職」只是留下來的那一層說法。"

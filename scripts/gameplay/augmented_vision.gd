@@ -4,6 +4,7 @@ const RuntimeAssetsScript = preload("res://scripts/core/runtime_assets.gd")
 ## AugmentedVision (Eagle Eye) - Toggleable enhanced vision mode.
 ## Builds its own runtime UI so every location can mount it safely.
 
+signal aim_changed
 signal eagle_eye_activated
 signal eagle_eye_deactivated
 signal energy_changed(energy: float, max_energy: float)
@@ -30,22 +31,68 @@ var focus_reticle: ColorRect = null
 var _shader_material: ShaderMaterial = null
 var _overlay_tween: Tween = null
 var _reticle_position: Vector2 = Vector2.ZERO
-var _reticle_target_position: Vector2 = Vector2.ZERO
-var _reticle_initialized: bool = false
+var _pointer_position := Vector2.ZERO
 var _reticle_scan_timer: float = 0.0
 var _last_focused_hotspot: Node = null
+var has_visible_clue := false
+var _focus_amount := 0.0
+var _search_phase := 0.0
 
+const SCAN_OVERLAY_OPACITY := 0.07
 const EAGLE_EYE_RETICLE_SIZE := Vector2(192, 192)
+const EAGLE_EYE_LENS_RADIUS := 84.0
+const APERTURE_RADIUS := 44.0
 const EAGLE_EYE_RETICLE_SCAN_RADIUS := 72.0
+
+# One stencil clips the scan treatment, transient effects and clue artwork together.
+class LensMask extends Control:
+	var center := Vector2.ZERO
+
+	func _draw() -> void:
+		draw_circle(center, EAGLE_EYE_LENS_RADIUS, Color.WHITE, true, -1.0, true)
+
+class LensRim extends Node2D:
+	var contacting := false:
+		set(value):
+			if contacting != value:
+				contacting = value
+				if value:
+					warmth = 1.0
+	var warmth := 0.0:
+		set(value):
+			if warmth != value:
+				warmth = value
+				queue_redraw()
+
+	func _draw() -> void:
+		var blend := smoothstep(0.0, 1.0, warmth)
+		var rim_color := Color(0.66, 0.85, 0.85, 0.54).lerp(Color("#ffc56c"), blend)
+		draw_arc(Vector2.ZERO, EAGLE_EYE_LENS_RADIUS - 1.0, 0.0, TAU, 112, rim_color, lerpf(1.2, 2.0, blend), true)
+		draw_arc(Vector2.ZERO, APERTURE_RADIUS, 0.0, TAU, 80, Color(0.68, 0.91, 0.89, 0.60), 1.0, true)
+
+var lens_mask := LensMask.new()
+var _rim := LensRim.new()
+var clue_material := ShaderMaterial.new()
 
 func _ready() -> void:
 	layer = 50
+	clue_material.shader = preload("res://assets/shaders/eagle_eye_aperture.gdshader")
+	clue_material.set_shader_parameter("aperture_radius", APERTURE_RADIUS)
+	get_viewport().size_changed.connect(_update_aperture_viewport)
+	_update_aperture_viewport()
+	lens_mask.name = "ScanLens"
+	lens_mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lens_mask.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	lens_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(lens_mask)
 	_ensure_runtime_nodes()
+	lens_mask.add_child(_rim)
+	_rim.z_index = 1
 	_setup_shader_fallback()
 	_setup_generated_overlay()
 	_update_energy_bar()
 	if GameManager.eagle_eye_active:
-		_center_reticle_if_needed()
+		_set_reticle_target(get_viewport().get_mouse_position())
 		if generated_reticle:
 			generated_reticle.modulate.a = 0.9
 	_set_overlay_visible(GameManager.eagle_eye_active)
@@ -62,10 +109,10 @@ func _ensure_overlay_nodes() -> void:
 		overlay = ColorRect.new()
 		overlay.name = "Overlay"
 		overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-		overlay.color = Color(0.0, 0.45, 0.55, 0.18)
+		overlay.color = Color(0.55, 0.72, 0.73, 0.025)
 		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		overlay.visible = false
-		add_child(overlay)
+		lens_mask.add_child(overlay)
 
 	if generated_overlay == null:
 		generated_overlay = TextureRect.new()
@@ -73,9 +120,9 @@ func _ensure_overlay_nodes() -> void:
 		generated_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 		generated_overlay.stretch_mode = TextureRect.STRETCH_SCALE
 		generated_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		generated_overlay.modulate = Color(1, 1, 1, 0.34)
+		generated_overlay.modulate = Color(1, 1, 1, SCAN_OVERLAY_OPACITY)
 		generated_overlay.visible = false
-		add_child(generated_overlay)
+		lens_mask.add_child(generated_overlay)
 
 	if glitch_noise == null:
 		glitch_noise = TextureRect.new()
@@ -85,7 +132,7 @@ func _ensure_overlay_nodes() -> void:
 		glitch_noise.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		glitch_noise.modulate = Color(1, 1, 1, 0.0)
 		glitch_noise.visible = false
-		add_child(glitch_noise)
+		lens_mask.add_child(glitch_noise)
 
 func _ensure_reticle_nodes() -> void:
 	if generated_reticle == null:
@@ -93,22 +140,24 @@ func _ensure_reticle_nodes() -> void:
 		generated_reticle.name = "GeneratedFocusReticle"
 		generated_reticle.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		generated_reticle.custom_minimum_size = EAGLE_EYE_RETICLE_SIZE
+		generated_reticle.pivot_offset = EAGLE_EYE_RETICLE_SIZE * 0.5
 		generated_reticle.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		generated_reticle.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		generated_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		generated_reticle.modulate = Color(1, 1, 1, 0.0)
 		generated_reticle.visible = false
-		add_child(generated_reticle)
+		lens_mask.add_child(generated_reticle)
 
 	if focus_reticle == null:
 		focus_reticle = ColorRect.new()
 		focus_reticle.name = "FallbackFocusReticle"
 		focus_reticle.color = Color(0.0, 0.95, 0.95, 0.16)
 		focus_reticle.custom_minimum_size = Vector2(180, 2)
+		focus_reticle.pivot_offset = focus_reticle.custom_minimum_size * 0.5
 		focus_reticle.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		focus_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		focus_reticle.visible = false
-		add_child(focus_reticle)
+		lens_mask.add_child(focus_reticle)
 
 func _ensure_activation_cutin() -> void:
 	if activation_cutin == null:
@@ -119,7 +168,7 @@ func _ensure_activation_cutin() -> void:
 		activation_cutin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		activation_cutin.modulate = Color(1, 1, 1, 0.0)
 		activation_cutin.visible = false
-		add_child(activation_cutin)
+		lens_mask.add_child(activation_cutin)
 
 func _ensure_energy_bar() -> void:
 	if energy_bar == null:
@@ -210,48 +259,58 @@ func _setup_generated_overlay() -> void:
 		activation_cutin.texture = cutin_texture
 
 func _process(delta: float) -> void:
+	if GameManager.current_state == GameManager.GameState.PAUSED or get_tree().get_first_node_in_group("reading_panel") != null:
+		return
 	if GameManager.eagle_eye_active:
-		GameManager.consume_eagle_eye_energy(delta)
-		if GameManager.eagle_eye_energy <= 0:
-			_deactivate()
-		_update_reticle_motion(delta)
 		_scan_hotspots_under_reticle(delta)
-	else:
-		GameManager.recharge_eagle_eye(delta)
+		if GameManager.current_state == GameManager.GameState.PLAYING:
+			_advance_reticle(delta)
+			if not _rim.contacting:
+				_rim.warmth = move_toward(_rim.warmth, 0.0, delta / 0.16)
+			_animate_reticle(delta)
 
 	_update_energy_bar()
+
+func _animate_reticle(delta: float) -> void:
+	# Contract only the artwork. The lens stencil and hit radius stay fixed.
+	_focus_amount = move_toward(_focus_amount, 1.0 if has_visible_clue else 0.0, delta * 3.5)
+	var focus := smoothstep(0.0, 1.0, _focus_amount)
+	_search_phase = fmod(_search_phase + delta * (1.0 - focus), 12.0)
+	var angle := TAU * _search_phase / 12.0
+	var radius_scale := lerpf(0.98 + 0.02 * sin(angle * 3.0), 0.80, focus)
+	var ring: Control = generated_reticle if generated_reticle.texture else focus_reticle
+	ring.rotation = angle
+	ring.scale = Vector2.ONE * radius_scale
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_eagle_eye"):
 		toggle()
-		return
 
-	if not GameManager.eagle_eye_active:
+func _input(event: InputEvent) -> void:
+	if not GameManager.eagle_eye_active or GameManager.current_state != GameManager.GameState.PLAYING:
 		return
 
 	if event is InputEventMouseMotion:
-		_set_reticle_target(event.position)
+		_set_reticle_target(event.position, true)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_set_reticle_target(event.position)
 	elif event is InputEventScreenDrag:
-		_set_reticle_target(event.position)
+		_set_reticle_target(event.position, true)
 	elif event is InputEventScreenTouch and event.pressed:
 		_set_reticle_target(event.position)
 
 func toggle() -> void:
+	if get_tree().get_first_node_in_group("reading_panel") != null:
+		return
 	if GameManager.eagle_eye_active:
 		_deactivate()
 	else:
 		_activate()
 
 func _activate() -> void:
-	if GameManager.eagle_eye_energy <= 0.0:
-		_show_recharge_notice()
-		return
-
 	if GameManager.activate_eagle_eye():
 		_cancel_overlay_transition()
-		_center_reticle_if_needed()
+		_set_reticle_target(get_viewport().get_mouse_position())
 		_set_overlay_visible(true)
 		scan_label.text = "[ EAGLE EYE ACTIVE ]"
 
@@ -261,7 +320,7 @@ func _activate() -> void:
 		_overlay_tween = create_tween()
 		_overlay_tween.tween_property(overlay, "modulate:a", 1.0, 0.3)
 		if generated_overlay and generated_overlay.texture:
-			_overlay_tween.parallel().tween_property(generated_overlay, "modulate:a", 0.34, 0.3)
+			_overlay_tween.parallel().tween_property(generated_overlay, "modulate:a", SCAN_OVERLAY_OPACITY, 0.3)
 		if generated_reticle and generated_reticle.texture:
 			_overlay_tween.parallel().tween_property(generated_reticle, "modulate:a", 0.9, 0.3)
 		_play_activation_cutin()
@@ -270,6 +329,10 @@ func _activate() -> void:
 
 func _deactivate() -> void:
 	GameManager.deactivate_eagle_eye()
+	has_visible_clue = false
+	set_clue_contact(false)
+	_rim.warmth = 0.0
+	_focus_amount = 0.0
 	_cancel_overlay_transition()
 	_last_focused_hotspot = null
 
@@ -294,6 +357,7 @@ func _cancel_overlay_transition() -> void:
 	_overlay_tween = null
 
 func _set_overlay_visible(is_visible: bool) -> void:
+	lens_mask.visible = is_visible
 	if overlay:
 		overlay.visible = is_visible
 	if generated_overlay:
@@ -313,15 +377,15 @@ func _set_overlay_visible(is_visible: bool) -> void:
 	if is_visible:
 		_apply_reticle_position(_reticle_position)
 
-func trigger_glitch_pulse() -> void:
+func trigger_glitch_pulse(play_sound: bool = true) -> void:
 	var was_active := GameManager.eagle_eye_active
-	if AudioManager and AudioManager.has_method("play_optional_sfx"):
+	if play_sound and AudioManager and AudioManager.has_method("play_optional_sfx"):
 		AudioManager.play_optional_sfx(EAGLE_EYE_GLITCH_STING_SFX)
 	_set_overlay_visible(true)
 	if scan_label:
 		scan_label.text = "[ ECHO SIGNATURE DESYNC ]"
 	if generated_overlay and generated_overlay.texture:
-		generated_overlay.modulate.a = maxf(generated_overlay.modulate.a, 0.34)
+		generated_overlay.modulate.a = maxf(generated_overlay.modulate.a, SCAN_OVERLAY_OPACITY)
 	if generated_reticle and generated_reticle.texture:
 		generated_reticle.modulate.a = maxf(generated_reticle.modulate.a, 0.9)
 
@@ -362,34 +426,33 @@ func _play_activation_cutin() -> void:
 			activation_cutin.visible = false
 	)
 
-func _center_reticle_if_needed() -> void:
-	if _reticle_initialized:
+func _set_reticle_target(screen_position: Vector2, follow_motion := false) -> void:
+	var following := _pointer_position != _reticle_position
+	_pointer_position = screen_position.clamp(Vector2.ZERO, get_viewport().get_visible_rect().size)
+	if follow_motion and (_rim.contacting or following):
 		return
-	var viewport_size := get_viewport().get_visible_rect().size
-	_reticle_position = viewport_size * 0.5
-	_reticle_target_position = _reticle_position
-	_reticle_initialized = true
-	_apply_reticle_position(_reticle_position)
+	_move_reticle(_pointer_position)
 
-func _set_reticle_target(screen_position: Vector2) -> void:
-	var viewport_size := get_viewport().get_visible_rect().size
-	_reticle_target_position = Vector2(
-		clampf(screen_position.x, EAGLE_EYE_RETICLE_SIZE.x * 0.5, viewport_size.x - EAGLE_EYE_RETICLE_SIZE.x * 0.5),
-		clampf(screen_position.y, EAGLE_EYE_RETICLE_SIZE.y * 0.5, viewport_size.y - EAGLE_EYE_RETICLE_SIZE.y * 0.5)
-	)
-	if not _reticle_initialized:
-		_reticle_position = _reticle_target_position
-		_reticle_initialized = true
-	_apply_reticle_position(_reticle_position)
-
-func _update_reticle_motion(delta: float) -> void:
-	if not _reticle_initialized:
-		_center_reticle_if_needed()
+func _advance_reticle(delta: float) -> void:
+	if _pointer_position == _reticle_position:
 		return
-	_reticle_position = _reticle_position.lerp(_reticle_target_position, clampf(delta * 12.0, 0.0, 1.0))
+	var distance := _reticle_position.distance_to(_pointer_position)
+	var step := distance * (1.0 - exp(-28.0 * delta))
+	if _rim.contacting:
+		# Keep a fast flick from skipping the entire visible slice in one frame.
+		step = minf(step, 470.0 * delta)
+	_move_reticle(_reticle_position.move_toward(_pointer_position, distance if distance < 0.25 else step))
+
+func _move_reticle(point: Vector2) -> void:
+	_reticle_position = point
 	_apply_reticle_position(_reticle_position)
+	aim_changed.emit()
 
 func _apply_reticle_position(screen_position: Vector2) -> void:
+	lens_mask.center = screen_position
+	clue_material.set_shader_parameter("lens_center", screen_position)
+	_rim.position = screen_position
+	lens_mask.queue_redraw()
 	if generated_reticle:
 		generated_reticle.offset_left = screen_position.x - EAGLE_EYE_RETICLE_SIZE.x * 0.5
 		generated_reticle.offset_right = screen_position.x + EAGLE_EYE_RETICLE_SIZE.x * 0.5
@@ -400,6 +463,19 @@ func _apply_reticle_position(screen_position: Vector2) -> void:
 		focus_reticle.offset_right = screen_position.x + 90
 		focus_reticle.offset_top = screen_position.y - 1
 		focus_reticle.offset_bottom = screen_position.y + 1
+
+func is_aiming_at(target: Rect2) -> bool:
+	return target.get_center().distance_squared_to(_reticle_position) <= APERTURE_RADIUS * APERTURE_RADIUS
+
+func lens_overlaps(target: Rect2) -> bool:
+	var nearest := _reticle_position.clamp(target.position, target.end)
+	return nearest.distance_squared_to(_reticle_position) < APERTURE_RADIUS * APERTURE_RADIUS
+
+func set_clue_contact(contacting: bool) -> void:
+	_rim.contacting = contacting
+
+func _update_aperture_viewport() -> void:
+	clue_material.set_shader_parameter("viewport_size", get_viewport().get_visible_rect().size)
 
 func _scan_hotspots_under_reticle(delta: float) -> void:
 	_reticle_scan_timer += delta
@@ -433,45 +509,8 @@ func _pulse_scanned_hotspot(hotspot: Node) -> void:
 	tween.tween_property(sprite, "modulate", Color.WHITE, 0.22)
 
 func _update_energy_bar() -> void:
+	if scan_label and GameManager.eagle_eye_active:
+		scan_label.text = "本周目剩 %d 次掃描｜侵蝕 %d/100・%s" % [GameManager.remaining_scans(), GameManager.get_eye_erosion(), GameManager.get_erosion_stage()]
 	if energy_bar_texture:
 		energy_changed.emit(GameManager.eagle_eye_energy, GameManager.eagle_eye_max_energy)
 		energy_bar_texture.set_energy(GameManager.eagle_eye_energy, GameManager.eagle_eye_max_energy)
-
-func _show_recharge_notice() -> void:
-	if scan_label == null:
-		return
-	scan_label.text = "[ 鷹眼充能中 ]"
-	scan_label.visible = true
-	var notice_tween := create_tween()
-	notice_tween.tween_interval(0.6)
-	notice_tween.tween_callback(func():
-		scan_label.text = "[ EAGLE EYE ACTIVE ]"
-		scan_label.visible = GameManager.eagle_eye_active
-	)
-
-## Get biometric reading for interrogation (returns dict with lie indicators)
-func get_biometric_reading(character_id: String, pressure: int) -> Dictionary:
-	var readings := {
-		"heart_rate": randi_range(70, 120),
-		"stress_level": clamp(pressure + randi_range(-10, 10), 0, 100),
-		"micro_expression": "neutral",
-		"lying_probability": 0.0
-	}
-
-	match character_id:
-		"ajie":
-			if pressure > 60:
-				readings["micro_expression"] = "nervous"
-				readings["lying_probability"] = 0.7
-				readings["heart_rate"] = randi_range(100, 130)
-		"ghost":
-			if pressure > 40:
-				readings["micro_expression"] = "hostile"
-				readings["lying_probability"] = 0.5
-		"dr_xiao":
-			readings["lying_probability"] = 0.3
-			if pressure > 80:
-				readings["micro_expression"] = "cracking"
-				readings["lying_probability"] = 0.8
-
-	return readings
