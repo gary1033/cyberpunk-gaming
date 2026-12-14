@@ -3397,6 +3397,12 @@ def test_pause_and_resume():
                              "--script", "res://tests/test_pause_and_resume.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
     output = result.stdout + result.stderr
+    # Bug regression: exercise both font changes even when CJK fallback fonts share a sentence boundary.
+    directions = re.findall(r"^HISTORY_REFLOW (\d+->\d+) chars=", output, re.MULTILINE)
+    if sorted(directions) == ["0->2", "2->0"]:
+        ok("Both larger and smaller dialogue fonts exercised save and restore")
+    else:
+        fail(f"Missing or duplicate dialogue reflow checks: {directions}")
     if result.returncode == 0 and "PAUSE_RESUME_PASS" in output and "ERROR:" not in output:
         ok("Pause focus, touch input, save validation, scan checkpoints, reflow and ending audio pass")
     else:

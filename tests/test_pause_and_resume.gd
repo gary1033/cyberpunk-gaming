@@ -115,6 +115,10 @@ func _test_scan_checkpoint() -> void:
 
 func _test_history() -> void:
 	var words := ""
+	# CJK fallback fonts can put both sizes on the same sentence boundary.
+	# Start with short numbered tokens in Godot's built-in Latin font.
+	for i in 48:
+		words += "W%02d. " % i
 	for i in 24:
 		words += "我核對第%d份紀錄。" % i
 	for initial_font in [2, 0]:
@@ -128,7 +132,9 @@ func _test_history() -> void:
 		var previous_length: int = ds._full_text.length()
 		saves.reading_settings.font_step = 2 - initial_font
 		ds.restore_snapshot(snapshot)
-		_check(ds._full_text.length() != previous_length, "Font change moves the page boundary")
+		var restored_length: int = ds._full_text.length()
+		var moved := restored_length > previous_length if initial_font == 2 else restored_length < previous_length
+		_check(moved, "Font step %d to %d changed first page from %d to %d characters" % [initial_font, 2 - initial_font, previous_length, restored_length])
 		_check(saves.save_game(2), "Save again after reflow")
 		await saves.restore_game(2)
 		ds = get_first_node_in_group("dialogue_system")
@@ -139,6 +145,7 @@ func _test_history() -> void:
 		for entry in gm.dialogue_history:
 			history += entry.text
 		_check(history == words, "Resumed history has every character exactly once in either reflow direction")
+		print("HISTORY_REFLOW %d->%d chars=%d->%d" % [initial_font, 2 - initial_font, previous_length, restored_length])
 
 func _test_ending_audio() -> void:
 	var audio = root.get_node("AudioManager")
