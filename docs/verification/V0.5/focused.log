@@ -1,0 +1,12 @@
+
+[13] Scene transition coroutine ownership
+  [OK] Transition owned by persistent autoload in scripts\core\game_manager.gd:239
+  [OK] Transition owned by persistent autoload in scripts\core\save_manager.gd:54
+  [OK] Transition owned by persistent autoload in scripts\ui\location_base.gd:834
+  [OK] Transition owned by persistent autoload in scripts\ui\location_base.gd:997
+  [OK] Transition owned by persistent autoload in scripts\ui\main_menu.gd:151
+
+[16] Buttons disabled during scene transitions
+  [OK] _on_new_game disables buttons before transition
+  [OK] _on_continue disables buttons before transition
+  [OK] V0.5 manual slots, overwrite cancellation, checkpoint recovery, contact methods and clean exit pass

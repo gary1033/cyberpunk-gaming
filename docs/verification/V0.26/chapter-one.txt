@@ -1,0 +1,82 @@
+Godot 4.6.1 | Windows export | --audio-driver Dummy | isolated APPDATA
+All runs use the V0.26 Windows PCK after ZIP extraction, except the V0.25 source step.
+The real executable startup and window-close checks are reported in windows.txt.
+records = first-chapter items plus separate field scans, scans and remaining = unused readings.
+
+[Chapter one branches, free departure and late readings]
+CH1_REVISITS_PASS
+CH1_FULL items=23 pairs=15 scans=0
+CH1_CALLBACK listen black_market scans=0
+CH1_CALLBACK press clinic scans=1
+CH1_CALLBACK clients black_market scans=3
+CH1_CALLBACK silent clinic scans=6
+CH1_FREE black_market
+CH2_SWITCH black_market -> clinic scans=7
+CH1_FREE clinic
+CH2_SWITCH clinic -> black_market scans=7
+CH1_LATE_READING_PASS
+CH1_LEGACY album affinity=2 letter=none
+CH1_STORY_PASS
+
+[Inner aperture, rim and partial reveal]
+CH1_RIM_REVEAL_PASS
+CH1_INNER_APERTURE_PASS
+CH1_LENS_DISCOVERY_PASS
+CH1_CLUES_PASS
+
+[Eight full playthroughs, standard chip choices]
+CH1_CONSEQUENCE clinic_early ending_a_justice named dinner copy=false remaining=2
+CH1_CONSEQUENCE clinic_late ending_a_justice private wake copy=false remaining=1
+CH1_CONSEQUENCE market_late ending_b_grey_deal named message copy=true remaining=3
+CH1_CONSEQUENCE market_early ending_b_grey_deal private payer copy=true remaining=2
+CH1_CONSEQUENCE memory_named ending_c_memory_rebirth named wake copy=false remaining=4
+CH1_CONSEQUENCE memory_private ending_c_memory_rebirth private message copy=false remaining=5
+CH1_CONSEQUENCE read_only ending_b_grey_deal none none copy=true remaining=3
+CH1_CONSEQUENCE missed_reply ending_a_justice named none copy=false remaining=2
+CH1_CONSEQUENCES_PASS
+
+[Same eight cases with reversed chip choices]
+CH1_CONSEQUENCE clinic_early ending_a_justice named dinner copy=true remaining=3
+CH1_CONSEQUENCE clinic_late ending_a_justice private wake copy=true remaining=2
+CH1_CONSEQUENCE market_late ending_b_grey_deal named message copy=false remaining=2
+CH1_CONSEQUENCE market_early ending_b_grey_deal private payer copy=false remaining=1
+CH1_CONSEQUENCE memory_named ending_c_memory_rebirth named wake copy=true remaining=5
+CH1_CONSEQUENCE memory_private ending_c_memory_rebirth private message copy=true remaining=6
+CH1_CONSEQUENCE read_only ending_b_grey_deal none none copy=false remaining=2
+CH1_CONSEQUENCE missed_reply ending_a_justice named none copy=true remaining=3
+CH1_CONSEQUENCES_PASS
+
+[Six full character journeys and 108 conditional line checks]
+THREADS_ROUTE family ["ending_a_justice", "taps", "none", "none", "none"] scans_left=2
+THREADS_ROUTE bar ["ending_a_justice", "none", "appeal", "none", "none"] scans_left=2
+THREADS_ROUTE combined_a ["ending_a_justice", "taps", "appeal", "paper", "paper"] scans_left=0
+THREADS_ROUTE combined_b ["ending_b_grey_deal", "kitchen", "log", "phone", "phone"] scans_left=1
+THREADS_ROUTE clinic ["ending_c_memory_rebirth", "none", "none", "phone", "phone"] scans_left=5
+THREADS_ROUTE cards_only ["ending_c_memory_rebirth", "none", "none", "none", "none"] scans_left=3
+THREADS_ENDINGS_PASS 108 conditions
+THREADS_GATES_PASS
+THREADS_PASS
+
+[Three combined four-character playthroughs, chapter filters, archive pictures, conclusions and free reviews]
+CH1_ARCHIVE ending_a_justice chapter=2 records=23 remaining=3
+CH1_ARCHIVE ending_a_justice chapter=3 records=23 remaining=0
+CH1_REUNION ending_a_justice ["taps", "appeal", "paper", "paper", "named", "message"] remaining=0
+CH1_ARCHIVE ending_b_grey_deal chapter=2 records=23 remaining=3
+CH1_ARCHIVE ending_b_grey_deal chapter=3 records=23 remaining=0
+CH1_REUNION ending_b_grey_deal ["kitchen", "log", "phone", "phone", "private", "dinner"] remaining=0
+CH1_ARCHIVE ending_c_memory_rebirth chapter=2 records=22 remaining=3
+CH1_ARCHIVE ending_c_memory_rebirth chapter=3 records=22 remaining=1
+CH1_REUNION ending_c_memory_rebirth ["taps", "log", "paper", "paper", "private", "payer"] remaining=1
+CH1_REUNION_PASS
+
+[Rendered checks at 1280x720, 854x480 and 390x844]
+CH1_USABILITY_PASS
+
+[Source saves written with V0.25]
+V025_SAVE 1 location=abyss_bar evidence=19 energy=120.0 dialogue=true
+V025_SAVE 2 location=hao_ran_workshop evidence=22 energy=120.0 dialogue=false
+
+[V0.25 saves continued with V0.26]
+V026_MIGRATE 1 energy=120.0 question=none guarantee=private
+V026_MIGRATE 2 energy=120.0 question=message guarantee=none
+MIGRATION_PASS

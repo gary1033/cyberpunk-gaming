@@ -11,7 +11,7 @@
 		{
 			"location": "mei_ling_apartment",
 			"name": "林美玲的公寓",
-			"title": "檢視家庭相簿與原始備份提示"
+			"title": "翻看美玲家的相簿"
 		},
 		{
 			"location": "mei_ling_apartment",
@@ -21,12 +21,12 @@
 		{
 			"location": "mei_ling_apartment",
 			"name": "林美玲的公寓",
-			"title": "掃描損壞記憶播放器"
+			"title": "檢查損壞的記憶播放器"
 		},
 		{
 			"location": "mei_ling_apartment",
 			"name": "林美玲的公寓",
-			"title": "查閱浩然最後一通電話"
+			"title": "查閱十一點的來電紀錄"
 		},
 		{
 			"location": "hao_ran_workshop",
@@ -36,12 +36,12 @@
 		{
 			"location": "hao_ran_workshop",
 			"name": "浩然的工作室",
-			"title": "解讀浩然留給美玲的加密留言"
+			"title": "用相簿標籤解開離線終端的留言"
 		},
 		{
 			"location": "hao_ran_workshop",
 			"name": "浩然的工作室",
-			"title": "聯絡 Dr. 陳解讀播放器協定"
+			"title": "撥打維修專線，核對播放器協定"
 		},
 		{
 			"location": "hao_ran_workshop",
@@ -56,7 +56,7 @@
 		{
 			"location": "dr_chen_clinic",
 			"name": "Dr. 陳診所",
-			"title": "請 Dr. 陳解讀義眼握手"
+			"title": "請陳醫師解讀義眼握手"
 		}
 	],
 	"readings": [
@@ -64,13 +64,13 @@
 			"chapter": 1,
 			"id": "commission_letter",
 			"name": "美玲的委託信",
-			"text": "鷹眼讀到被反覆刪改的壓痕：美玲曾寫下「浩然在替非法客戶修記憶」，又把那行刪掉。核心資訊可信，但文字邊緣混入凱記憶缺口造成的雨夜殘影。"
+			"text": "紙上有幾道重疊的筆痕。「浩然在替非法客戶修記憶。」美玲把這行劃掉了。她為什麼沒寫進最後一版？"
 		},
 		{
 			"chapter": 1,
 			"id": "abyss_receipt",
 			"name": "深淵酒吧的收據",
-			"text": "鷹眼從熱感墨水殘留中補出一段包廂 hash。付款人身份被面具協定遮蔽，但路由格式接近記憶黑市的預約系統。"
+			"text": "熱感墨水下留著半串包廂預約碼，格式與記憶黑市相近。付款人欄被遮住了。吧台的收銀機可以另查結帳時間。"
 		},
 		{
 			"chapter": 1,
@@ -88,67 +88,67 @@
 			"chapter": 1,
 			"id": "broken_memory_player",
 			"name": "損壞的記憶播放器",
-			"text": "播放器殘留一段正和早期義眼維修握手協定。它不像使用紀錄，更像是浩然故意留下的鑰匙孔。"
+			"text": "正和舊款義眼維修協定藏在播放器裡。接線朝外，機器能主動發出維修請求。"
 		},
 		{
 			"chapter": 1,
 			"id": "kai_eye_glitch_log",
 			"name": "凱的鷹眼異常紀錄",
-			"text": "錯誤紀錄顯示握手協定曾被手動喚醒。浩然不是隨機留下線索，他知道凱的義眼能讀到這一層。"
+			"text": "握手紀錄裡有一筆手動喚醒。操作者欄位是空的，無法從紀錄判斷是誰按下去的。"
 		},
 		{
 			"chapter": 1,
 			"id": "eleven_pm_call_log",
 			"name": "十一點未接來電紀錄",
-			"text": "鷹眼補出來電路由：通話曾經過舊城警署附近的公共節點，又在東區監控空窗開始前被強制終止。"
+			"text": "來電經過舊城警署附近的公共節點，隨後被強制中斷。沒有分機號碼，無法確定誰使用了節點。"
 		},
 		{
 			"chapter": 1,
 			"id": "rejected_missing_person_report",
 			"name": "被退回的失蹤通報",
-			"text": "義眼在文件底層讀到企業風險分類碼。警署不是沒看見案件，而是把它放進不碰的抽屜。"
+			"text": "印泥下是企業風險分類碼。報案系統做過分類，單子上卻沒有承辦人簽名。"
 		},
 		{
 			"chapter": 1,
 			"id": "street_camera_gap",
 			"name": "東區監控空窗",
-			"text": "空窗不是設備故障，而是被遠端下達的同步遮蔽命令。指令格式沒有署名，只留下回聲式的封包節奏。"
+			"text": "好幾支攝影機收到相同的遠端遮蔽指令，封包節奏反覆，沒有署名。還不能判斷原始錄影是否遭到刪除。"
 		},
 		{
 			"chapter": 1,
 			"id": "masked_client_receipt",
 			"name": "遮罩客戶包廂紀錄",
-			"text": "鷹眼能讀出 hash 的前綴：它不是一般黑市帳號，而是被回聲網路轉介過的臨時身份。"
+			"text": "預約碼前綴指向回聲網路轉介的臨時身分。代碼能追到引介管道，看不出面具下的人是誰。"
 		},
 		{
 			"chapter": 1,
 			"id": "clinic_eye_warning_log",
 			"name": "Dr. 陳的義眼警告紀錄",
-			"text": "紀錄裡有一行被覆寫的警告：握手協定可由外部播放器喚醒。凱的義眼既是鑰匙，也可能是後門。"
+			"text": "警告欄還壓著上一版的字。「斷開外接播放器後再校正。」誰把這行覆寫掉了？"
 		},
 		{
 			"chapter": 1,
 			"id": "old_city_queue_ticket",
 			"name": "舊城警署等候號碼單",
-			"text": "號碼單底層殘留四小時的排隊時間戳。系統不是沒有收到美玲的恐懼，而是把它排進一串永遠輪不到人工審查的序列。"
+			"text": "底層有取號與退件兩個時間戳，正好隔了四小時。三次轉窗，沒有一次人工簽收。"
 		},
 		{
 			"chapter": 1,
 			"id": "clinic_anonymous_case_note",
 			"name": "匿名記憶污染病歷",
-			"text": "病例姓名被遮掉，但症狀時間線和凱的義眼錯誤紀錄重疊。這不是單一故障，而是一批被制度外診所悄悄接住的傷口。"
+			"text": "幾份病例的時間欄還在。有人先看見白光才接上播放器，也有人在拔線後才開始暈。兩者都出現過握手錯誤。"
 		},
 		{
 			"chapter": 1,
 			"id": "abyss_surveillance_delay_log",
 			"name": "深淵酒吧監控延遲紀錄",
-			"text": "延遲命令不是事故，而是付費服務。鷹眼讀到阿傑的權限碼和一組黑市臨時 hash 同時出現，像兩個人一起把燈調暗。"
+			"text": "阿傑的權限碼和一組黑市臨時代碼同時出現在延遲指令上。只有代碼，無法證明當時是誰操作。"
 		},
 		{
 			"chapter": 1,
 			"id": "black_market_entry_hint",
 			"name": "記憶黑市入口提示",
-			"text": "提示本身不等於真相。義眼只能證明有人把浩然、凱與回聲格式接在同一條線上，不能證明迴響可信或不可信。"
+			"text": "同一串代碼裡藏著兩格。引介欄帶有回聲網路的標記，接收欄卻是空白。誰能確認下一手？"
 		},
 		{
 			"chapter": 2,
@@ -235,22 +235,24 @@
 			"text": "訊息標為已送達後，仍有一段人工覆核空窗。市政紙本回執、終端接收與本地簽章能拼成三段時間線。"
 		}
 	],
-	"runtime_scan_markers": 12,
+	"runtime_scan_markers": 13,
 	"scan_actions": [
 		{
 			"action": {
 				"dialogue": "ch1_eye_ajie_statement",
 				"hide_after_flag": "ajie_terminal_verified",
 				"id": "scan_ajie_receipt",
+				"record_title": "深淵酒吧收據・結帳與列印",
 				"requires_evidence": "abyss_receipt",
 				"scan_cost": 20.0,
 				"scan_flag": "eye_ajie_receipt_scanned",
 				"scan_position": [
 					0.21,
-					0.49
+					0.527
 				],
 				"scan_summary": "同筆交易的列印與結帳相差七分鐘。原因仍待終端紀錄核對，不能據此指認人影。",
-				"title": "讀取收據／整理待查假設"
+				"scan_visual": "bar_receipt",
+				"title": "讀取收據／核對結帳與列印時間"
 			},
 			"chapter": 1,
 			"location": "abyss_bar",
@@ -261,6 +263,7 @@
 				"dialogue": "ch1_scan_grid",
 				"hide_after_flag": "grid_review_resolved",
 				"id": "scan_grid_clock",
+				"record_title": "東區配電箱・停電與監控空窗",
 				"scan_cost": 20.0,
 				"scan_flag": "eye_grid_scanned",
 				"scan_position": [
@@ -268,6 +271,7 @@
 					0.57
 				],
 				"scan_summary": "市電與備援監控使用不同時鐘，停電沒有覆蓋全部錄影缺口。人為刪片仍是假設，需要獨立回執核對。",
+				"scan_visual": "east_grid_cabinet",
 				"title": "比對配電箱與監控時鐘"
 			},
 			"chapter": 1,

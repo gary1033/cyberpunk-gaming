@@ -1,0 +1,53 @@
+{
+  "version": "V0.10",
+  "scope": "Kai status and erosion dialogue variants for Mei Ling and Ajie",
+  "suite": {
+    "passed": 964,
+    "failed": 0,
+    "warnings": 0,
+    "exit_code": 0
+  },
+  "status_headless": {
+    "assertions": 1142,
+    "passed": true,
+    "rendered": false
+  },
+  "status_gpu": {
+    "assertions": 1152,
+    "passed": true,
+    "rendered": true
+  },
+  "screenshots": 12,
+  "unlimited_pairing": true,
+  "meters": [
+    "eye_energy",
+    "eye_erosion"
+  ],
+  "exported": true,
+  "existing_zip_version": "V0.10",
+  "committed_or_pushed": false,
+  "limits": [
+    "No physical mobile test",
+    "No human comprehension test",
+    "No Web export"
+  ],
+  "sha256": {
+    "scripts/core/game_manager.gd": "da98a69ab4ccf10e2df688eddf46e8727de958e8bc4348e28f3ca64b91bc2330",
+    "scripts/gameplay/dialogue_system.gd": "80d9aa54fc5fbaa5270f48546a2ed5c1e2377318ef1c21f9c4b0332ac91ef194",
+    "scripts/ui/location_base.gd": "5c9e7a4bcff80d9c47196fa7f4328874e8c5c7b646e7e91bdf23cc808d8e5638",
+    "scripts/ui/case_notebook.gd": "dbe2c4703675cc614dee0f153dfd140cdba8cc0d2cd23e04e568f7afd3449a1e",
+    "scripts/ui/kai_status.gd": "88201e009e01b678f9fa5ed82dbecbc0a9814de4b2e3e4503df2d85f48328e07",
+    "scripts/ui/main_menu.gd": "28ee03bf6c2e101a63ba52332e2061bbcae13d382f058ea4df81c6569e1137f6",
+    "scripts/ui/tutorial.gd": "60b7a9f18737ad467ca47953994c606a076022298e236077bfd2151a923cbe13",
+    "scripts/data/dialogue_data.gd": "3ffeb7afc76e9ccb47c83020f14b329563084036c8578757f318a9b9fd7efbcd",
+    "tests/test_kai_status.gd": "231e6b8e59670db6420998ea705fecbddb10022d2c3f6f6a3ef502d85252f67f",
+    "tests/test_data_integrity.py": "d3b70aedc6383cfc499b4e063944daddd6fc6535febedc767bc92087de49402d",
+    "project.godot": "f57828fafa91b152da2c9f8b5d28a40c1cb221d3d82befed0c8fd41d6e118091",
+    "export_presets.cfg": "1f6c2c07d9cd37d02ced06a900b0a231ad063bca379fd185afcc9062673c0617",
+    "AGENTS.md": "7be019305306a493ebb7c0afd7574c8b7cbb9a21d8e0c3f8605f1e4a37fb39d9",
+    "README.md": "b83250b03b2b74d6653244ad11d44358050c65b703e53959b20209d402445e1d",
+    "docs/V0.10.md": "c08ac7a31c8d272608932da090d07bfab71c5b826c4dc2ccbd6f294372aa55a6"
+  },
+  "windows_release_result": "release-result.json",
+  "sha256_scope": "Implementation verification snapshot before packaging documentation updates; runtime code unchanged."
+}

@@ -1,0 +1,21 @@
+{
+  "version": "V0.5",
+  "integrity": {
+    "passed": 958,
+    "failed": 0,
+    "warnings": 0
+  },
+  "packaged_playthrough": "Seven real new-game paths passed; Zhao and Kid methods exercised in A and C",
+  "native_close": "WM_CLOSE accepted, process ended, no resource errors in native-window.log",
+  "pck_close": "V05_PCK_VERSION_UI_CLOSE_PASS",
+  "gpu": "854x480 save selector inspected; V05_SAVE_BRANCH_PASS",
+  "ci": "Godot 4.6.1 workflow configured; not pushed or remotely run",
+  "zip": "C:\\GameBuilds\\NEON-MEMORIES-Windows-V0.5.zip",
+  "bytes": 190477675,
+  "sha256": "6560aa480bf5aeb7b8f02f49cb69a1a0572e585bc54c04074f81c69b71ffe7e7",
+  "zip_files_verified": true,
+  "limits": [
+    "No physical mobile or human playtest",
+    "Autosave restores the start of an investigation, not a dialogue cursor"
+  ]
+}

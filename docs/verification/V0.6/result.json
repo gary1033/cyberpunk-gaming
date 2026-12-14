@@ -1,0 +1,19 @@
+{
+  "version": "V0.6",
+  "tests": {
+    "passed": 960,
+    "failed": 0,
+    "warnings": 0
+  },
+  "packaged_paths": 7,
+  "freedom_paths": 18,
+  "tutorial": "source GPU and exported PCK passed",
+  "archive": "C:\\GameBuilds\\NEON-MEMORIES-Windows-V0.6.zip",
+  "sha256": "4defa9e7d6a9ce181296c326e51e9f356291fbbe398eef7665d43013d94d5599",
+  "archive_files_verified": true,
+  "limits": [
+    "No human blind playtest",
+    "No physical mobile test",
+    "No push or merge"
+  ]
+}

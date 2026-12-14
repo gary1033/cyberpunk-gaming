@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>失蹤的記憶｜第一章劇情與證物路線圖 · V0.28</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162c3e;--sub:#425769;--teal:#08685f;--gold:#93470c;--purple:#5e4788;--rule:#c2cdd0;--paper:#fafaf6}
+body{margin:0;background:#e3e8e8;color:var(--ink);font:16px/1.55 "Microsoft JhengHei","PingFang TC",sans-serif}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#12273b;padding:12px max(16px,calc((100vw - 1210px)/2));position:sticky;top:0;z-index:10}
+nav a,nav button{border:0;font:inherit;color:white;text-decoration:none;background:transparent;padding:6px 11px;border-radius:4px;cursor:pointer}
+nav a[aria-current],nav a:hover,nav button:hover{background:#b3e3d8;color:#102d30}
+nav button{margin-left:auto;font-size:14px}
+article{scroll-margin-top:200px;width:min(1220px,100%);margin:16px auto;background:var(--paper);padding:30px 42px 26px;display:none}
+article.active{display:block}
+header,footer,.split,.start{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+h1,h2,h3,p{margin:0}
+h1{font:700 32px/1.35 "Microsoft JhengHei",sans-serif;letter-spacing:1px}
+h2{font-size:21px;margin:18px 0 9px}
+h3{font-size:18px;line-height:1.5}
+header p{color:var(--teal);font-weight:bold;font-size:13px;letter-spacing:2px}
+header aside{color:var(--sub);text-align:right;font-size:15px;max-width:49%}
+footer{font-size:13px;color:var(--sub);border-top:1px solid var(--rule);padding-top:10px;margin-top:19px}
+footer b{letter-spacing:1.4px;white-space:nowrap}
+.grid,.row,.chain{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box,.start,.lane,.note{padding:13px 18px;border:1px solid var(--rule);border-radius:7px;background:white}
+.start{background:var(--ink);color:white;border:none;padding:12px 20px}
+.start b{color:#99e0ce;font-size:18px}
+.lane{padding:0;overflow:hidden}
+.lane h3{padding:9px 16px;background:var(--ink);color:white}
+.lane>div{padding:12px 16px}
+.lane p{min-height:50px}
+.lane .result{display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule);background:#e7f3ef;color:var(--teal);min-height:86px}
+.result img{height:59px;width:62px;object-fit:contain}
+.result b{display:block;font-size:19px}
+small,.muted{font-size:14px;color:var(--sub)}
+b{font-weight:700}
+.aqua{border-color:#94c6ba;background:#e7f3ef;color:var(--teal)}
+.amber{border-color:#e1bc97;background:#fff1dd;color:var(--gold)}
+.violet{border-color:#c3b4da;background:#f2edf9;color:var(--purple)}
+.strong{color:var(--teal);font-weight:bold}
+.cost{color:var(--gold);font-weight:bold}
+.link{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.flow{display:flex;align-items:center;justify-content:center;gap:20px;padding:7px 0;font-weight:bold;color:var(--sub)}
+.flow:before,.flow:after{content:"";height:1px;background:var(--rule);flex:1}
+.flow:before{background:linear-gradient(to left,var(--rule),transparent)}
+.flow:after{background:linear-gradient(to right,var(--rule),transparent)}
+.trunk{height:26px;display:grid;place-items:center;color:var(--teal);line-height:1;font-size:20px}
+.fork{height:29px;margin:0 16.66%;position:relative}
+.fork:before{content:"";position:absolute;top:13px;bottom:0;left:0;right:0;border:2px solid #738c91;border-bottom:0;border-radius:6px 6px 0 0}
+.fork:after{content:"";position:absolute;top:0;height:100%;left:calc(50% - 1px);width:2px;background:#738c91}
+.merge{transform:rotate(180deg)}
+.half{margin:0 25%}
+.half:after{height:14px}
+.center{text-align:center}
+.note{background:#eff2f3;border:0;border-left:4px solid #74929d;border-radius:0}
+.row{grid-template-columns:1fr 1.06fr 1fr;gap:29px;align-items:stretch;margin:9px 0}
+.row>*{position:relative;display:flex;justify-content:center;flex-direction:column;min-height:70px}
+.row>*+*:before{content:'→';position:absolute;left:-26px;top:calc(50% - 16px);font-size:20px;color:#476672}
+.chain{gap:12px}
+.chain .box{padding:12px 15px}
+.box p,.result p{margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;background:#233d50;color:white;font-weight:600}
+td,th{padding:6px 12px;border-bottom:1px solid #d5dcde;vertical-align:middle}
+tbody tr:nth-child(odd){background:#f0f3f2}
+tbody tr.hit{background:#dcf1e8;color:#085849}
+.compact td{padding:3px 10px;font-size:15px}
+.compact th{padding:5px 10px}
+.compact td:first-child{font-weight:bold;white-space:nowrap}
+.search{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:12px}
+input{padding:8px 12px;font:inherit;border:1px solid #74868e;border-radius:4px;width:min(430px,70%)}
+#empty{padding:12px 0}
+.jump{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.jump a{color:var(--teal)}
+@media screen and (max-width:830px){
+article{padding:20px;margin:0 auto}nav{position:static;padding:8px;gap:2px}nav a{font-size:14px;padding:5px 7px}
+header,footer,.start,.split{display:block}header aside{text-align:left;max-width:none;margin-top:7px}
+.grid,.row,.chain{grid-template-columns:1fr;gap:9px}.row{gap:25px;margin-bottom:20px}.row>*+*:before{content:'↓';top:-29px;left:50%}
+h1{font-size:25px}.fork{display:none}.grid,.start,.note,.box{margin-top:8px}.row .box{margin:0}
+.compact td:first-child{white-space:normal}footer b{display:block}.flow{gap:8px;text-align:center}
+}
+/* 一局的調查筆記。螢幕可切換，列印時三條路線並排。 */
+:focus-visible{outline:3px solid #db8a34;outline-offset:3px}
+#runs{--accent:var(--teal)}
+#runs[data-ending="b"]{--accent:var(--gold)}
+#runs[data-ending="c"]{--accent:var(--purple)}
+#runs header{margin-bottom:0}
+.run-picker{display:flex;border-bottom:1px solid var(--rule)}
+.run-picker a{flex:1;display:flex;align-items:center;justify-content:center;gap:11px;color:var(--sub);text-decoration:none;padding:14px 4px;border-bottom:4px solid transparent;font-weight:bold}
+.run-picker a:hover{background:#e8eeec}
+.run-picker a[aria-current]{color:var(--accent);border-color:currentColor;background:white}
+.run-picker b{font:700 14px/1.6 Consolas,monospace;border:1px solid;border-radius:50%;text-align:center;width:24px}
+.run-picker a[aria-current] b{color:white;background:var(--accent)}
+.run-base{margin:20px 0 10px}
+.run-base h2,.run-base p{margin:0 0 6px}
+.run-base p{color:var(--sub)}
+.leads{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#42596b}
+.leads>div{display:flex;align-items:center;background:var(--ink);color:#fff}
+.leads img{width:72px;height:106px;object-fit:cover;object-position:50% 0;align-self:end}
+.leads b,.leads small{display:block}
+.leads small{color:#ace9da}
+.leads p{padding:10px 10px 10px 0;color:white;margin:0;font-size:15px}
+.run-sheet>h2{display:none}
+.run-sheet h3{font-size:16px;color:var(--accent);margin-bottom:4px}
+.balance{display:flex;gap:15px;align-items:center;border-bottom:1px solid var(--rule);padding:12px 0;margin-bottom:8px}
+.balance strong{font-size:17px}
+.balance small{margin-left:auto}
+.gauge{display:flex;align-items:stretch;gap:3px;width:156px;height:14px}
+.gauge i{flex:1;background:var(--ink)}
+.gauge i:nth-child(n+6){background:var(--accent)}
+.gauge i.saved{background:#fff;border:1px dashed var(--sub)}
+.route-plan,.outcomes{margin:0;padding:0;list-style:none}
+.route-plan li{position:relative;padding:8px 0 10px 32px}
+.route-plan li:before{content:"";position:absolute;border-radius:50%;height:10px;width:10px;top:15px;left:3px;background:var(--paper);box-shadow:0 0 0 2px var(--accent)}
+.route-plan li:not(:last-child):after{content:"";position:absolute;top:29px;bottom:-11px;left:7px;border-left:2px dotted #9fb1b8}
+.outcomes>div{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.outcomes dt{color:var(--accent);font-weight:bold}
+.outcomes dd{margin:0}
+.outcomes small{display:block}
+.outcomes .answer{border-bottom:none}
+.outcomes .answer dd{font-weight:bold}
+.outcomes .answer small{font-weight:normal}
+#runs .note{margin:14px 0 0;font-size:15px}
+.run-sheet{display:grid;grid-template-columns:1fr 1.05fr;gap:0 44px;align-content:start}
+.balance{grid-column:1/-1}
+@media screen{
+.run-sheet:not(.selected){display:none}
+.jump a{display:inline-flex;align-items:center;min-height:40px;text-underline-offset:4px}
+#runs .jump{justify-content:space-between}
+}
+@media screen and (max-width:1100px){
+.leads{grid-template-columns:repeat(2,1fr)}
+.run-sheet{gap:0 26px}
+.leads img{height:96px}
+}
+@media screen and (max-width:830px){
+.run-sheet{grid-template-columns:1fr}
+.balance{flex-wrap:wrap;gap:6px 12px}
+.balance small{width:100%;margin:0}
+.leads img{width:55px;height:88px}
+.outcomes{border-top:2px solid var(--ink);margin-top:10px}
+.run-picker a{gap:6px;font-size:15px;flex-direction:column;padding:9px 0}
+.run-picker b{font-size:13px}
+nav a,nav button{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+}
+@media screen and (max-width:720px){
+table,tbody,tr:not([hidden]),td{display:block;min-width:0}
+thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+tbody tr{background:white;padding:8px 11px;margin:10px 0;border-left:3px solid #76949d}
+td,.compact td{border:0;padding:3px 0;display:grid;grid-template-columns:36% 1fr;align-items:baseline;gap:10px;overflow-wrap:anywhere}
+td:before{content:attr(data-label);font-size:13px;color:var(--sub);font-weight:400}
+td:first-child,.compact td:first-child{color:var(--teal);font-weight:bold;white-space:normal}
+.leads{grid-template-columns:1fr}
+.leads b{display:inline;margin-right:6px}
+.leads img{height:76px;width:60px}
+.leads p{padding:6px 8px}
+.run-base{margin:12px 0 0}
+.run-base h2{font-size:18px}
+.outcomes>div{grid-template-columns:62px 1fr;gap:8px}
+.route-plan li{padding-left:25px}
+.gauge{width:120px}
+}
+.item-link{display:inline-flex;align-items:center;padding:0;border:0;gap:9px;background:transparent;color:var(--teal);font:inherit;text-align:left;cursor:pointer}
+.item-link:hover{text-decoration:underline;text-underline-offset:3px}
+.item-link img,.pickgrid img{object-fit:contain;background:#172c3b;border-radius:3px;flex:none}
+.item-link img{width:40px;height:40px}
+.pickgrid img{width:33px;height:33px}
+#record{width:min(700px,94vw);max-height:92dvh;max-width:96vw;background:var(--paper);color:var(--ink);padding:0;border:none;border-radius:6px}
+#record::backdrop{background:#081929b8}
+#record header{display:flex;position:sticky;top:0;background:var(--ink);color:white;padding:14px 18px;margin:0;gap:8px}
+#record h2{font-size:20px;margin:0}
+#record button{min-height:42px;cursor:pointer;font:inherit;padding:6px 14px;border:1px solid var(--rule);border-radius:4px;color:inherit;background:transparent;flex:none}
+#record button:hover{background:#d8eee6;color:#113e37}
+#record .detail{padding:20px;display:grid;grid-template-columns:210px 1fr;gap:18px}
+#record figure{margin:0;text-align:center}
+#record figure img{width:100%;max-height:215px;object-fit:contain;aspect-ratio:1;display:block;background:#172c3b;border-radius:4px}
+#record dl{margin:0}
+#record dt{color:var(--teal);font-weight:bold}
+#record dd{margin:0 0 12px}
+#record ul{padding-left:18px;margin:0}
+#record li+li{margin-top:6px}
+#record #include{background:var(--teal);color:white;border:none}
+#record #include:disabled{background:#e7ecec;color:var(--sub);cursor:default}
+#record #include:enabled:hover{background:var(--ink)}
+#record #previous{margin-top:8px;width:100%;color:var(--teal)}
+.peer,#record .peer{padding:0;background:transparent;color:var(--teal);text-align:left;border:0;font:inherit;font-weight:bold;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.peer:hover,#record .peer:hover{color:var(--ink)}
+#record .peer{display:block;min-height:38px}
+@media screen and (max-width:830px){.peer,#record .peer{min-height:44px}}
+#record .jump{align-items:center}
+@media screen and (max-width:620px){
+#record .detail{grid-template-columns:1fr;padding:14px;gap:14px}
+#record h2{font-size:17px}
+#record figure img{max-height:150px}
+#record header{padding:9px 12px}
+.item-link{min-height:44px}
+}
+@media screen and (max-width:360px){
+.compact td:first-child{display:block}
+.compact td:first-child:before{display:none}
+}
+/* 玩家可把試排存成書籤，資料只留在本頁網址。 */
+.budget{display:flex;align-items:center;gap:22px;background:var(--ink);color:white;padding:14px 20px}
+.budget small{color:#c9d7de;margin-left:15px}
+.budget b{font-size:18px}
+.budget button{display:none;color:white;font-weight:bold;font:inherit;background:transparent;border:0;padding:8px 0;cursor:pointer;text-decoration:underline}
+.budget .gauge{margin-left:auto;max-width:50%}
+.budget .gauge i{background:#95e2ce}
+.budget .gauge i.spent{background:#38566b;border:1px solid #75909e}
+.planning{display:grid;grid-template-columns:1.15fr 1fr;gap:32px;margin:18px auto}
+.picks,.preview{min-width:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button,.picks select{font:inherit;font-size:15px;cursor:pointer;color:var(--ink);padding:7px 11px;border:1px solid #97aeb7;border-radius:4px;background:white}
+.presets button:hover{border-color:var(--teal);color:var(--teal);background:#e7f3ef}
+.presets button:last-child{margin-left:auto}
+.picks fieldset{border:none;padding:0;margin:12px 0 0;min-width:0}
+.picks legend{font-weight:bold;font-size:17px;color:var(--teal);padding:5px 0}
+.picks legend span{font-size:14px;color:var(--sub);font-weight:normal}
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.picks label{display:flex;align-items:center;gap:8px;border-bottom:1px solid #d8dddb;min-height:42px;padding:4px 6px;cursor:pointer;font-size:15px}
+.picks label:has(:checked[type=checkbox]){background:#e0f0ea;color:#084843;font-weight:bold}
+.picks label:has(:disabled){color:#6c777e;cursor:default}
+.picks input{margin:0;width:18px;height:18px;accent-color:var(--teal);flex:none;cursor:inherit}
+.picks select{margin-left:auto}
+.picks .muted{margin-top:9px}
+.preview{background:white;border-top:3px solid var(--teal);padding:15px 22px 8px}
+.preview h2{font-size:19px;margin:14px 0 8px}
+.preview h2:first-of-type{margin-top:2px}
+.preview ul{margin:0 0 10px;padding:0 0 0 20px}
+.preview li{margin-bottom:6px}
+.preview li::marker{color:var(--teal)}
+.preview #handoff{background:#e7f3ef;padding:8px 12px;margin-bottom:10px;color:#194e4a}
+.preview .jump{justify-content:space-between;border-top:1px solid var(--rule);gap:8px}
+@media screen and (max-width:1080px){
+.planning{gap:18px;grid-template-columns:1.3fr 1fr}
+.pickgrid{grid-template-columns:1fr}
+}
+@media screen and (max-width:830px){
+.planning{grid-template-columns:1fr}
+.budget{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr auto;gap:6px 8px;padding:10px 14px}
+.budget button{display:block;grid-row:1/3;grid-column:2;text-underline-offset:4px}
+.budget .gauge{margin:0;max-width:100%;height:10px}
+.budget small{display:none}
+.budget b,.budget button{font-size:15px}
+.picks,.preview{scroll-margin-top:84px}
+.preview{padding:12px 15px}
+.picks label,.presets button{min-height:44px;scroll-margin-top:80px}
+}
+@media screen and (min-width:540px) and (max-width:830px){
+.pickgrid{grid-template-columns:1fr 1fr}
+}
+@media screen and (max-width:539px){
+.presets{display:grid;grid-template-columns:1fr 1fr}
+.presets button:last-child{margin:0}
+}
+#compare{margin:14px 0 18px;background:white;border:1px solid var(--rule)}
+#compare summary{padding:14px 18px;background:var(--ink);color:white;cursor:pointer;font-size:18px;font-weight:bold}
+#compare summary span{color:#ace9da;font-weight:normal;font-size:15px}
+#compare>p{padding:15px 18px 6px}
+.promises{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));padding:10px 18px 12px;gap:14px}
+.promises label{font-weight:bold;color:var(--teal)}
+.promises small{display:none;font-weight:normal}
+.promises select{display:block;width:100%;min-height:44px;margin:6px 0 2px;padding:6px;font-size:14px;color:var(--ink);background:#f6faf8;border:1px solid #68808a;border-radius:3px;text-overflow:ellipsis}
+.promises select:disabled{background:#edf0ef;color:#566775;border-color:var(--rule)}
+.promises select:disabled+small{display:block}
+#personal-lines{margin:4px 18px 17px}
+#personal-lines p{padding:4px 0}
+#personal-lines b{color:var(--teal)}
+#ending-lines:not(:empty){margin:15px 18px 20px;gap:22px}
+#ending-lines section{--line:var(--teal);border-top:3px solid var(--line)}
+#ending-lines section:nth-child(2){--line:var(--gold)}
+#ending-lines section:nth-child(3){--line:var(--purple)}
+#ending-lines h3{padding:8px 0 2px;color:var(--line)}
+#ending-lines b{color:var(--line);display:block;margin-bottom:2px}
+#ending-lines p{border-bottom:1px solid var(--rule);padding:10px 0}
+#ending-lines p:last-child{border:none}
+@media screen and (min-width:831px){
+#ending-lines:not(:empty){gap:0 22px}
+#ending-lines section{display:grid;grid-row:span var(--rows);grid-template-rows:subgrid}
+}
+.trace-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:14px}
+.trace-legend,.trace{display:grid;grid-template-columns:1fr 2.4fr 1.26fr 1.38fr 1.55fr;align-items:stretch;gap:20px}
+.trace-legend{color:white;background:var(--ink);padding:10px 15px;font-size:15px}
+.trace{--hue:var(--teal);padding:18px 15px;border-bottom:1px solid var(--rule);background:white;font-size:15px}
+.trace:nth-of-type(2){--hue:var(--gold)}
+.trace:nth-of-type(3){--hue:var(--purple)}
+.trace:nth-of-type(4){--hue:#375973}
+.trace h2{color:var(--hue);font-size:19px;margin:0;border-left:4px solid;padding:4px 0 0 10px}
+.trace small,.trace b{display:block;color:var(--hue)}
+.trace small{font-size:13px;margin-bottom:4px}
+.trace ul{margin:0;padding-left:17px}
+.trace li::marker{color:var(--hue)}
+.trace button{cursor:pointer;display:block;font:inherit;font-size:14px;color:var(--hue);background:white;border:1px solid;border-radius:4px;padding:6px 10px;margin-top:9px}
+.trace button:hover,.trace button[aria-pressed=true]{color:white;background:var(--hue)}
+.trace button:disabled{cursor:default;opacity:.7}
+#traces .note{margin-top:14px}
+@media screen and (max-width:1050px){
+.trace-legend{display:none}
+.trace{grid-template-columns:1fr 1fr 1fr;gap:15px;margin:10px 0}
+.trace h2,.trace ul{grid-column:1/-1}
+.trace h2{padding:0 10px}
+.trace small{display:inline;margin-right:12px}
+.trace div::before{display:block;color:var(--sub);font-size:13px}
+.trace div:nth-of-type(1)::before{content:'選讀 1 張卡'}
+.trace div:nth-of-type(2)::before{content:'第二章'}
+.trace div:nth-of-type(3)::before{content:'第三章'}
+.trace button{min-height:44px}
+}
+@media screen and (max-width:650px){.trace{grid-template-columns:1fr;gap:10px}}
+@media print{.trace-tools,.trace button{display:none}.trace{padding-block:20px}}
+@page{size:1280px 994px;margin:0}
+@media print{
+body{background:var(--paper);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+article,article.active{display:block;break-after:page;margin:0 auto;width:100%;padding:34px 54px 20px}article:last-child{break-after:auto} article{min-height:982px;position:relative} footer{position:absolute;left:54px;right:54px;bottom:24px}
+.item-link{display:inline;font:inherit;color:inherit}
+.peer{display:inline;color:inherit;font:inherit;text-decoration:none;min-height:0}
+nav,.search,.jump,#empty,#plan,#record,.item-link img{display:none!important}tr[hidden]{display:table-row!important}a{color:inherit;text-decoration:none}
+.run-picker{display:none}
+#runs{--accent:var(--teal)}
+#runs header{margin-bottom:6px}
+.run-base{margin:5px 0}
+.run-base h2{font-size:17px;display:inline;margin-right:12px}
+.run-base p{display:inline;font-size:14px}
+.leads{margin-top:6px}
+.leads p{display:block;font-size:14px;line-height:1.4;color:white;padding:6px}
+.leads img{height:80px;width:58px}
+.sheets{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:12px}
+.run-sheet{display:block;--accent:var(--teal);font-size:14px;line-height:1.45}
+.run-sheet[data-run="b"]{--accent:var(--gold)}
+.run-sheet[data-run="c"]{--accent:var(--purple)}
+.run-sheet>h2{display:block;margin:0;color:var(--accent);border-top:3px solid;padding-top:4px;font-size:19px}
+.balance{display:block;padding:3px 0 5px;margin:0}
+.balance strong{font-size:14px}
+.gauge{display:none}
+.balance small{display:block;font-size:13px}
+.route-plan li{padding:6px 0 0}
+.route-plan li:before,.route-plan li:after{display:none}
+.run-sheet h3{font-size:14px;margin:0}
+.outcomes{border-top:1px solid var(--ink);margin-top:8px}
+.outcomes>div{grid-template-columns:48px 1fr;gap:5px;padding:4px 0}
+.outcomes small{font-size:13px}
+#runs .note{margin-top:8px;padding:6px 12px;font-size:14px}
+#runs .outcomes>div{padding:3px 0}
+#runs .route-plan li{padding:4px 0 0}
+#runs .sheets{margin-top:8px}
+#runs .run-sheet{line-height:1.4}
+#runs .outcomes small{line-height:1.35}
+}
+</style>
+<nav aria-label="路線圖目錄">
+<a href="#main">主線總圖</a><a href="#snake">蛇女與章末</a><a href="#family">家庭與警署</a><a href="#bar">阿傑與監控</a><a href="#evidence">查證物</a><a href="#pairs">查配對</a><a href="#threads">人物與結局</a>
+<a href="#traces">物證與結局</a><a href="#runs">三局實走</a><a href="#plan">試排鷹眼</a>
+<a href="chapter-two-routes.html" data-chapter-link>第二章 →</a>
+<button onclick="window.print()">列印全部</button>
+</nav>
+<main>
+<article id="main" class="active">
+<header><div><p>NEON MEMORIES　／　第一章</p><h1>失蹤的記憶・主線路線圖</h1></div><aside>美玲的弟弟浩然失蹤三天。凱從一段生日影像、一台改裝播放器，追到一筆隱去付款人姓名的包廂交易。</aside></header>
+<div class="start"><b>偵探辦公室　｜　接下美玲的委託</b><span>取得委託信、工作證、深淵酒吧收據。缺件可回辦公室整理委託袋。</span></div>
+<div class="fork"></div>
+<div class="grid">
+<section class="lane"><h3>美玲的公寓　／　生日晚餐</h3><div><p>持委託信，從「調查」回放家庭記憶。浩然替美玲移動蠟燭，畫面裡藏著警告。</p></div><div class="result"><img src="../assets/sprites/items/family_memory_clip.png" alt=""><div><small>持有即可</small><b>家庭記憶片段</b></div></div></section>
+<section class="lane"><h3>公寓 → 東區街道 → Dr. 陳診所</h3><div><p>按 E 找床邊播放器，免費檢視取得鷹眼異常紀錄。進診所後，請陳醫師解讀義眼握手。</p></div><div class="result"><img src="../assets/sprites/items/clinic_eye_warning_log.png" alt=""><div><small>證據板配對 · 第一張</small><b>Dr. 陳的義眼警告紀錄</b></div></div></section>
+<section class="lane"><h3>深淵酒吧 → 酒吧後室</h3><div><p>向阿傑出示收據或事後回問，拿到陌生人的全息照片。進後室調查包廂付款紀錄。</p></div><div class="result"><img src="../assets/sprites/items/masked_client_receipt.png" alt=""><div><small>證據板配對 · 第二張</small><b>遮罩客戶包廂紀錄</b></div></div></section>
+</div>
+<div class="fork merge"></div>
+<div class="box aqua center"><h3>Tab 證據板　｜　把「義眼警告紀錄」和「遮罩客戶包廂紀錄」連在一起</h3>持有家庭記憶片段，再完成這組配對，就能在工作室整理三份線索。「配對提示」只整理已持有的卡，手動配對免費。</div>
+<div class="trunk">↓</div>
+<div class="grid two">
+<div class="box"><h3>東區街道 → 浩然的工作室</h3>首次進門會拾到加密的數據晶片和設備使用紀錄。可以提早來拿晶片，再去見蛇女。</div>
+<div class="box amber"><h3>深淵酒吧　｜　決定晶片副本的去向</h3>交出副本或明確拒絕，原件都留在凱手上。若暫緩，回到酒吧談妥後再到工作室整理。</div>
+</div>
+<div class="fork half merge"></div>
+<div class="start"><b>回工作室　｜　整理家庭備份、義眼握手與黑市入口</b><span>取得入口提示，可留一句話問浩然。再依交易結果確認方向。</span></div>
+<div class="fork half"></div>
+<div class="grid two">
+<div class="box amber center"><h3>交出副本 → 黑市線</h3>第二章從比特風暴網咖出發，追到拍賣交割後室。</div>
+<div class="box violet center"><h3>拒絕交易 → 診所線</h3>第二章從比特風暴網咖出發，追到離線轉介等候站。</div>
+</div>
+<div class="flow">開地圖選「前往下一章」　·　兩條路都可保留全部 8 次鷹眼讀取</div>
+<div class="jump"><a href="#plan">試排本周目的 8 次鷹眼 →</a><a href="#threads">看人物回訪與章末四問</a><a href="#traces">追查三個特別尾聲與空椅</a><a href="#runs">比較三局實走紀錄（含結局劇透）</a></div>
+<footer><span>上方三條調查線可交錯進行。箭頭表示前置關係，跨區移動可經東區街道轉往目的地。</span><b>V0.28　／　01</b></footer>
+</article>
+<article id="snake">
+<header><div><p>第一章　／　交易與推理</p><h1>第一次見蛇女，手上有晶片嗎？</h1></div><aside>見面順序決定她怎麼開場。帶著晶片正式談判時，才決定第二章的起始路線。</aside></header>
+<div class="grid two">
+<div class="box"><h3>先到酒吧　｜　有收據，還沒有晶片</h3><p>選「向卡座裡的女人打聽消息」。先聽商品介紹、直接問條件，或離席。說好去找、拒絕跑腿或提早離開，帶晶片回來時她會記得你上次的態度。</p></div>
+<div class="box"><h3>先到工作室　｜　帶晶片初見</h3><p>直接選「帶晶片去卡座談條件」。她先把讀取器推回給凱，說明自己只拿副本。先讀晶片卡，還能當面追問螺旋簽章。</p></div>
+</div>
+<div class="fork half merge"></div>
+<div class="start"><b>酒吧卡座　｜　晶片在手，正式開價</b><span>問過委託信壓痕，凱會記起公寓裡的選擇。拒絕跑腿仍可成交。</span></div>
+<div class="fork"></div>
+<div class="grid">
+<div class="box amber"><h3>交出副本 → 黑市拍賣</h3><p>蛇女拿副本去問價，凱換得拍賣入口。副本有轉手風險，後續公開案情時要交代這筆交易。</p></div>
+<div class="box violet"><h3>拒絕交易 → 診所轉介</h3><p>由陳醫師提供離線轉介方向，從遭退回的求助追查去向。晶片原件仍可拿來配對。</p></div>
+<div class="box"><h3>暫緩 → 可再談</h3><p>回來只重申價格。工作室可先取入口提示，談妥後再回去確認路線。</p></div>
+</div>
+<h2>凱在工作室能推到哪一步？</h2>
+<div class="table"><table><thead><tr><th>本周目的調查進度</th><th>章末會出現的推理</th><th>判定方式</th></tr></thead><tbody>
+<tr><td>無留言，也沒讀異常卡</td><td>外部設備能喚醒義眼。浩然知道嗎？</td><td>基本說法</td></tr>
+<tr><td>只有留言</td><td>浩然點名讓凱看播放器。想讓他看哪段？</td><td>免費</td></tr>
+<tr><td>只讀異常卡</td><td>留下手動喚醒痕跡。還有誰碰過機器？</td><td>花 1 次</td></tr>
+<tr><td>有留言，也讀過異常卡</td><td>點名凱和手動喚醒，可能出自不同的人。</td><td>花 1 次</td></tr>
+<tr><td>家庭片段配播放器／異常紀錄配晶片</td><td>回工作室分別查保護備份的動機、義眼出廠批次。</td><td>各自可疊加，免費</td></tr>
+<tr><td>已選讀遮罩客戶包廂紀錄</td><td>確認付款人透過回聲網路借用臨時身分，真名仍未知。</td><td>可疊加，花 1 次</td></tr>
+</tbody></table></div>
+<h2>進入第二章之後</h2>
+<div class="note">交出副本，直接在網咖取身份晶片。拒絕也能找小鬼離線交換。兩邊都能問回聲標記。交接前可換路，下水道進交割後室只要引介。<a href="#threads">看作保與浩然的回應</a></div>
+<footer><span>黑市和診所各實跑一局。只做一組配對，兩條路都保留 160 能量進入第二章。</span><b>V0.28　／　02</b></footer>
+</article>
+<article id="family">
+<header><div><p>第一章　／　公寓・工作室・警署</p><h1>浩然留了什麼給美玲和凱？</h1></div><aside>同一件證物可以用來配對，也可以另外選讀。配對免費，選讀證據卡與部分現場掃描會使用次數。</aside></header>
+<h2>從美玲的委託信出發</h2>
+<div class="row">
+<div class="box"><b>公寓 → 開上鎖抽屜</b>便條能開相簿，也可配對播放器查停機警告。</div>
+<div class="box"><b>翻相簿 → 原始記憶備份提示</b>安慰或謹慎都能拿標籤。只計首次回答。</div>
+<div class="box aqua"><b>工作室 → 解讀加密留言</b>還沒碰過播放器就回公寓。碰過則追查義眼反應。留言沒有給出地址。</div>
+</div>
+<div class="row">
+<div class="box"><b>公寓 → 回放家庭記憶片段</b>得知浩然替美玲錄下生日晚餐。</div>
+<div class="box amber"><b>選讀家庭記憶片段 · 1 次</b>影像裡有一幀不屬於餐桌燈的白光。</div>
+<div class="box violet"><b>回公寓 → 問美玲生日影像裡的白光</b>白光來源未明。查完倉庫再回撥她，可以約好重逢的第一句話。</div>
+</div>
+<div class="note"><b>問委託信壓痕 · 1 次</b>　公寓可傾聽、施壓、問客戶或收起信。交易前凱會想起這次選擇。第二章查過倉庫，回網咖打給美玲，她也記得。另持相簿標籤與日記，可查未寄出備份，另花 1 次。</div>
+<h2>床邊播放器還能引出三段工作室調查</h2>
+<div class="grid">
+<div class="box"><b>家庭記憶片段 ＋ 損壞播放器</b><p class="strong">↓ 對照生日錄影和維修註記</p>他想保護美玲的備份。其他私活的動機仍得問他本人。</div>
+<div class="box"><b>鷹眼異常紀錄 ＋ 數據晶片</b><p class="strong">↓ 比對鷹眼異常訊號</p>共用的回聲簽章把線索帶回凱的義眼出廠批次。</div>
+<div class="box"><b>損壞播放器 ＋ 設備使用紀錄</b><p class="strong">↓ 撥維修專線核對協定</p>另須有異常紀錄。先打電話，見面時醫師會接著問。警告卡要到診所拿。</div>
+</div>
+<h2>十一點的來電，和監控空窗有關嗎？</h2>
+<div class="row">
+<div class="box"><b>公寓 → 查最後一通電話</b>取得十一點未接來電紀錄，經東區街道前往舊城警署前哨。</div>
+<div class="box"><b>警署 → 查美玲被退回的報案</b>取得被退回的失蹤通報。另可檢視濕掉的等候號碼單。</div>
+<div class="box"><b>回東區街道 → 比對監控空窗</b>持有退案通報，查街口監控桿，取得東區監控空窗。</div>
+</div>
+<div class="box amber"><b>選讀「十一點未接來電紀錄」與「東區監控空窗」共 2 次 → 回警署並排核對</b><p>來電 23:00，街口失訊 23:04 至 23:11。表面差四分鐘，兩邊時鐘仍待校準。趙明後續分開申請通聯和錄影，沒有直接認定誰掛掉電話。</p></div>
+<footer><span>讀卡後看地圖找追問。換章後補讀無法重開第一章訪談或推理。入口提示可在第二章網咖追問。</span><b>V0.28　／　03</b></footer>
+</article>
+<article id="bar">
+<header><div><p>第一章　／　深淵酒吧・東區街道</p><h1>七分鐘的收據，三分鐘的清場</h1></div><aside>向阿傑要照片可以免費進後室。若想知道他願意為什麼作證，才需要查吧台的收據。</aside></header>
+<div class="start"><b>美玲交付深淵酒吧的收據</b><span>點酒再問或直接問人，都能出示收據。先環顧或含糊詢問，可用「拿收據問阿傑那晚的事」補取照片。</span></div>
+<div class="fork"></div>
+<div class="grid">
+<div class="box aqua"><h3>出示收據　／　免費</h3><p>拿到照片 → 進後室 → 調查遮罩客戶包廂紀錄。另查監控延遲紀錄，兩者配對可推到付費清場的三分鐘。</p></div>
+<div class="box amber"><h3>現場掃收據　／　1 次</h3><p>結帳與列印差七分鐘。可先查機器、查監控或暫不判斷。聽過阿傑說明並拿到照片，才可懷疑他記錯時間。</p></div>
+<div class="box"><h3>選讀收據卡　／　另 1 次</h3><p>「查包廂預約碼」讓阿傑補充訂位方式。若要問七分鐘的證詞，仍須現場查結帳與列印時間。</p></div>
+</div>
+<div class="flow">從現場的七分鐘紀錄繼續查</div>
+<div class="grid two">
+<div class="box"><h3>查終端重送紀錄　／　無額外成本</h3>確認是斷線重送。持有照片才會出現指認的假設，凱會先質疑這個推論。</div>
+<div class="box"><h3>深入讀取 → 拿序號查交班紙本　／　侵蝕另加 18</h3>拿到重送序號後還要核對紙本。一旦核實終端或紙本，深入讀取會關閉。這條查法不再扣一次能量。</div>
+</div>
+<div class="fork half merge"></div>
+<div class="box center aqua"><b>核實重送 ＋ 取得包廂照片 → 帶結果詢問阿傑</b><br>先查帳也能回問阿傑拿照片。另持東區監控空窗，可核對兩個七分鐘。查過後室延遲紀錄，才會補上三分鐘清場。</div>
+<div class="fork"></div>
+<div class="grid">
+<div class="box"><h3>自願核對</h3><p>只證實機器延遲。趙明能附上提問過程，阿傑劃掉指認欄，收下副本。</p></div>
+<div class="box"><h3>施壓指認</h3><p>凱先寫了猜測的名字。本章撤回後，阿傑願再給帳本看，仍拒絕作證。施壓經過會留下。</p></div>
+<div class="box"><h3>只留時間差／稍後再問</h3><p>前者結束訪談，只保留機器紀錄。後者保留回來再問的機會。</p></div>
+</div>
+<h2>東區配電箱　／　獨立現場掃描，花 1 次</h2>
+<div class="note">停電只覆蓋部分監控缺口。可分開記錄兩套時鐘、先列人為嫌疑，或保存後再判讀。第二章進市政離線檔案室，前者會把紙本當作第三個來源，後者會修正「僅憑時差就能指認刪片」的推論。</div>
+<footer><span>普通首次讀取扣 20 能量，侵蝕加 3。收據再做深入讀取，這一串操作合計加 21 侵蝕。休整只補行動力。</span><b>V0.28　／　04</b></footer>
+</article>
+<article id="evidence">
+<header><div><p>第一章　／　證據庫索引</p><h1>拿到這件證物後，可以去哪裡？</h1></div><aside>第一章 23 件證物各有獨立圖片，15 張卡可選讀。<br>最後一欄每張首次花 1 次。破折號表示該卡沒有付費補充。</aside></header>
+<div class="search"><input id="q" type="search" aria-label="查詢證物或人物" placeholder="輸入證物、地點或人名，例如「阿傑」"><span id="count" aria-live="polite"></span><small>點證物看原圖與配對，也能加入鷹眼試排。</small></div>
+<div class="table"><table class="compact"><thead><tr><th>遊戲內證物名稱</th><th>哪裡拿</th><th>可接續的調查或推理</th><th>鷹眼選讀內容</th></tr></thead><tbody id="list">
+<tr data-icon="../assets/sprites/items/commission_letter.png" data-card="commission_letter"><td>美玲的委託信</td><td>辦公室・美玲交付／整理委託袋</td><td>開公寓調查，配工作證查工號活動</td><td>壓痕 → 公寓四種回應</td></tr>
+<tr data-icon="../assets/sprites/items/work_id.png"><td>浩然的工作證</td><td>辦公室・美玲交付／整理委託袋</td><td>工作室地址，配委託信查失聯後紀錄</td><td>—</td></tr>
+<tr data-icon="../assets/sprites/items/receipt.png" data-card="abyss_receipt"><td>深淵酒吧的收據</td><td>辦公室・美玲交付／整理委託袋</td><td>拿照片問空椅，探蛇女口風，另可現場掃描</td><td>預約碼 → 問阿傑訂位</td></tr>
+<tr data-icon="../assets/sprites/items/family_memory_clip.png" data-card="family_memory_clip" data-keywords="蛋糕 敲兩下 廚房 生日歌 晚餐"><td>家庭記憶片段</td><td>公寓・回放生日晚餐</td><td>持有供章末推理，配對播放器可還原動機</td><td>白光 → 回問美玲</td></tr>
+<tr data-icon="../assets/sprites/items/broken_memory_player.png" data-card="broken_memory_player"><td>損壞的記憶播放器</td><td>公寓・鷹眼找床邊播放器，免費檢視</td><td>配對家庭片段、設備紀錄或維修便條</td><td>工作室核對維修請求</td></tr>
+<tr data-icon="../assets/sprites/items/kai_eye_glitch_log.png" data-card="kai_eye_glitch_log"><td>凱的鷹眼異常紀錄</td><td>公寓・播放器自動回傳</td><td>開診所；與晶片配對查異常訊號</td><td>手動喚醒 → 章末可留問題</td></tr>
+<tr data-icon="../assets/sprites/items/hao_ran_drawer_note.png"><td>浩然抽屜裡的維修便條</td><td>公寓・調查上鎖抽屜</td><td>翻相簿，配播放器在公寓核對手寫警告</td><td>—</td></tr>
+<tr data-icon="../assets/sprites/items/original_backup_hint.png"><td>原始記憶備份提示</td><td>公寓・憑維修便條翻相簿</td><td>解工作室留言；第二章可查未寄出備份</td><td>—</td></tr>
+<tr data-icon="../assets/sprites/items/eleven_pm_call_log.png" data-card="eleven_pm_call_log"><td>十一點未接來電紀錄</td><td>公寓・查最後一通電話</td><td>開警署，配退案再問美玲第二通電話</td><td>與空窗卡同讀 → 回警署</td></tr>
+<tr data-icon="../assets/sprites/items/old_city_queue_ticket.png" data-card="old_city_queue_ticket"><td>舊城警署等候號碼單</td><td>警署・查看濕掉的號碼單</td><td>配退案查存根，再到市政檔案室調回執</td><td>四小時 → 查轉窗紀錄</td></tr>
+<tr data-icon="../assets/sprites/items/rejected_missing_person_report.png" data-card="rejected_missing_person_report"><td>被退回的失蹤通報</td><td>警署・查詢美玲的報案</td><td>查監控空窗，與來電、號碼單各有追問</td><td>企業風險碼 → 問經手人</td></tr>
+<tr data-icon="../assets/sprites/items/street_camera_gap.png" data-card="street_camera_gap"><td>東區監控空窗</td><td>東區街道・憑退案通報查監控</td><td>配退案查保管窗口，另可與來電比對</td><td>未署名的遠端遮蔽指令</td></tr>
+<tr data-icon="../assets/sprites/items/schedule.png"><td>Dr. 陳的預約紀錄</td><td>診所・初遇陳醫師</td><td>配通訊錄音，回診所問 J-06，續查代辦</td><td>—</td></tr>
+<tr data-icon="../assets/sprites/items/clinic_eye_warning_log.png" data-card="clinic_eye_warning_log"><td>Dr. 陳的義眼警告紀錄</td><td>診所・請陳醫師解讀義眼握手</td><td>配包廂進章末推理，配匿名病歷問停機</td><td>回診所查覆寫警告</td></tr>
+<tr data-icon="../assets/sprites/items/clinic_anonymous_case_note.png" data-card="clinic_anonymous_case_note" data-keywords="紙條 休息 回電 分機 電話 陳醫生"><td>匿名記憶污染病歷</td><td>診所・翻查匿名病歷</td><td>配義眼警告，診所問停機流程</td><td>問陳醫師白光的時間</td></tr>
+<tr data-icon="../assets/sprites/items/log.png"><td>記憶提取設備使用紀錄</td><td>工作室・進門查看設備</td><td>配播放器聯絡醫師，配晶片查提取批次</td><td>—</td></tr>
+<tr data-icon="../assets/sprites/items/data_chip.png" data-card="data_chip" data-keywords="卡座 杯墊 具名 拒保 回條 私下回電 情報販子 螺旋簽章"><td>加密的數據晶片</td><td>工作室・進門拾取桌腳下晶片</td><td>談副本，配義眼查批次，配設備查提取</td><td>簽章 → 再問蛇女作保</td></tr>
+<tr data-icon="../assets/sprites/items/hao_ran_encrypted_message.png"><td>浩然留給美玲的加密留言</td><td>工作室・憑備份提示解讀留言</td><td>可問點名凱的原因，影響章末推理</td><td>—</td></tr>
+<tr data-icon="../assets/sprites/items/recording.png"><td>損壞的通訊錄音</td><td>工作室・離線終端的未接留言</td><td>配預約紀錄，核對 J-06 後可查代辦</td><td>—</td></tr>
+<tr data-icon="../assets/sprites/items/photo.png"><td>陌生人的全息照片</td><td>酒吧・出示收據或回問阿傑</td><td>開後室，查空椅和桌號，核實重送再問證詞</td><td>—</td></tr>
+<tr data-icon="../assets/sprites/items/masked_client_receipt.png" data-card="masked_client_receipt"><td>遮罩客戶包廂紀錄</td><td>後室・調查遮罩客戶包廂紀錄</td><td>配義眼警告進章末，另可查桌號和清場費</td><td>臨時身分 → 章末可留問題</td></tr>
+<tr data-icon="../assets/sprites/items/abyss_surveillance_delay_log.png" data-card="abyss_surveillance_delay_log" data-keywords="交班簿 夜班 匿名 申訴 代班"><td>深淵酒吧監控延遲紀錄</td><td>後室・調閱包廂監控延遲紀錄</td><td>配包廂查三分鐘清場與費用</td><td>問阿傑誰能用清場權限</td></tr>
+<tr data-icon="../assets/sprites/items/black_market_entry_hint.png" data-card="black_market_entry_hint"><td>記憶黑市入口提示</td><td>工作室・整理三份核心線索</td><td>依晶片交易結果選路，未定則回酒吧</td><td>第二章網咖追問接收欄</td></tr>
+</tbody></table></div>
+<p id="empty" hidden>找不到符合的項目，試試「公寓」、「收據」或「晶片」。</p>
+<footer><span>選讀用 Tab 證據板。按 I 可免費回看這一局已取得的物證、來源和掃描紀錄。現場收據與配電箱掃描各自另計。</span><b>V0.28　／　05</b></footer>
+</article>
+<article id="pairs">
+<header><div><p>第一章　／　證據板</p><h1>16 組可完成的證據配對</h1></div><aside>按 Tab 後依序選兩張卡，先後皆可。綠底是章末必配的一組。完成配對後，到第三欄標出的地點繼續調查。</aside></header>
+<div class="table"><table><thead><tr><th>第一張卡</th><th>第二張卡</th><th>連線後的結論或下一步</th></tr></thead><tbody>
+<tr class="hit"><td>Dr. 陳的義眼警告紀錄</td><td>＋　遮罩客戶包廂紀錄</td><td>工作室 → 再持有家庭記憶片段，就可整理章末推理。</td></tr>
+<tr><td>家庭記憶片段</td><td>＋　損壞的記憶播放器</td><td>工作室 → 還原家庭動機，章末補述浩然保護美玲。</td></tr>
+<tr><td>損壞的記憶播放器</td><td>＋　記憶提取設備使用紀錄</td><td>工作室 → 持異常紀錄聯絡陳醫師，追問播放器協定。</td></tr>
+<tr><td>凱的鷹眼異常紀錄</td><td>＋　加密的數據晶片</td><td>工作室 → 比對鷹眼異常訊號，追到凱的義眼批次。</td></tr>
+<tr><td>浩然抽屜裡的維修便條</td><td>＋　損壞的記憶播放器</td><td>公寓 → 對照便條的凹痕，摸到側邊停鍵的缺口。</td></tr>
+<tr><td>美玲的委託信</td><td>＋　浩然的工作證</td><td>工作室 → 查浩然失聯後的代理補登。這張紙無法證明他回來過。</td></tr>
+<tr><td>深淵酒吧的收據</td><td>＋　陌生人的全息照片</td><td>酒吧吧台 → 問阿傑照片裡那張空椅。進後室只需照片。</td></tr>
+<tr><td>加密的數據晶片</td><td>＋　記憶提取設備使用紀錄</td><td>工作室 → 比對提取批次，查代辦工單。持有晶片就能議價。</td></tr>
+<tr><td>原始記憶備份提示</td><td>＋　浩然留給美玲的加密留言</td><td>工作室 → 章末多一句推理，浩然把留言的鑰匙留給了姐姐。</td></tr>
+<tr><td>十一點未接來電紀錄</td><td>＋　被退回的失蹤通報</td><td>公寓 → 問美玲報案期間的第二通電話。</td></tr>
+<tr><td>被退回的失蹤通報</td><td>＋　東區監控空窗</td><td>警署前哨 → 查兩個窗口各保管了哪些紀錄。</td></tr>
+<tr><td>遮罩客戶包廂紀錄</td><td>＋　陌生人的全息照片</td><td>酒吧後室 → 比對桌號。黑市起始路線另看晶片交易。</td></tr>
+<tr><td>舊城警署等候號碼單</td><td>＋　被退回的失蹤通報</td><td>警署前哨 → 查號碼單存根。另選讀號碼單再查轉窗。</td></tr>
+<tr><td>匿名記憶污染病歷</td><td>＋　Dr. 陳的義眼警告紀錄</td><td>診所 → 問陳醫師如何停機。相似症狀無法指認患者。</td></tr>
+<tr><td>深淵酒吧監控延遲紀錄</td><td>＋　遮罩客戶包廂紀錄</td><td>酒吧後室 → 查三分鐘明細。清場零元，費用記在留位欄。</td></tr>
+<tr><td>損壞的通訊錄音</td><td>＋　Dr. 陳的預約紀錄</td><td>診所 → 問陳醫師 J-06 的用途。編號無法指認說話者。</td></tr>
+</tbody></table></div>
+<h2>拿到配對結果，再找當事人　<a class="link" href="#traces">繼續追到結局 →</a></h2>
+<div class="note">工作室離線終端有兩段不同的留言。只要調查未接留言，就能取得 J-06 錄音。相簿標籤開的是另一封留給美玲的話，兩條線可以分開走。</div>
+<div class="jump source-files"><a href="../scripts/data/case_data.gd">地點與調查條件</a><a href="../scripts/data/dialogue_data.gd">對話與證物來源</a><a href="../scripts/gameplay/evidence_board.gd">配對與推論</a><a href="../scripts/data/evidence_data.gd">證據卡資料</a><a href="../scripts/core/game_manager.gd">跨章與結局判定</a></div>
+<footer><span>核對版本 V0.28　·　2026-12-14　·　地點與配對依遊戲資料整理。共 23 件證物，16 組手動配對。配對紀錄跨章保留，第一章的現場追問要在換章前完成。</span><b>NEON MEMORIES　／　06</b></footer>
+</article>
+<article id="threads">
+<header><div><p>第一章　／　含後續章節劇透</p><h1>離開以前，你答應過誰？</h1></div><aside>四條人物線各從一張證據卡開始，需在第一章當面追問。<br>查完倉庫記得回訪。後續對話、回看與改寫都不扣鷹眼額度。</aside></header>
+<div class="table"><table><thead><tr><th>第一章選讀哪張卡</th><th>離開前要做的事</th><th>第二章要接上的行動</th><th>第三章看見的後果</th></tr></thead><tbody>
+<tr><td>家庭記憶片段</td><td>回公寓問美玲生日影像的白光</td><td>查完倉庫回網咖撥電話，約好重逢方式</td><td>敲兩下、聽廚房的聲音，或讓她臨場決定</td></tr>
+<tr><td>深淵酒吧監控延遲紀錄</td><td>問阿傑誰能用清場權限</td><td>回網咖聽夜班口信，交班簿可匿名送出</td><td>申訴或匿名查帳，影響代班薪水與班表</td></tr>
+<tr><td>匿名記憶污染病歷</td><td>問陳醫師白光出現的時間</td><td>在倉庫打日記上的分機，受託帶紙或電話</td><td>救人後、定案前去屋頂，讓浩然自己選</td></tr>
+<tr class="hit"><td>加密的數據晶片</td><td>問螺旋簽章，談妥交易，再問作保</td><td>在網咖核對回條或接回電，兩線皆可</td><td>封存原件及三個結局都會記得這次回覆</td></tr>
+</tbody></table></div>
+<div class="note">阿傑願意署名還需要另一筆現場查驗。掃描吧台收據，核實重送、取得照片，再讓他自願證明列印時間。逼他認人後再更正，也不能代他答應申訴。</div>
+<h2>蛇女把杯墊摺起來，「見過」和「作保」就疊在一起</h2>
+<div class="grid two">
+<div class="box amber"><h3>寫真名，登記拒絕作保</h3><p>市場看得到凱的名字。交過副本，回條會有一筆退件。沒交，這個櫃檯的貨號空白。回條不能收回流出去的副本。</p></div>
+<div class="box violet"><h3>只接一次電話，不留錄音</h3><p>凱把杯墊攤平，才說出兩格。蛇女透露有人想買一個保人的名字。沒有能出示的回條，她也沒有同意當證人。</p></div>
+</div>
+<div class="table"><table><thead><tr><th>實際收過回覆才有</th><th>具名拒保</th><th>私下回電</th></tr></thead><tbody>
+<tr><td>正義之光</td><td>交過副本就一併交代，拒絕交易可出示空白貨號</td><td>聽證紀錄寫下未能核實，沒有留下她的名字</td></tr>
+<tr><td>灰色交易</td><td>附上拒保回條，寄回印好凱名字的保證書</td><td>有人要求引見估價人時，凱拒絕再談</td></tr>
+<tr><td>記憶重生</td><td>凱從陌生的筆跡讀到，自己曾經拒絕過</td><td>酒吧忘了，手指還記得怎麼攤開杯墊</td></tr>
+</tbody></table></div>
+<h2>工作室筆記最後一行　／　只留下最後選的問題，也可以留白</h2>
+<div class="table"><table><thead><tr><th>章末已查到的內容</th><th>能問浩然的事</th><th>第二章翻日記</th><th>結局後回辦公室</th></tr></thead><tbody>
+<tr><td>生日錄影 · 免費</td><td>為什麼留那頓晚餐？</td><td>凱注意到蛋糕的價錢</td><td>他想留的是美玲洗碗時的笑聲</td></tr>
+<tr><td>相簿標籤解開留言 · 免費</td><td>為什麼點名凱？</td><td>凱翻著日記找自己的名字</td><td>浩然想找一個肯親眼看的人</td></tr>
+<tr><td>選讀鷹眼異常紀錄 · 1 次</td><td>是你喚醒義眼嗎？</td><td>搜尋喚醒只找到鬧鐘提醒</td><td>他記得伸過手，無法確定是否按下</td></tr>
+<tr><td>選讀包廂付款紀錄 · 1 次</td><td>認得付款代碼嗎？</td><td>把代碼和日記逐行對照</td><td>他只認得開頭，請凱別先說出嫌疑人</td></tr>
+</tbody></table></div>
+<div class="jump"><a href="#runs">三局實走　／　看同一局如何接完這四條線 →</a></div>
+<footer><span>換章前可回工作室改寫。浩然的回答只留在兩人之間。三個主結局仍需完成救援、取證及各自條件。</span><b>V0.28　／　07</b></footer>
+</article>
+<article id="plan">
+<header><div><p>第一章　／　試排本周目</p><h1>這一局，你想追哪條線？</h1></div><aside>先假設你已拿到要查的證物，完成免費主線。<br>勾選想花鷹眼讀取的項目，就能預覽追問和剩餘次數。試排不會改動遊戲存檔。</aside></header>
+<div class="budget">
+<div><b id="left" role="status"></b><small>每次首次讀取扣 20 能量</small></div>
+<span id="meter" class="gauge" aria-hidden="true"></span>
+<button type="button" id="to-results">看分支 ↓</button>
+</div>
+<div class="planning">
+<div class="picks" tabindex="-1">
+<div class="presets" role="group" aria-label="換一套試排">
+<button type="button" data-example="cast">四條人物線</button>
+<button type="button" data-example="traces">物證尾聲</button>
+<button type="button" data-example="answers">章末四問</button>
+<button type="button" data-example="clock">對照時間</button>
+<button type="button" data-example="clear">全部重設</button>
+</div>
+<fieldset><legend>一般調查　<span>免費</span></legend>
+<label><input id="decoded" type="checkbox">查抽屜、翻相簿，解出浩然的留言</label>
+<label>晶片副本
+<select id="deal" aria-label="晶片副本">
+<option value="later">尚未決定</option><option value="refused">拒絕交易</option><option value="sold">交出副本</option>
+</select></label>
+</fieldset>
+<fieldset id="cards"><legend>證據板選讀　<span>每張 1 次</span></legend><div class="pickgrid"></div></fieldset>
+<fieldset id="scans"><legend>現場掃描　<span>每處 1 次</span></legend>
+<div class="pickgrid">
+<label><input type="checkbox" value="scan_ajie_receipt">吧台收據・列印時間</label>
+<label><input type="checkbox" value="scan_grid_clock">街道配電箱・比對時鐘</label>
+</div>
+<p class="muted">吧台查結帳時間，收據卡查訂位，兩者分開計算。床邊播放器免費。入口提示可等到第二章再讀。</p>
+</fieldset>
+</div>
+<section class="preview" aria-label="這一局可到達的分支" tabindex="-1">
+<p class="muted">從已選證物出發</p>
+<h2>第一章還能問什麼</h2>
+<ul id="followups"></ul>
+<h2>留給浩然的問題</h2>
+<ul id="questions"></ul>
+<p class="muted">在工作室選一句或留白，換章前可以改寫。只有最後一句會跟著凱到下一章。</p>
+<h2>換章後要記得的事</h2>
+<p id="handoff"></p>
+<div class="jump"><a id="transfer" href="chapter-two-routes.html#plan">帶入第二章試排 →</a></div>
+<ul id="callbacks"></ul>
+<div class="jump"><a href="#threads">人物與結局</a><a href="#traces">物證與結局</a><a href="#runs">比較三局實走</a></div>
+</section>
+</div>
+<details id="compare">
+<summary>同一組證據，三種結局　<span>展開比較人物與物證尾聲，含劇透</span></summary>
+<p>先在上方選讀，再指定這一局實際做過的事。每一欄都假設你已完成該結局的條件。只選讀、不回訪，人物就不會有下列約定。</p>
+<div class="promises">
+<label>留給浩然
+<select id="first_question">
+<option value="">先留白</option>
+<option value="dinner">為什麼留下生日晚餐？</option>
+<option value="message" data-needs="decoded">為什麼點名凱？</option>
+<option value="wake" data-needs="kai_eye_glitch_log">誰喚醒了義眼？</option>
+<option value="payer" data-needs="masked_client_receipt">認得付款代碼嗎？</option>
+</select></label>
+<label>美玲
+<select id="family_greeting" data-needs="family_memory_clip">
+<option value="">還沒約好重逢方式</option>
+<option value="taps">問過白光，約好敲兩下</option>
+<option value="kitchen">問過白光，約好聽廚房</option>
+</select><small>選讀家庭記憶片段</small></label>
+<label>阿傑
+<select id="ajie_shift" data-needs="abyss_surveillance_delay_log">
+<option value="">還沒回覆夜班口信</option>
+<option value="log">問過清場，匿名送交班簿</option>
+<option value="appeal" data-needs="scan_ajie_receipt">他自願作證，一起申訴</option>
+</select><small>選讀監控延遲紀錄</small></label>
+<label>陳醫師
+<select id="hao_ran_reply" data-needs="clinic_anonymous_case_note">
+<option value="">浩然還沒回覆</option>
+<option value="paper">帶白紙，讓浩然自己回覆</option>
+<option value="phone">留分機，浩然親自撥號</option>
+</select><small>選讀匿名病歷</small></label>
+<label>蛇女
+<select id="snake_guarantee" data-needs="data_chip">
+<option value="">暫緩或沒收到回覆</option>
+<option value="named">具名拒保，已核對回條</option>
+<option value="private">只接一次電話，已接聽</option>
+</select><small>選讀晶片並決定副本去向</small></label>
+</div>
+<p><b>物證尾聲</b>　對照<a class="link" href="#traces">配對與分章條件</a>，只選這局已查完、也做了最後決定的項目。空椅在第二章查完就生效。</p>
+<div class="promises">
+<label>A　第一張回執
+<select id="counter_receipt_ready" data-needs="old_city_queue_ticket">
+<option value="">未完成補件決定</option>
+<option value="yes">調回執，答應陪美玲補件</option>
+</select><small>選讀等候號碼單</small></label>
+<label>B　代簽退件
+<select id="proxy_order_ready" data-needs="black_market_entry_hint">
+<option value="">未約定拒絕代簽</option>
+<option value="yes">查代辦，列入拒絕代簽條款</option>
+</select><small>選讀黑市入口提示</small></label>
+<label>C　先問我
+<select id="offline_test_ready" data-needs="clinic_eye_warning_log">
+<option value="">尚未試用停鍵</option>
+<option value="yes">查離線測試，讓浩然試停鍵</option>
+</select><small>選讀義眼警告紀錄</small></label>
+<label>共同　空椅
+<select id="empty_seat_done" data-needs="abyss_receipt">
+<option value="">尚未核對空位費</option>
+<option value="yes">已在網咖查完空位費</option>
+</select><small>選讀深淵酒吧的收據</small></label>
+</div>
+<div id="personal-lines" aria-live="polite"></div>
+<div id="ending-lines" class="grid"></div>
+</details>
+<p class="note"><b>這是一份試排表。</b> 遊戲中要自己找人、對話和做決定。8 次全案共用，換章與休整都不補。回看、手動配對和追加追問免費。試排只計鷹眼次數，深入讀取收據等額外侵蝕另計。</p>
+<footer><span>可把這頁加入書籤，保留網址裡的選擇。列印版收錄九頁固定圖解。</span><b>V0.28　／　互動</b></footer>
+</article>
+<article id="runs">
+<header><div><p>NEON MEMORIES　／　含三章劇透</p><h1>八次鷹眼，四段約定</h1></div><aside>三個從偵探辦公室一路走到結局的範例。<br>同一件證物可以走向不同結局，先選一條看當局發生的事。</aside></header>
+<div class="run-picker" role="group" aria-label="切換實走路線">
+<a href="#runs-a" aria-controls="sheet-a"><b>A</b>正義之光</a>
+<a href="#runs-b" aria-controls="sheet-b"><b>B</b>灰色交易</a>
+<a href="#runs-c" aria-controls="sheet-c"><b>C</b>記憶重生</a>
+</div>
+<section class="run-base">
+<h2>第一章讀這四張卡，再回去問本人</h2>
+<p>依主線拿證物，在公寓查抽屜、翻相簿，回工作室解留言。以下四張卡各用 1 次。</p>
+<div class="leads">
+<div><img src="../assets/sprites/characters/mei_ling_worried.png" alt=""><p><small>公寓　／　美玲</small><b>家庭記憶片段</b>回問生日錄影的白光</p></div>
+<div><img src="../assets/sprites/characters/dr_chen_default.png" alt=""><p><small>診所　／　陳醫師</small><b>匿名記憶污染病歷</b>問白光出現的時間</p></div>
+<div><img src="../assets/sprites/characters/snake_serious.png" alt=""><p><small>酒吧　／　蛇女</small><b>加密的數據晶片</b>談妥交易，問簽章和作保</p></div>
+<div><img src="../assets/sprites/characters/ajie_cooperative.png" alt=""><p><small>酒吧　／　阿傑</small><b>深淵酒吧監控延遲紀錄</b>問誰能用清場權限</p></div>
+</div>
+</section>
+<div class="sheets" aria-live="polite">
+<section id="sheet-a" class="run-sheet selected" data-run="a" data-spent="8">
+<h2>A　正義之光</h2>
+<div class="balance"><strong>第一章 5 次 · 第二章 3 次</strong><small>換章後剩 3 次　→　第三章剩 0 次</small></div>
+<ol class="route-plan">
+<li><h3>01　拒絕交易，走診所線</h3>另查吧台收據。拿到照片，核對終端重送，請阿傑自願證明時間。選具名拒保，章末問浩然為何點名凱。</li>
+<li><h3>02　用完額度，帶原件去轉介站</h3>選讀入口提示並追問，找小鬼交易前先問回聲標記。查市場追討權、封存未寄出備份。帶日記和受害者清單到轉介站紙本登記。</li>
+<li><h3>03　請幽靈接應，選擇公開</h3>保護幽靈，取得趙明信任，查證公開證據鏈。核對獨立稽核和最新交易紀錄，準備保護證人的舉報包，去屋頂公開。</li>
+</ol>
+<dl class="outcomes">
+<div><dt>美玲</dt><dd><small>電話裡約好敲兩下</small>走廊擠滿記者，這回浩然先敲了兩下，帶她從另一頭離開。</dd></div>
+<div><dt>阿傑</dt><dd><small>陪他具名申訴</small>代班的孩子拿回工錢，阿傑的名字卻從夜班表上消失了。</dd></div>
+<div><dt>陳醫師</dt><dd><small>帶紙條，讓浩然自己回覆</small>調查員來約面談，浩然把借來的牌子翻到「休息」。</dd></div>
+<div><dt>蛇女</dt><dd><small>在網咖核對拒保回條</small>記者追問凱賣了什麼，他攤開回條，讓鏡頭拍清楚空白的貨號欄。</dd></div>
+<div class="answer"><dt>浩然</dt><dd><small>回辦公室　／　為什麼點名凱？</small>他想找一個願意親眼看看那台機器的人。</dd></div>
+</dl>
+</section>
+<section id="sheet-b" class="run-sheet" data-run="b" data-spent="8">
+<h2>B　灰色交易</h2>
+<div class="balance"><strong>第一章 5 次 · 第二章 3 次</strong><small>換章後剩 3 次　→　第三章剩 0 次</small></div>
+<ol class="route-plan">
+<li><h3>01　交出晶片副本，走黑市線</h3>另查吧台收據，核實重送後只留機器紀錄。若只走匿名交班簿，可省下這次。向蛇女要一次私下回電，章末問晚餐。</li>
+<li><h3>02　追批次，放手讓貨離開</h3>買樣本，核對並限制市場追討權，捨棄未寄出備份。掃描交割銅扣與新舊標籤，留在公共交接區，先保批次帳目。</li>
+<li><h3>03　經企業通道進入，選擇交易</h3>用限制追討回執談獨立醫療安排。在屋頂接受交易，交出核心證據並保持沉默。</li>
+</ol>
+<dl class="outcomes">
+<div><dt>美玲</dt><dd><small>約好讓他聽廚房的聲音</small>回診那天，廣告聲被耳機隔開。家裡的冰箱一路嗡嗡響到叫號。</dd></div>
+<div><dt>阿傑</dt><dd><small>匿名送出交班簿</small>代班的孩子靠存根拿到最後一週的薪水。最早被扣薪的那晚，沒人再提。</dd></div>
+<div><dt>陳醫師</dt><dd><small>留電話，讓浩然自己撥</small>聽了半分鐘風扇，他才敢說有一句醫囑沒聽懂。</dd></div>
+<div><dt>蛇女</dt><dd><small>在網咖接回電，關掉錄音</small>有人想請凱引見估價人，他攤平杯墊，回了一句「這一筆不談」。</dd></div>
+<div class="answer"><dt>浩然</dt><dd><small>回辦公室　／　為什麼留下那頓晚餐？</small>他捨不得的是姊姊洗碗時的笑聲。</dd></div>
+</dl>
+</section>
+<section id="sheet-c" class="run-sheet" data-run="c" data-spent="7">
+<h2>C　記憶重生</h2>
+<div class="balance"><strong>第一章 5 次 · 第二章 2 次</strong><small>換章後剩 3 次　→　第三章剩 1 次</small></div>
+<ol class="route-plan">
+<li><h3>01　拒絕交易，走診所線</h3>另讀「遮罩客戶包廂紀錄」，略過吧台收據。向蛇女要一次私下回電，章末問浩然是否認得臨時付款代碼。</li>
+<li><h3>02　追轉介，先確認浩然的接收</h3>找小鬼換身分。到轉介站掃描叫號紙與接收簿，再到市政離線檔案室讀取撤回申請的壓印回執。回站核實改派，先確認浩然的接收。</li>
+<li><h3>03　獨自進總部，選擇恢復記憶</h3>核對凱的三段真實記憶，回應迴響，選擇融合並同意承擔代價。在屋頂選擇恢復記憶。</li>
+</ol>
+<dl class="outcomes">
+<div><dt>美玲</dt><dd><small>電話裡約好敲兩下</small>這次是她在凱的床沿敲了兩下。凱接不上，她便唱完整首生日歌。</dd></div>
+<div><dt>阿傑</dt><dd><small>匿名送出交班簿</small>辦公室收到雙聯交班簿，第二聯留給「明天的你」。凱提筆寫下日期。</dd></div>
+<div><dt>陳醫師</dt><dd><small>帶紙條，讓浩然自己回覆</small>浩然把雙面牌掛上凱的床欄。凱翻到「休息」，大家都輕輕走了出去。</dd></div>
+<div><dt>蛇女</dt><dd><small>在網咖接回電，關掉錄音</small>凱忘了酒吧，手指還記得杯墊要先攤平，才數得清上面的格子。</dd></div>
+<div class="answer"><dt>浩然</dt><dd><small>回辦公室　／　認得付款代碼嗎？</small>只認得開頭。他請凱先別說出懷疑誰。</dd></div>
+</dl>
+</section>
+</div>
+<p class="note"><b>四線同局</b>　網咖收蛇女回覆，倉庫打日記上的分機，回網咖聯絡美玲、聽夜班口信。定案前讓浩然回覆陳醫師。<br><b>三個結局都需要</b>　救出浩然、對質蕭博士、封存核心證據，取得覆寫報告、正和資金流向和授權令。</p>
+<div class="jump"><a href="#main">回看免費主線</a><a href="#threads">其他約定與章末四問</a><a href="#plan" id="copy-run">用這局的第一章和約定開始試排 →</a></div>
+<footer><span>每局 160 能量，首次讀取一次花 20。這裡列出實際用掉的次數，交談、回看和手動配對都免費。</span><b>V0.28　／　08</b></footer>
+</article>
+<article id="traces">
+<header><div><p>第一章 → 屋頂　／　含三章劇透</p><h1>證據帶到最後，誰能做決定？</h1></div><aside>每條線各選讀一張卡，配對與追問免費。三個特別尾聲能同局準備，最後只看見所選主結局的那一段。空椅可以和任何一段並存。</aside></header>
+<div class="trace-tools"><b id="trace-count" role="status"></b><a class="link" href="#plan">看本局試排 →</a></div>
+<div class="trace-legend"><span>特別尾聲</span><span>第一章　配對後逐項追問</span><span>另選讀 1 張卡</span><span>第二章　接續調查</span><span>第三章　屋頂決定與後果</span></div>
+<section class="trace" data-card="old_city_queue_ticket">
+<h2><small>A　正義之光</small>第一張回執</h2>
+<ul><li>來電 ＋ 退案 → 公寓問美玲第二通電話</li><li>退案 ＋ 監控空窗 → 警署查保管窗口</li><li>號碼單 ＋ 退案 → 警署核對存根</li></ul>
+<div><b>等候號碼單</b>第一章回警署查轉窗。</div>
+<div><b>市政離線檔案室</b>查第一聯，發現「自行離場」早已勾選。</div>
+<div><b>答應陪美玲補件</b>公開罪證後，陪她親遞補件，拿到受理異議的回執。</div>
+</section>
+<section class="trace" data-card="black_market_entry_hint">
+<h2><small>B　灰色交易</small>代簽退件</h2>
+<ul><li>委託信 ＋ 工作證 → 工作室查失聯後工號</li><li>晶片 ＋ 設備紀錄 → 工作室查提取批次</li><li>錄音 ＋ 預約 → 診所問 J-06</li></ul>
+<div><b>黑市入口提示</b>最晚第二章選讀，在網咖追問接收欄。</div>
+<div><b>比特風暴網咖</b>查 J-06 代辦，問蛇女為何工號印了兩遍。</div>
+<div><b>把工號列入拒絕代簽條款</b>選擇交易後，照護表退回本人親簽。</div>
+</section>
+<section class="trace" data-card="clinic_eye_warning_log">
+<h2><small>C　記憶重生</small>先問我</h2>
+<ul><li>維修便條 ＋ 播放器 → 公寓查手寫警告</li><li>匿名病歷 ＋ 義眼警告 → 診所問停機流程</li></ul>
+<div><b>義眼警告紀錄</b>第一章追問陳醫師被覆寫的舊版警告。</div>
+<div><b>倉庫</b>完成倉庫調查後，在當地向陳醫師確認離線測試。</div>
+<div><b>先讓浩然試停鍵</b>融合後凱醒來，浩然等他點頭才播放。</div>
+</section>
+<section class="trace" data-card="abyss_receipt">
+<h2><small>A ／ B ／ C</small>空椅</h2>
+<ul><li>收據 ＋ 照片 → 吧台問阿傑空椅</li><li>包廂 ＋ 照片 → 後室比桌號</li><li>監控延遲 ＋ 包廂 → 後室查清場費</li></ul>
+<div><b>深淵酒吧的收據</b>第一章問阿傑訂位。掃描列印時間另計。</div>
+<div><b>比特風暴網咖</b>核對空位費。第三席算了三分鐘器材費。</div>
+<div><b>不需要在屋頂另作決定</b>這筆帳和阿傑的夜班申訴各自追查，可以同時出現。</div>
+</section>
+<div class="note">換章前先回現場，問完所選路線的每一組配對。到了第三章，救出浩然後、屋頂定案前，再親自作決定。略過整條線也能按原條件進入主結局。</div>
+<div class="jump"><a href="#pairs">查 16 組配對與原圖</a><a href="#plan">試排鷹眼與結局回應</a><a href="#runs">查三種主結局的條件</a></div>
+<footer><span>每條線裡列出的條件都要完成。卡片帶到下一章仍可回看，已結束的當地調查無法補做。</span><b>V0.28　／　09</b></footer>
+</article>
+</main>
+<dialog id="record" aria-labelledby="item-name">
+<header><h2 id="item-name" aria-live="polite"></h2><form method="dialog"><button type="submit" autofocus>返回</button></form></header>
+<div class="detail">
+<figure><div id="item-picture"></div><button id="previous" type="button" hidden>← 上一件</button></figure>
+<div>
+<dl>
+<dt>在哪裡取得</dt><dd id="where"></dd>
+<dt>下一步</dt><dd id="use"></dd>
+<dt>證據板配對　·　免費</dt><dd id="partners"></dd>
+<dt>鷹眼選讀</dt><dd id="reading"></dd>
+</dl>
+<div class="jump"><button type="button" id="include">加入試排</button><a href="#plan" id="my-plan">看本局試排 →</a></div>
+</div>
+</div>
+</dialog>
+<script id="trace-lines" type="application/json">
+[
+  {
+    "counter_receipt_ready": "美玲拿到第一張回執。上面寫著「已受理異議」，下面是今天的日期。她請窗口再蓋一次章，這次把兩張都收進自己的包裡。",
+    "empty_seat_done": "聽證席上，有人把第三張椅子圈成了同夥。你把器材費那一行念給他聽。筆尖停了停，紀錄員劃掉一個名字，改寫「空椅」。"
+  },
+  {
+    "proxy_order_ready": "照護中心送來第一份同意書，工號照例填了兩遍。你指著合約新添的那一行。隔天，浩然收到一個蓋著「代簽退件」的空信封，和一張等他親簽的白紙。",
+    "empty_seat_done": "對方要你替包廂裡的第三名客人簽保密書。你把空椅那欄的器材費圈給他看。他抽走一頁。少簽了一個名字，剩下的條款還是厚到要用兩隻手接。"
+  },
+  {
+    "offline_test_ready": "浩然把方鍵擱進你手裡。紙袋上是你的字。「播之前，先問我。」他等你點頭才按下去。你試著停了兩次，第三次才讓那一小段雨聲放完。",
+    "empty_seat_done": "你盯著照片裡的空椅，想了很久，那天自己是不是也在場。翻到背面，有人歪歪地寫了「器材費」。你對著那三個字，慢慢認出了自己的筆跡。"
+  }
+]
+</script>
+<script id="dialogue-lines" type="application/json">
+{
+  "diary": [
+    {
+      "when": {
+        "first_question": "dinner"
+      },
+      "speaker": "kai",
+      "text": "（他連每天的飯錢都記，買那個蛋糕，夠他在這裡吃好幾頓了。）"
+    },
+    {
+      "when": {
+        "first_question": "message"
+      },
+      "speaker": "kai",
+      "text": "（我先翻到最後一頁，找自己的名字。翻到一半才想起來，這是他的日記。）"
+    },
+    {
+      "when": {
+        "first_question": "wake"
+      },
+      "speaker": "kai",
+      "text": "（我在日記裡搜了「喚醒」。只有一條鬧鐘提醒。再往前翻，頁面上了鎖。）"
+    },
+    {
+      "when": {
+        "first_question": "payer"
+      },
+      "speaker": "kai",
+      "text": "（我把包廂代碼擱在螢幕旁，一行行地對。翻到最後，還是沒看見那串字。）"
+    }
+  ],
+  "office": [
+    {
+      "when": {
+        "first_question": "dinner"
+      },
+      "speaker": "hao_ran",
+      "text": "你問我，幹嘛存那頓飯？你再往後放一點。我姐在洗碗，一邊洗一邊學我唱走音。我想留的是她笑出來那聲。"
+    },
+    {
+      "when": {
+        "first_question": "message"
+      },
+      "speaker": "hao_ran",
+      "text": "我寫你的名字，是想讓你親眼看看那台機器。別人一聽我說它會先叫醒人的眼睛，都叫我去睡一覺。"
+    },
+    {
+      "when": {
+        "first_question": "wake"
+      },
+      "speaker": "hao_ran",
+      "text": "我記得我把手伸過去。你問我有沒有按下去……我也想知道。你原來寫的那句，劃掉就好，別擦掉。"
+    },
+    {
+      "when": {
+        "first_question": "payer"
+      },
+      "speaker": "hao_ran",
+      "text": "我認得開頭那幾個字。每次接到轉來的客人都有。後面那些……你先別告訴我你懷疑誰。我想自己想一想。"
+    },
+    {
+      "when": {
+        "family_greeting": "taps"
+      },
+      "speaker": "hao_ran",
+      "text": "姐，下回換我唱妳的名字好不好？我先在家練。"
+    },
+    {
+      "when": {
+        "family_greeting": "kitchen"
+      },
+      "speaker": "mei_ling",
+      "text": "昨天有人來修冰箱，他拉著我不放。原來是怕修好以後，家裡就少了一個聲音。"
+    }
+  ],
+  "endings": [
+    [
+      {
+        "when": {
+          "snake_guarantee": "named",
+          "accepted_snake_deal": true
+        },
+        "speaker": "narrator",
+        "text": "聽證席上，有人舉起拒保回條。你請他把前一頁也念出來。那一頁寫著，第一份副本是你交出去的。"
+      },
+      {
+        "when": {
+          "snake_guarantee": "named",
+          "rejected_snake_deal": true
+        },
+        "speaker": "narrator",
+        "text": "記者拿著行情表問你賣了什麼。你把拒保回條攤在鏡頭前，讓他拍清楚空白的貨號欄。"
+      },
+      {
+        "when": {
+          "snake_guarantee": "private"
+        },
+        "speaker": "narrator",
+        "text": "聽證員問，誰願意替那通電話作證？你說沒有。那一欄最後只留下「未能核實」，沒有她的名字。"
+      },
+      {
+        "when": {
+          "ajie_shift": "appeal"
+        },
+        "speaker": "narrator",
+        "text": "勞工窗口核過交班時間，店裡補發了代班的薪水。阿傑仍沒排回夜班。他和那孩子在清晨的麵攤各付各的。"
+      },
+      {
+        "when": {
+          "ajie_shift": "log"
+        },
+        "speaker": "narrator",
+        "text": "調查員去酒吧調班表，代班的孩子掏出自己的存根，保住了這週的工錢。舊的那一晚，店裡仍不認帳。"
+      },
+      {
+        "when": {
+          "family_greeting": "taps"
+        },
+        "speaker": "narrator",
+        "text": "醫院走廊擠滿了記者。這回是浩然先敲了兩下。美玲把沒說完的話嚥回去，跟著他從另一頭離開。"
+      },
+      {
+        "when": {
+          "family_greeting": "kitchen"
+        },
+        "speaker": "narrator",
+        "text": "電視正在播第一次聽證。浩然把音量調到零，坐回廚房。冰箱嗡地響起，美玲端著兩碗麵，挨著他坐下來。"
+      },
+      {
+        "when": {
+          "hao_ran_reply": "paper"
+        },
+        "speaker": "narrator",
+        "text": "調查員約了第一次面談。浩然把借來的牌子翻到「休息」，對方收起表格，把下次的日期留給他填。"
+      },
+      {
+        "when": {
+          "hao_ran_reply": "phone"
+        },
+        "speaker": "narrator",
+        "text": "調查員來電約談時，浩然已經把那個時段留給了陳醫師。他第一次自己回撥，請對方另約時間。"
+      }
+    ],
+    [
+      {
+        "when": {
+          "snake_guarantee": "named"
+        },
+        "speaker": "narrator",
+        "text": "合約簽完第三天，對方補寄一張保證書。你的名字已經印在上面。你把拒保回條影印一份，夾在最前面，原封寄回。"
+      },
+      {
+        "when": {
+          "snake_guarantee": "private"
+        },
+        "speaker": "narrator",
+        "text": "合約簽完第三天，對方又約你喝茶，問能不能介紹替晶片估價的人。你把桌上的杯墊攤平，說這一筆不談。"
+      },
+      {
+        "when": {
+          "ajie_shift": "appeal"
+        },
+        "speaker": "narrator",
+        "text": "申訴還在等覆核，阿傑的夜班已經換了人。他在早餐店端盤子，第一筆薪水先墊給了那個孩子。扣薪單還沒撤。"
+      },
+      {
+        "when": {
+          "ajie_shift": "log"
+        },
+        "speaker": "narrator",
+        "text": "酒吧換了新承包商，代班的孩子靠手上那聯存根領到最後一週的薪水。最早被扣掉的那一晚，沒人再提。"
+      },
+      {
+        "when": {
+          "family_greeting": "taps"
+        },
+        "speaker": "narrator",
+        "text": "回診時，櫃檯把問卷推給美玲。她敲了兩下，把筆擱在中間。浩然接過去，自己勾了「今天不想談」。"
+      },
+      {
+        "when": {
+          "family_greeting": "kitchen"
+        },
+        "speaker": "narrator",
+        "text": "候診室的電視反覆播放正和科技的廣告。美玲撥回家裡，讓浩然戴上耳機。冰箱的馬達一路陪他等到叫號。"
+      },
+      {
+        "when": {
+          "hao_ran_reply": "paper"
+        },
+        "speaker": "narrator",
+        "text": "床頭的牌子翻到「休息」。美玲替浩然把今天剩下的訪客都送走，連來拍照的補助代表也留在門外。"
+      },
+      {
+        "when": {
+          "hao_ran_reply": "phone"
+        },
+        "speaker": "narrator",
+        "text": "回診結束，浩然自己撥給陳醫師。聽了半分鐘風扇，他才敢說，今天在診間，有一句話他沒聽明白。"
+      }
+    ],
+    [
+      {
+        "when": {
+          "family_greeting": "taps"
+        },
+        "speaker": "narrator",
+        "text": "美玲在床沿敲了兩下。你不知道該接哪一句。她等了一會兒，自己把整首生日歌唱完。"
+      },
+      {
+        "when": {
+          "family_greeting": "kitchen"
+        },
+        "speaker": "mei_ling",
+        "text": "你教過我一件事。有人醒來，不知道該跟他說什麼，就讓他聽聽家裡的聲音。凱，你想聽雨，還是想聽我家那台破冰箱？"
+      },
+      {
+        "when": {
+          "hao_ran_reply": "paper"
+        },
+        "speaker": "narrator",
+        "text": "浩然把一塊兩面都有字的牌子掛到你的床欄上。你把它翻到「休息」。房裡的人都輕輕走了出去。"
+      },
+      {
+        "when": {
+          "hao_ran_reply": "phone"
+        },
+        "speaker": "narrator",
+        "text": "浩然借你聽了一會兒電話。那頭的人沒考你記不記得他，只讓一台喀啦作響的風扇陪你，直到你先說了聲「喂」。"
+      },
+      {
+        "when": {
+          "snake_guarantee": "named"
+        },
+        "speaker": "narrator",
+        "text": "抽屜裡壓著一張拒保回條。字跡有點陌生。你順著自己的名字往上讀，第一次知道，原來你曾經對誰說過不。"
+      },
+      {
+        "when": {
+          "snake_guarantee": "private"
+        },
+        "speaker": "narrator",
+        "text": "你不記得那間酒吧。手指卻知道，杯墊要先攤平，才能數清楚上面有幾格。"
+      },
+      {
+        "when": {
+          "ajie_shift": "appeal"
+        },
+        "speaker": "narrator",
+        "text": "幾天後，一張申訴通知寄來。你認得自己的簽名，卻想不起交班那晚。阿傑獨自到場，帶著原表申請複查。"
+      },
+      {
+        "when": {
+          "ajie_shift": "log"
+        },
+        "speaker": "narrator",
+        "text": "辦公室收到一本雙聯交班簿。封面貼了張便條。「第一聯留給你，第二聯給明天的你。深淵夜班敬上。」你在第一行寫了今天的日期。"
+      }
+    ]
+  ]
+}
+</script>
+<script>
+// 直接取索引裡的卡名，避免試排和證據庫各自維護同一份名稱。
+const plan = document.getElementById('plan');
+const decoded = document.getElementById('decoded');
+const deal = document.getElementById('deal');
+const pickerGrid = document.querySelector('#cards .pickgrid');
+for(const row of document.querySelectorAll('#list tr[data-card]')){
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.value = row.dataset.card;
+  const image = new Image();
+  image.src = row.dataset.icon;
+  image.alt = '';
+  label.append(input, image, row.cells[0].textContent);
+  pickerGrid.append(label);
+}
+const items = [...plan.querySelectorAll('.pickgrid input')];
+const meter = document.getElementById('meter');
+for(let i = 0; i < 8; i++) meter.append(document.createElement('i'));
+
+// 尾聲受玩家後續行動影響。試排只在明確勾選約定後才揭露對應台詞。
+const lines = JSON.parse(document.getElementById('dialogue-lines').textContent);
+const choices = [...document.querySelectorAll('.promises select')];
+const speakers = {hao_ran:'浩然', mei_ling:'美玲', kai:'凱'};
+const actors = {family_greeting:'美玲', ajie_shift:'阿傑', hao_ran_reply:'陳醫師與浩然', snake_guarantee:'蛇女'};
+const special = JSON.parse(document.getElementById('trace-lines').textContent);
+const epilogues = {counter_receipt_ready:'第一張回執', proxy_order_ready:'代簽退件', offline_test_ready:'先問我', empty_seat_done:'空椅'};
+const titles = ['A　正義之光','B　灰色交易','C　記憶重生'];
+function addLine(parent, label, text){
+  const paragraph = document.createElement('p');
+  const role = document.createElement('b');
+  role.textContent = label;
+  paragraph.append(role, parent.id === 'personal-lines' ? '　' : '', text);
+  parent.append(paragraph);
+}
+function compareEndings(keys){
+  const decisions = {accepted_snake_deal:deal.value === 'sold', rejected_snake_deal:deal.value === 'refused'};
+  for(const select of choices){
+    select.disabled = (select.dataset.needs && !keys.includes(select.dataset.needs)) ||
+      (select.id === 'snake_guarantee' && deal.value === 'later');
+    for(const option of select.options){
+      option.disabled = !!option.dataset.needs && !keys.includes(option.dataset.needs);
+    }
+    if(select.disabled || !select.selectedOptions.length || select.selectedOptions[0].disabled) select.value = '';
+    if(select.value){
+      decisions[select.id] = select.value;
+      keys.push(select.id + '=' + select.value);
+    }
+  }
+  const personal = document.getElementById('personal-lines');
+  const endings = document.getElementById('ending-lines');
+  personal.replaceChildren();
+  endings.replaceChildren();
+  const matches = line => Object.entries(line.when).every(([key,value]) => decisions[key] === value);
+  for(const line of lines.diary.filter(matches)) addLine(personal,'倉庫日記 · ' + speakers[line.speaker],line.text);
+  for(const line of lines.office.filter(matches)) addLine(personal,'辦公室 · ' + speakers[line.speaker],line.text);
+  if(!Object.keys(actors).some(key => decisions[key]) && !Object.keys(epilogues).some(key => decisions[key])){
+    const hint = document.createElement('p');
+    hint.className = 'muted';
+    hint.textContent = '選擇已經履行的約定或查完的物證線，查看對應的結局台詞。';
+    personal.append(hint);
+    return;
+  }
+  for(const [i,scenes] of lines.endings.entries()){
+    const column = document.createElement('section');
+    const title = document.createElement('h3');
+    title.textContent = titles[i];
+    column.append(title);
+    for(const [key,actor] of Object.entries(actors)){
+      const line = scenes.find(item => item.when[key] && matches(item));
+      if(line) addLine(column,actor,line.text);
+    }
+    for(const [key,text] of Object.entries(special[i])){
+      if(decisions[key]) addLine(column,epilogues[key],text);
+    }
+    if(column.childElementCount === 1) addLine(column,'','這一局在此結局沒有額外回應。');
+    column.style.setProperty('--rows',column.childElementCount);
+    endings.append(column);
+  }
+}
+const traces = [...document.querySelectorAll('#traces .trace')].map(row => {
+  const input = items.find(item => item.value === row.dataset.card);
+  const button = document.createElement('button');
+  const column = row.querySelector('div');
+  const label = column.querySelector('b').textContent;
+  button.type = 'button';
+  column.append(button);
+  button.addEventListener('click', () => {
+    input.checked = !input.checked;
+    updateTraces(refreshPlan());
+  });
+  return {input,button,label};
+});
+function updateTraces(hash){
+  history.replaceState(null,'',hash.replace('#plan','#traces'));
+  const left = 8 - items.filter(item => item.checked).length;
+  document.getElementById('trace-count').textContent = '本局剩 ' + left + ' 次鷹眼　·　加入試排只選讀卡片，還需完成各欄調查。';
+  for(const {input,button,label} of traces){
+    button.setAttribute('aria-pressed',input.checked);
+    button.disabled = input.disabled;
+    button.textContent = input.checked ? '已選 · 移除' : input.disabled ? '8 次已排滿' : '加入試排 · 1 次';
+    button.setAttribute('aria-label',label + ' ' + button.textContent);
+  }
+}
+const examples = {
+  cast: ['family_memory_clip','data_chip','clinic_anonymous_case_note','abyss_surveillance_delay_log'],
+  traces: traces.map(trace => trace.input.value),
+  answers: ['decoded','kai_eye_glitch_log','masked_client_receipt'],
+  clock: ['eleven_pm_call_log','street_camera_gap','scan_ajie_receipt','scan_grid_clock','abyss_surveillance_delay_log'],
+  clear: []
+};
+function restorePlan(keys){
+  decoded.checked = keys.includes('decoded');
+  deal.value = keys.includes('sold') ? 'sold' : keys.includes('refused') ? 'refused' : 'later';
+  for(const select of choices){
+    select.value = [...select.options].find(option => keys.includes(select.id + '=' + option.value))?.value || '';
+  }
+  let free = 8;
+  for(const input of items){
+    input.checked = free > 0 && keys.includes(input.value);
+    if(input.checked) free--;
+  }
+  return refreshPlan();
+}
+function listLines(id, lines){
+  const list = document.getElementById(id);
+  list.replaceChildren();
+  for(const line of lines){
+    const li = document.createElement('li');
+    li.textContent = line;
+    list.append(li);
+  }
+}
+function refreshPlan(){
+  const selected = items.filter(input => input.checked).map(input => input.value);
+  const reads = key => selected.includes(key);
+  const remaining = 8 - selected.length;
+  for(const input of items) input.disabled = remaining === 0 && !input.checked;
+  [...meter.children].forEach((bar,i) => bar.classList.toggle('spent', i < selected.length));
+  document.getElementById('left').textContent = remaining === 0 ?
+    '剩 0 次 · 可取消勾選重排' : '剩 ' + remaining + ' 次 · ' + (20 * remaining) + ' 能量';
+  const asks = [];
+  const next = [];
+  const questions = ['為什麼特地留下那頓生日晚餐？'];
+  if(decoded.checked) questions.push('你為什麼點名要我看播放器？');
+  if(reads('kai_eye_glitch_log')) questions.push('手動喚醒我義眼的人，是你嗎？');
+  if(reads('masked_client_receipt')) questions.push('那個臨時付款代碼，你認得嗎？');
+
+  if(reads('commission_letter')){
+    asks.push('公寓問美玲劃掉的那行字。想聽凱在交易前想起這段話，記得先問再去談晶片。');
+    next.push('倉庫調查後打給美玲，她會記得你怎麼回應委託信。');
+  }
+  if(reads('family_memory_clip')){
+    asks.push('回公寓問美玲，生日錄影裡的白光從哪來。');
+    next.push('查完倉庫回網咖打給美玲，約好敲兩下、聽廚房的聲音，或留到見面再決定。');
+  }
+  if(reads('broken_memory_player')) asks.push('到工作室核對播放器的維修請求。');
+  if(reads('old_city_queue_ticket')) asks.push('回警署用取號時間查轉窗紀錄。');
+  if(reads('rejected_missing_person_report')) asks.push('追查退案章下的分類碼，向警署經手人求證。');
+  const call = reads('eleven_pm_call_log'), camera = reads('street_camera_gap');
+  if(call && camera) asks.push('回警署對照 23:00 來電和 23:04 失訊。兩套時鐘還要校準。');
+  else if(call || camera) asks.push('想回警署對照時間，還要選讀「' + (call ? '東區監控空窗' : '十一點未接來電紀錄') + '」。');
+  if(reads('scan_grid_clock')){
+    asks.push('街口配電箱可比對兩套時鐘，仍要查證錄影缺口的原因。');
+    next.push('去市政離線檔案室查回執，可重看配電箱的判讀。');
+  }
+  if(reads('clinic_eye_warning_log')) asks.push('到診所追問遭覆寫的維修警告。');
+  if(reads('clinic_anonymous_case_note')){
+    asks.push('問陳醫師病歷中白光出現的時間。');
+    next.push('在倉庫打日記上的分機，帶紙或留電話。第三章救出浩然後，在屋頂定案前等他自己回答。');
+  }
+  if(reads('abyss_receipt')) asks.push('拿收據卡的預約碼找阿傑查訂位。結帳與列印時間要在吧台另查。');
+  if(reads('scan_ajie_receipt')) asks.push('在吧台核實終端重送，拿到照片再問阿傑。讓他自願證明列印時間，他會留下副本。');
+  if(reads('abyss_surveillance_delay_log')){
+    asks.push('拿後室監控延遲紀錄，問阿傑誰能用清場權限。');
+    next.push('倉庫調查後回網咖聽夜班口信，可匿名送交班簿。' + (reads('scan_ajie_receipt') ?
+      '只有他自願作證，才可陪他具名申訴。' : '想陪他具名申訴，還要查吧台收據、核實重送並讓他自願作證。'));
+  }
+  if(reads('data_chip')){
+    asks.push('在酒吧問蛇女螺旋簽章。' + (deal.value === 'later' ? '先決定晶片副本的交易，才能接著問作保。' : '再問誰替晶片作保，決定用真名拒保、私下回電或暫緩。'));
+    next.push('若已選擇拒保或回電，去網咖收回覆。第三章只會引用凱真的拿到的回條或接過的電話。');
+  }
+  if(reads('black_market_entry_hint')) next.push('帶入口提示到網咖追問空白接收欄。已選讀就不再扣能量。');
+  if(reads('old_city_queue_ticket')) next.push('第一張回執 · 查完第二通電話、保管窗口、存根與轉窗，到市政離線檔案室調回執。');
+  if(reads('black_market_entry_hint')) next.push('代簽退件 · 查過工號、提取批次、J-06 和接收欄後，在網咖查代辦。');
+  if(reads('clinic_eye_warning_log')) next.push('先問我 · 核對手寫警告、停機流程及舊版警告後，在倉庫確認離線測試。');
+  if(reads('abyss_receipt')) next.push('空椅 · 問過空椅、桌號、清場費和訂位，在網咖查空位費。');
+  if(!asks.length) asks.push('可走免費主線。持有家庭記憶片段，在證據板連起義眼警告與遮罩客戶包廂紀錄，回工作室整理。');
+  if(!next.length) next.push('在工作室決定要問浩然的話。翻日記時凱會想起它，回辦公室再聽浩然的回答。');
+  const starts = {
+    later:'還沒決定副本去向。回酒吧談妥，再回工作室確認方向。',
+    refused:'拒絕交易 → 診所線。要進黑市前台才需要找小鬼交換身分晶片。',
+    sold:'交出副本 → 黑市線。在網咖取身分晶片，凱仍持有原件。也能請小鬼補畫回聲標記。'
+  };
+  document.getElementById('handoff').textContent = starts[deal.value] + (remaining === 0 ? ' 額度用完仍能走紙本交接。' : '');
+  const transfer = document.getElementById('transfer');
+  transfer.href = 'chapter-two-routes.html#plan?left=' + remaining + '&start=' + remaining + '&deal=' + deal.value;
+  transfer.textContent = deal.value === 'later' ? '帶入剩餘次數，先看第二章 →' : '帶入副本選擇與剩餘 ' + remaining + ' 次，試排第二章 →';
+  listLines('followups',asks);
+  listLines('questions',questions);
+  listLines('callbacks',next);
+  if(decoded.checked) selected.push('decoded');
+  if(deal.value !== 'later') selected.push(deal.value);
+  compareEndings(selected);
+  return selected.length ? '#plan/' + selected.join('+') : '#plan';
+}
+function updatePlan(){
+  history.replaceState(null,'',refreshPlan());
+}
+plan.addEventListener('change',updatePlan);
+for(const button of plan.querySelectorAll('[data-example]')){
+  button.addEventListener('click',() => {
+    history.replaceState(null,'',restorePlan(examples[button.dataset.example]));
+  });
+}
+const jump = document.getElementById('to-results');
+const preview = plan.querySelector('.preview');
+const picks = plan.querySelector('.picks');
+function markJump(){
+  if(!plan.classList.contains('active')) return;
+  const text = preview.getBoundingClientRect().top <= 90 ? '改選擇 ↑' : '看分支 ↓';
+  if(jump.textContent !== text) jump.textContent = text;
+}
+window.addEventListener('scroll',markJump,{passive:true});
+jump.addEventListener('click',() => {
+  const target = preview.getBoundingClientRect().top <= 90 ? picks : preview;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+});
+const tabs = [...document.querySelectorAll('nav a[href^="#"]')];
+const pages = [...document.querySelectorAll('article')];
+const picker = [...document.querySelectorAll('.run-picker a')];
+const sheets = [...document.querySelectorAll('.run-sheet')];
+for (const sheet of sheets) {
+  const gauge = document.createElement('span');
+  gauge.className = 'gauge';
+  gauge.setAttribute('aria-hidden','true');
+  for(let i = 0; i < 8; i++){
+    const segment = document.createElement('i');
+    if (i >= Number(sheet.dataset.spent)) segment.className = 'saved';
+    gauge.append(segment);
+  }
+  sheet.querySelector('.balance').prepend(gauge);
+}
+const fromRun = {
+  a: ['scan_ajie_receipt','refused','first_question=message','family_greeting=taps','ajie_shift=appeal','hao_ran_reply=paper','snake_guarantee=named'],
+  b: ['scan_ajie_receipt','sold','first_question=dinner','family_greeting=kitchen','ajie_shift=log','hao_ran_reply=phone','snake_guarantee=private'],
+  c: ['masked_client_receipt','refused','first_question=payer','family_greeting=taps','ajie_shift=log','hao_ran_reply=paper','snake_guarantee=private']
+};
+function markCurrent(links, current){
+  for (const link of links){
+    if (link === current) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+}
+function showPage(){
+  const run = picker.find(link => link.hash === location.hash);
+  const planned = location.hash.match(/^#(plan|traces)\/(.*)$/);
+  const destination = planned ? '#' + planned[1] : (run ? '#runs' : location.hash);
+  const selected = tabs.find(tab => tab.hash === destination) || tabs[0];
+  if(selected.hash === '#plan' || selected.hash === '#traces'){
+    const hash = planned ? restorePlan(planned[2].split('+')) : refreshPlan();
+    if(selected.hash === '#traces') updateTraces(hash);
+    else history.replaceState(null,'',hash);
+  }
+  const stay = run && document.querySelector('#runs.active');
+  markCurrent(tabs,selected);
+  for(const page of pages) page.classList.toggle('active','#'+page.id === selected.hash);
+  if(selected.hash === '#runs'){
+    const current = run || picker[0];
+    const sheet = document.getElementById(current.getAttribute('aria-controls'));
+    document.getElementById('runs').dataset.ending = sheet.dataset.run;
+    markCurrent(picker,current);
+    const preset = [...examples.cast, 'decoded', ...fromRun[sheet.dataset.run]];
+    document.getElementById('copy-run').href = '#plan/' + preset.join('+');
+    for(const item of sheets) item.classList.toggle('selected', item === sheet);
+  }
+  if(!stay) window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showPage);
+showPage();
+for(const table of document.querySelectorAll('table')){
+  const labels = [...table.querySelectorAll('thead th')].map(th => th.textContent);
+  for (const row of table.tBodies[0].rows){
+    for (const cell of row.cells) cell.dataset.label = labels[cell.cellIndex];
+  }
+}
+const field = document.getElementById('q');
+const rows = [...document.querySelectorAll('#list tr')];
+// 證物圖鑑沿用遊戲圖示。取得方式和配對直接使用本頁的兩張表。
+const record = document.getElementById('record');
+const include = document.getElementById('include');
+const previous = document.getElementById('previous');
+const trail = [];
+const byName = new Map(rows.map(row => [row.cells[0].textContent, row]));
+const pairRows = [...document.querySelectorAll('#pairs tbody tr')];
+const pairs = pairRows.map(row => ({
+  names: [row.cells[0].textContent, row.cells[1].textContent.replace(/^＋\s*/, '')],
+  result: row.cells[2].textContent
+}));
+function peerLink(name){
+  const button = document.createElement('button');
+  button.className = 'peer';
+  button.type = 'button';
+  button.textContent = name;
+  button.addEventListener('click',() => {
+    if(record.open) trail.push(document.getElementById('item-name').textContent);
+    showItem(name);
+  });
+  return button;
+}
+previous.addEventListener('click',() => showItem(trail.pop()));
+function showItem(name){
+  const row = byName.get(name);
+  if(!record.open) trail.length = 0;
+  previous.hidden = !trail.length;
+  document.getElementById('item-name').textContent = name;
+  const picture = document.getElementById('item-picture');
+  const enlarged = row.querySelector('img').cloneNode();
+  enlarged.alt = name;
+  picture.replaceChildren(enlarged);
+  document.getElementById('where').textContent = row.cells[1].textContent;
+  document.getElementById('use').textContent = row.cells[2].textContent;
+  const partners = document.getElementById('partners');
+  const related = pairs.filter(pair => pair.names.includes(name));
+  partners.replaceChildren();
+  if(related.length){
+    const list = document.createElement('ul');
+    for (const pair of related){
+      const entry = document.createElement('li');
+      const other = pair.names.find(item => item !== name);
+      entry.append(peerLink(other), pair.result);
+      list.append(entry);
+    }
+    partners.append(list);
+  }else{
+    partners.textContent = '第一章沒有手動配對。';
+  }
+  const reading = items.find(input => input.value === row.dataset.card);
+  document.getElementById('reading').textContent = reading ?
+    row.cells[3].textContent + '。首次花 1 次，回看免費。' : '這張卡沒有付費補充。';
+  include.hidden = !reading;
+  if(reading){
+    include.disabled = reading.checked || reading.disabled;
+    include.textContent = reading.checked ? '已在試排中' :
+      reading.disabled ? '8 次已排滿' : '加入試排 · 1 次';
+    include.onclick = () => {
+      reading.checked = true;
+      record.close();
+      location.hash = refreshPlan();
+    };
+  }
+  if(!record.open) record.showModal();
+  record.scrollTop = 0;
+  record.querySelector('header button').focus({preventScroll:true});
+}
+for(const row of rows){
+  const name = row.cells[0].textContent;
+  const button = document.createElement('button');
+  button.className = 'item-link';
+  button.type = 'button';
+  button.setAttribute('aria-haspopup','dialog');
+  const image = new Image();
+  image.src = row.dataset.icon;
+  image.alt = '';
+  button.append(image, name);
+  button.addEventListener('click',() => showItem(name));
+  row.cells[0].replaceChildren(button);
+}
+for(const [i,row] of pairRows.entries()){
+  row.cells[0].replaceChildren(peerLink(pairs[i].names[0]));
+  const plus = document.createElement('span');
+  plus.append('＋　',peerLink(pairs[i].names[1]));
+  row.cells[1].replaceChildren(plus);
+}
+document.getElementById('my-plan').addEventListener('click',() => record.close());
+window.addEventListener('hashchange',() => record.close());
+function search(){
+  const query = field.value.trim().toLowerCase();
+  let visible = 0;
+  for(const row of rows){
+    row.hidden = !(row.textContent + ' ' + (row.dataset.keywords || '')).toLowerCase().includes(query);
+    if(!row.hidden) visible++;
+  }
+  document.getElementById('count').textContent = visible+' / '+rows.length+' 件';
+  document.getElementById('empty').hidden = visible > 0;
+}
+field.addEventListener('input',search);
+search();
+</script>
+</html>

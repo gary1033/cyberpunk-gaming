@@ -1,0 +1,147 @@
+{
+  "new_features_gpu": {
+    "assertions": 114,
+    "passed": true,
+    "log": "feedback-gpu.log",
+    "rendered": true
+  },
+  "version": "V0.11",
+  "limitations": [
+    "Dummy audio only; human listening pending",
+    "No physical mobile or Web export"
+  ],
+  "unlimited_pairing": true,
+  "combined_validation": {
+    "corrected_seven_routes_exit_code": 0,
+    "full_suite_failed": 1,
+    "corrected_log": "playthrough-final.log",
+    "superseded_failure": "Old test expected dialogue saves to be rejected; updated for resumable snapshots",
+    "full_suite_exit_code": 1,
+    "checks_covered": 965,
+    "freedom_routes": 18,
+    "unresolved_failures": 0,
+    "full_suite_passed": 964
+  },
+  "meters": [
+    "energy",
+    "erosion"
+  ],
+  "runtime_and_tests_sha256": {
+    "tests/test_story_progression.py": "69888e661506208957c974b6a6a69190476d85fb24b90b2c8c12586a91487b78",
+    "scripts/gameplay/evidence_board.gd": "8733b3368ed512efffd8c31ee71bae2e57fd4867861dfaf27888337b5a5dc6b9",
+    "scripts/core/scene_manager.gd": "78311cb6ae51efc8f7037b1725223683d4500b818b2d5a9517d523e38e8c439f",
+    "scripts/data/character_data.gd": "af5358b366b6a5bbac5723c1b4d331e152996a4fec667a8c2ef5a3335a0b1ac6",
+    "tests/test_onboarding.gd": "7a5fd424115187086823fbe79c0a2c09111babe6aa867fbb1961451fc6797aea",
+    "scripts/ui/audio_settings.gd": "28eaec7c6fcde864fd6f2d5d82bd0566ddb0cafbbf3c6fe608e9baa6a609c490",
+    "scripts/ui/location_base.gd": "685b6c5758a6bc3b07558b79facf84f54474d43718ee724ba1c8fd38b3b79e00",
+    "tests/test_energy_hud.gd": "836607ac7b636ebb1c03ea7fe80f2d62a87feb53e4a9f34f6c36ecfcbe06b1cf",
+    "tests/test_tutorial.gd": "33cf98d6567da9af20aa3b6af5521020808e73dae215b8cf170c0f5558190050",
+    "tests/test_runtime_assets.gd": "d6d559a9f63402713834e7abce8421c3ecf75eb0e56cb3a8f46101f6cb4402f1",
+    "scripts/core/runtime_assets.gd": "f58692f19003978d57d1f2b88b9f448d8d1175756d42be62ff48b19ef7569abb",
+    "tests/test_native_ui.gd": "ff272d687c04c3abe146ff1d05469c48e09cfbeba1fcbda3b29053b938f6d0e3",
+    "tests/test_erosion.gd": "96c61ed2fd70fdb31fc4e22e103b5a1d7400c9067ad75cae001595ec439278b6",
+    "scripts/core/save_manager.gd": "7cd6b8de4cb27788be271cdd8436039240d1cedc316a9faf086979e932e2f303",
+    "scripts/gameplay/dialogue_system.gd": "e60f12ed6f2493f69b4cb4a970c21bb01a1a5068a654a2e69b6679d8a3b946fa",
+    "scripts/ui/tutorial.gd": "60b7a9f18737ad467ca47953994c606a076022298e236077bfd2151a923cbe13",
+    "scripts/ui/segmented_energy_bar.gd": "0fa1e33e7727ed7eea7d72e2f9aabfa3e7e8f6119dadc34f3373761c46e7f002",
+    "tests/test_eagle_eye_presentation.py": "f3845982a8129ac9a211d2c06e9e880c61e960b8d82e28b3b75731e916173e48",
+    "scripts/gameplay/augmented_vision.gd": "1d9a37313e2ac2da57563985901733481dd7d307f83f69041d717b66a66b03e0",
+    "tests/test_audio_atmosphere.gd": "c441a5435524190fda01667ba22d7791145279c925140b49152a34d2567cb417",
+    "scripts/core/game_manager.gd": "591dd03a1507b9c25d6056d60f456b8a561bcffe26b9bd013e15e7331f919e6d",
+    "tests/test_playthrough.gd": "e4e5cdaf8ac35b98555370b009f1e8e5bfb2ba8eda80d8e3fcba976b0a21cc3f",
+    "tests/test_data_integrity.py": "3a7cc5eae910289a607f4895a42c11bebfbb43bf81e6672ebad0abf0dad282a5",
+    "tests/test_kai_status.gd": "47625e98a95daea7605c1d67bc9b0b4def3f2b58a1c3b9574610e7baa092d01f",
+    "scripts/data/dialogue_data.gd": "3ffeb7afc76e9ccb47c83020f14b329563084036c8578757f318a9b9fd7efbcd",
+    "scripts/ui/save_slots.gd": "3df1fb16b13f1fc3b8393a568331c70cd86d1be19c44adc5f7f8f8507cb745e0",
+    "scripts/ui/case_notebook.gd": "dbe2c4703675cc614dee0f153dfd140cdba8cc0d2cd23e04e568f7afd3449a1e",
+    "tests/test_eagle_eye_branches.gd": "0cb8587517a86eceba7fd3611d0f41764eb36a25aee76f38440277497e22f403",
+    "scripts/data/case_data.gd": "def3fb071d07c0fff9d1086464c43397b8a3b4ca70aa91ec00c4d431109d43b3",
+    "tests/test_investigation_flow.gd": "3450b3f971301b828bc3ecf6ec070012e7359003162c40bbaf4f35d95e798997",
+    "scripts/ui/main_menu.gd": "d923302955b3444b4e859c7943a67a46929c28945b5d8e743054efd933447c27",
+    "tests/test_bgm.gd": "a06a00d8daf8e06d9ddbfac3522999d57aa0037abfb05f33e07142dedc24806c",
+    "tests/test_dialogue_layout.gd": "5230cdc4becf812fef486f833f28a885a174fd51f4484455d70f4906bb9e20d2",
+    "scripts/core/input_manager.gd": "40c5f3767e403cb3a690a65ef1ddaf48738c9bae3c831d1b0335e100d1d7de15",
+    "tests/test_dialogue_pagination.gd": "52eed28614f194b197038b66b1e5a930ee37477d213488b29d7a57ae64f1b0dc",
+    "tests/test_v05_save_branches.gd": "546ccc7961bab82b8fef5ae088801229040b82b79da72ad19ec23863d88e9909",
+    "tests/test_player_feedback.gd": "bc146a02be12816bc36d1cf7495de67a9770968e89abf75422c3e58c2a73f274",
+    "tests/test_v04_experience.gd": "f0f1da818ef4aeb59437f086160f6a98bea09a6068e804d37fcd484bab9c43a6",
+    "scripts/ui/kai_status.gd": "4fc29fb70768c0f082bd8a0e333c10a12f157dbb1522cbbaf373c213a6d014f3",
+    "scripts/gameplay/hotspot.gd": "06d4dd0b9a37103e0bfcd8229a7aa1d2a405be6e0e9ac1edd62124cedd507231",
+    "scripts/core/audio_manager.gd": "5a8807d5308fef2b21fdaf7ddd8c053b68c3f71094a87659804064b3daae0cc3",
+    "scripts/data/evidence_data.gd": "840e4e0efac7e2167cdbdb52a3e7985a27fd5b946f00d9231fa8bc092f53941e"
+  },
+  "native": {
+    "mode": "Windows OpenGL native; Dummy audio; main-menu exit",
+    "exit_code": 0,
+    "process_id": 18676
+  },
+  "committed_or_pushed": false,
+  "packaged_new_features": {
+    "assertions": 168,
+    "passed": true
+  },
+  "date": "2026-11-02T21:31:03.2926179+08:00",
+  "zip": {
+    "extraction_verified": true,
+    "path": "C:\\GameBuilds\\NEON-MEMORIES-Windows-V0.11.zip",
+    "bytes": 195478705,
+    "files": [
+      {
+        "bytes": 1507,
+        "sha256": "bc737c6cf88a3c1aacba5d75646af1ce061cbaf6f2cf8c3e00abe094caa52207",
+        "name": "試玩說明.txt"
+      },
+      {
+        "bytes": 1360,
+        "sha256": "e9d1280752ba7c7b1d3ecf12bd55bb8c6ae95f33073483ccebc52be65aa18804",
+        "name": "ATMOSPHERE-CREDITS.md"
+      },
+      {
+        "bytes": 571,
+        "sha256": "a9767b25c3533f69d03af136480efad08efba19a9f0d89616992b34c79fd6186",
+        "name": "ATMOSPHERE-KENNEY-LICENSE.txt"
+      },
+      {
+        "bytes": 1149,
+        "sha256": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+        "name": "GODOT-LICENSE.txt"
+      },
+      {
+        "bytes": 99790,
+        "sha256": "dc043a7dbf69632560219e72fbc61ef9fa7338c7a773660acd81b51590b69104",
+        "name": "GODOT-THIRD-PARTY.txt"
+      },
+      {
+        "bytes": 1400,
+        "sha256": "f91bb1590e00aac09763a1948845bd679344124059ec833385b5a634c9c17d43",
+        "name": "MUSIC-CREDITS.md"
+      },
+      {
+        "bytes": 104576512,
+        "sha256": "6a0266cb7571aa4d437a32094acd353f020c77dcf7ff5a3305ae45d0609e5c20",
+        "name": "NEON-MEMORIES.exe"
+      },
+      {
+        "bytes": 159643948,
+        "sha256": "40a887d6fa7fe7f20c5664035fa69bc83c2b025a84711bf4595c8bd7d939bca7",
+        "name": "NEON-MEMORIES.pck"
+      },
+      {
+        "bytes": 507,
+        "sha256": "f98ac221aba53a21436abacc1d598f2a40a0f4d4cd97a111bc1fe369dd2a3d60",
+        "name": "SFX-CREDITS.md"
+      },
+      {
+        "bytes": 574,
+        "sha256": "f7966c773bbed0eca6a9c75081c44a178b38eae112724dbb5fdfbd4192d118a9",
+        "name": "SFX-LICENSE.txt"
+      },
+      {
+        "bytes": 4724,
+        "sha256": "086a68b93a6fd145461321a25f39647b4bbb19f2290c363a840085a9d00e06d1",
+        "name": "V0.11.md"
+      }
+    ],
+    "sha256": "e49c77ef5a0b9deb1075449adb796caf44b69c6fcb08b318af8f0889187cc971"
+  }
+}

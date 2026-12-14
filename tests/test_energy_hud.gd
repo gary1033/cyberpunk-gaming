@@ -6,7 +6,7 @@ extends SceneTree
 
 const WIDGET_PATH := "res://scripts/ui/segmented_energy_bar.gd"
 const FRAME_PATH := "res://assets/sprites/ui/energy_hud_frame.png"
-const OUTPUT_DIR := "res://docs/verification/energy_hud_2026_09_08"
+const OUTPUT_DIR := "res://docs/verification/local/energy_hud"
 const FRAME_SIZE := Vector2i(512, 96)
 const AP_SEGMENTS := [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10]
 
@@ -117,54 +117,33 @@ func _check_consumers() -> void:
 		_check(ap_widget.texture == ap_texture, "AP %d preserves texture identity" % remaining)
 	gm.action_points = 20
 	gm.action_points_changed.emit(20)
-	gm.eagle_eye_energy = 100.0
+	gm.eagle_eye_energy = gm.eagle_eye_max_energy
 	vision._activate()
-	vision._update_energy_bar()
-	_check(gm.eagle_eye_active and vision.energy_bar.visible and not location._ap_widget.visible, "Activation displays eagle energy and hides AP")
-	vision._process(0.75)
-	_energy_is(92.5, "Partial use is charged immediately")
-	_check(eye_widget.lit_segments == 10, "Partial use retains the ten-cell display until its boundary")
-	vision._process(0.25)
-	_energy_is(90.0, "First complete second consumes exactly ten energy")
-	_check(eye_widget.lit_segments == 9, "First second removes one lit cell")
-	for remaining in range(80, -1, -10):
-		vision._process(1.0)
-		_energy_is(float(remaining), "Energy drains to %d after a complete second" % remaining)
-		_check(eye_widget.lit_segments == remaining / 10, "Eagle eye %d shows correct cells" % remaining)
-		_check(eye_widget.texture == eye_texture, "Eagle eye %d preserves texture identity" % remaining)
-	_check(not gm.eagle_eye_active, "Exhausted energy deactivates eagle eye")
-	await create_timer(0.35).timeout
-	_check(not vision.energy_bar.visible and location._ap_widget.visible, "Exhaustion restores AP display after fade")
-	vision._process(2.0)
-	_energy_is(10.0, "Inactive energy recharges five units per second")
-	_check(eye_widget.lit_segments == 1, "Recharging from zero lights the first cell")
-	vision._activate()
-	_check(gm.eagle_eye_active, "Exactly one cell can activate eagle eye")
-	vision._process(1.0)
-	_energy_is(0.0, "The final cell can be spent")
-	_check(not gm.eagle_eye_active and eye_widget.lit_segments == 0, "Final-cell depletion renders zero")
-	vision._process(0.01)
-	vision._activate()
-	_check(gm.eagle_eye_active, "A positive partial cell can activate eagle eye")
+	vision._process(180.0)
+	_energy_is(160.0, "Observation is free")
+	_check(gm.eagle_eye_active and eye_widget.lit_segments == 10 and vision.energy_bar.visible, "Active observation shows the full budget")
+	for use in range(8):
+		_check(gm.perform_eagle_eye_scan(20.0), "Paid scan fits in remaining budget")
+		vision._update_energy_bar()
+		_energy_is(160.0 - 20.0 * (use + 1), "Each confirmed read costs exactly one scan")
+		_check(eye_widget.texture == eye_texture, "Scan preserves the HUD frame")
 	vision._deactivate()
-	vision._process(100.0)
-	_energy_is(100.0, "Recharge clamps at maximum")
-	# Bug regression: repeated subsecond toggles used to reset the drain timer.
-	for cycle in range(10):
-		vision._activate()
-		vision._process(0.4)
-		vision._deactivate()
-		vision._process(0.1)
-	_energy_is(65.0, "Ten short toggles pay four seconds of use minus one second of recharge")
-	_check(eye_widget.lit_segments == 7, "Short toggles cannot keep a full energy bar")
-	# Persist the fraction through the existing save format; no local timer debt.
-	vision._activate()
-	vision._process(0.0375)
-	vision._deactivate()
-	var fractional_save: Dictionary = gm.get_save_data()
-	gm.eagle_eye_energy = 100.0
-	gm.load_save_data(fractional_save)
-	_energy_is(64.625, "Save/load cannot discard fractional energy spent by short toggles")
+	vision._process(240.0)
+	gm.action_points = 0
+	_check(gm.rest() and gm.action_points == gm.max_action_points, "Rest restores movement")
+	_energy_is(0.0, "Rest and waiting never refill scan energy")
+	_check(not gm.perform_eagle_eye_scan(20.0), "Ninth scan is rejected")
+	var exhausted: Dictionary = gm.get_save_data()
+	gm.new_game()
+	_energy_is(160.0, "A new case starts fresh")
+	gm.load_save_data(exhausted)
+	_energy_is(0.0, "An exhausted save stays exhausted")
+	var legacy: Dictionary = exhausted.duplicate(true)
+	legacy.erase("scan_budget_version")
+	legacy.dialogue_flags["eye_grid_scanned"] = true
+	legacy.dialogue_flags["eye_ajie_receipt_scanned"] = true
+	gm.load_save_data(legacy)
+	_energy_is(120.0, "Older rechargeable saves retain one charge per recorded scan")
 	gm.eagle_eye_energy = 60.0
 	vision._activate()
 	vision._deactivate()
@@ -183,7 +162,7 @@ func _check_consumers() -> void:
 	_check(gm.eagle_eye_energy <= before_travel, "Scene travel never restores energy spent by partial use")
 	var after_travel: float = gm.eagle_eye_energy
 	vision._process(0.23)
-	_energy_is(after_travel - 2.3, "New scene continues charging partial use")
+	_energy_is(after_travel, "Travel and observation preserve remaining scans")
 	eye_widget = vision.energy_bar_texture
 	_check(gm.eagle_eye_active and vision.overlay.visible and vision.energy_bar.visible and vision.scan_label.visible,
 		"New scene restores all active eagle-eye visuals")
@@ -196,7 +175,7 @@ func _check_consumers() -> void:
 	_check(not vision.energy_bar.visible and location._ap_widget.visible, "Deactivation in the new scene restores AP")
 	gm.eagle_eye_energy = 0.0
 	vision._activate()
-	_check(not gm.eagle_eye_active, "Zero energy cannot activate eagle eye")
+	_check(gm.eagle_eye_active, "Zero energy still allows free observation")
 	await create_timer(0.7).timeout
 
 

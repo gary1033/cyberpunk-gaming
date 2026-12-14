@@ -170,6 +170,11 @@ def score_progression(case_content, dialogue_content, evidence_content, board_co
     produced_flags.update(collect_dialogue_effects(case_content)[0])
     produced_flags.update(re.findall(r'"scan_flag"\s*:\s*"(\w+)"', case_content))
     produced_flags.update(collect_board_effects(board_content))
+    if 'set_dialogue_flag("card_read_" + id)' in manager_content:
+        for evidence_id in evidence_ids:
+            block = extract_braced_block(evidence_content, evidence_id)
+            if '"eye_reading"' in block:
+                produced_flags.add("card_read_" + evidence_id)
     produced_flags.update(re.findall(r'set_dialogue_flag\("(\w+)"\s*(?:,\s*true\s*)?\)', manager_content))
     reachable_dialogues = set()
     failures = []

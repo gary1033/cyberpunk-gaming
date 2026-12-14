@@ -1,9 +1,9 @@
 shader_type canvas_item;
 
-uniform float scanline_intensity : hint_range(0.0, 1.0) = 0.08;
+uniform float scanline_intensity : hint_range(0.0, 1.0) = 0.018;
 uniform float scanline_frequency : hint_range(1.0, 500.0) = 200.0;
 uniform float flicker_speed : hint_range(0.0, 10.0) = 2.0;
-uniform vec4 tint_color : source_color = vec4(0.0, 0.9, 0.9, 0.12);
+uniform vec4 tint_color : source_color = vec4(0.55, 0.72, 0.73, 0.012);
 
 void fragment() {
 	vec2 uv = SCREEN_UV;

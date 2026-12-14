@@ -1,0 +1,98 @@
+Godot 4.6.1 / Windows / --headless --audio-driver Dummy / isolated APPDATA
+tests/test_data_integrity.py / all 68 main() test functions, split into five groups
+No duplicate cases counted. Story group rerun after the receipt label source check was updated.
+
+RESULT data functions 52 passed 959 failed 0 warnings 0
+RESULT ending functions 2 passed 2 failed 0 warnings 0
+RESULT routes functions 1 passed 1 failed 0 warnings 0
+RESULT layout functions 6 passed 8 failed 0 warnings 0
+RESULT story functions 7 passed 10 failed 0 warnings 0
+RESULT main() inline evidence source check passed 1 failed 0 warnings 0
+Results: 981 passed, 0 failed, 0 warnings
+
+Test function coverage
+test_ci_branch_filters
+test_ci_requires_godot
+test_scene_paths
+test_case_data_connections
+test_initial_dialogues
+test_dialogue_labels
+test_evidence_ids
+test_character_portraits
+test_generated_png_character_portraits
+test_unified_portrait_transparency
+test_runtime_portrait_loader_supports_png
+test_location_backgrounds
+test_evidence_icons
+test_no_legacy_svg_assets
+test_project_structure
+test_gdscript_quality
+test_no_invalid_tscn_uids
+test_class_name_placement
+test_scene_transition_await
+test_change_scene_error_handling
+test_lambda_loop_capture
+test_button_disable_on_transition
+test_main_menu_popup_layout_bounds
+test_no_onready_in_classname_scripts
+test_ready_null_safety
+test_dialogue_system_instantiated
+test_classname_load_safety
+test_autoload_process_mode
+test_dialogue_flags_update_decisions
+test_image2_asset_prompt_manifests
+test_generated_environment_item_ui_png_assets
+test_runtime_asset_loader_supports_generated_pngs
+test_image2_outputs_are_connected_to_runtime_sprites
+test_runtime_ui_playability_regressions
+test_image_gen_ui_prompt_requests
+test_ch1_eagle_eye_foreshadowing_wiring
+test_ch1_family_memory_branch
+test_ch1_asset_replacement_readiness
+test_ch1_opening_and_mei_ling_trust_expansion
+test_ch1_expanded_dual_route_and_eagle_eye_readings
+test_ch1_missing_visual_assets_connected
+test_ch1_locationization_and_side_evidence
+test_story_decision_keys
+test_story_text_consistency
+test_energy_hud
+test_eagle_eye_branch_runtime
+test_bgm_playback
+test_audio_atmosphere
+test_core_story_flag_producers
+test_runtime_asset_loading
+test_asset_storage_manifest
+test_retired_resources_removed
+test_chapter_and_ending_playthrough
+test_erosion
+test_hq_freedom_playthrough
+test_dialogue_layout
+test_dialogue_pagination
+test_investigation_flow
+test_v04_experience
+test_v05_save_branches
+test_tutorial
+test_chapter_one_clues
+test_chapter_one_story
+test_onboarding
+test_receipt_inspection
+test_kai_status
+test_player_feedback
+test_pause_and_resume
+
+Selected runtime summaries
+  [OK] BGM runtime: real scenes, looping, rapid switching, stop and volume passed
+  [OK] Atmosphere loops/travel, live mute, erosion consent, endings and shutdown pass
+  [OK] Seven real new-game paths, both chapter-two routes, A1/A2, three entrances and save/load passed
+  [OK] 18 new-game freedom routes: earned entrances, both objective orders, all endings and retained consequences
+  [OK] Dialogue layout: readable prompts, three visible choices, fourth scrollable on desktop/mobile
+  [OK] All dialogue: complete sentences, lossless pages, stable wrapping and single-touch advance
+  [OK] Opening/revisits/branch isolation/hypothesis repair/board input/save migration pass
+  [OK] Inner aperture reveals clues before focus and controls the outer rim color
+  [OK] Scene clues use the circular stencil and require pointer discovery
+  [OK] Chapter one investigation, paper verification, shortcuts and route reminder
+  [OK] Chapter one knowledge, return visits, optional evidence and chapter two callbacks
+  [OK] Physical receipt and evidence card identify different readings before spending energy
+  [OK] Receipt discovery, consent, relative times, free review and testimony gates
+  [OK] Kai status pause/resume, two meters, attributed history, legacy saves and erosion reactions pass
+  [OK] Pause focus, touch input, save validation, scan checkpoints, reflow and ending audio pass

@@ -1,0 +1,38 @@
+{
+  "form": {
+    "tries": 3168,
+    "affordable": 2976
+  },
+  "viewports": [
+    [
+      1440,
+      960
+    ],
+    [
+      854,
+      480
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      568
+    ]
+  ],
+  "handoffs": 6,
+  "items": 12,
+  "locations": 8,
+  "prompts": 54,
+  "options": 138,
+  "silent_tracks": 13,
+  "sfx": 1,
+  "recorded_runs": 56,
+  "offline_touch": true,
+  "transfer_zero": true
+}

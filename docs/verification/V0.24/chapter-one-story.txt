@@ -1,0 +1,31 @@
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+CH1_REVISITS_PASS
+CH1_FULL items=23 pairs=15 scans=0
+CH1_CALLBACK listen black_market scans=0
+CH1_CALLBACK press clinic scans=1
+CH1_CALLBACK clients black_market scans=3
+CH1_CALLBACK silent clinic scans=6
+CH1_FREE black_market
+CH2_SWITCH black_market -> clinic scans=7
+CH1_FREE clinic
+CH2_SWITCH clinic -> black_market scans=7
+CH1_LATE_READING_PASS
+CH1_LEGACY album affinity=2 letter=none
+CH1_STORY_PASS
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+CH1_RIM_REVEAL_PASS
+CH1_INNER_APERTURE_PASS
+CH1_LENS_DISCOVERY_PASS
+CH1_CLUES_PASS
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+PROBE OPEN [true,8,["commission_letter","work_id","abyss_receipt"]]
+PROBE BAR_WITHOUT_MEETING [["下到東區地下三層，深淵酒吧的低音已透過門板傳來。你推門進去，紫光裡浮著一層煙，近旁的客人把話壓低了。","阿傑站在吧台後擦杯子，手臂上的電路紋身隨動作一明一暗。他看了看你的義眼，才把杯子放下。","新面孔。喝點什麼？"],false]
+PROBE AFTER_PHOTO [true,["以鷹眼推算向阿傑施壓（已撤回指認）"]]
+PROBE ZERO [0,24,false,"前往目的地\n行動力 12 / 20｜移動消耗 1 點\n休整只補行動力。本周目還可掃描 0 次。\n可追問　問美玲委託信上劃掉的字、問美玲生日影像裡的白光\n可追問　把街口和收據的七分鐘分開核對、拿預約碼向阿傑查訂位\n可追問　用取號時間查轉窗紀錄、追查退案章下的分類碼、核對來電和監控的先後\nDr. 陳診所｜尚未開放：先用鷹眼搜查浩然的房間"]
+PROBE BED [0,24,true]
+PROBE FINAL [3,true,0,"前往目的地\n行動力 3 / 20｜移動消耗 1 點\n休整只補行動力。本周目還可掃描 0 次。\n本周目額度已用完，仍可進行一般調查。\n隨案帶入下一章：17 件證據、1 筆現場掃描。已讀內容可免費回看。\n離開後無法回來追問或重做本章推理。鷹眼額度已用完，換章後不會補充。\n換章前可回林美玲的公寓　問美玲委託信上劃掉的字、問美玲生日影像裡的白光\n換章前可回深淵酒吧　把街口和收據的七分鐘分開核對、拿預約碼向阿傑查訂位\n換章前可回舊城警署前哨　用取號時間查轉窗紀錄、追查退案章下的分類碼、核對來電和監控的先後"]
+PROBE DONE [2,"black_market",0,18,8,"帶倉庫日記與受害者清單到交割後室，紙本貨單也能交接。"]
+PROBE_FINISHED true

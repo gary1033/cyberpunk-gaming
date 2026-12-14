@@ -1,0 +1,101 @@
+{
+  "meters": [
+    "eye_energy",
+    "eye_erosion"
+  ],
+  "zip": {
+    "extraction_verified": true,
+    "path": "C:\\GameBuilds\\NEON-MEMORIES-Windows-V0.10.zip",
+    "bytes": 195472625,
+    "sha256": "2d1d5cb752651a43a9b8a12aca5fb3aa7df2fada3472ac203fa8aa1d8d750ecf",
+    "file_count": 11
+  },
+  "native_startup": {
+    "quit_input_method": "User input interfered with automated click; exact closing input not asserted",
+    "displayed_version": "V0.10",
+    "main_menu_observed": true,
+    "audio_driver": "Dummy",
+    "exit_code": 0
+  },
+  "export_exit_code": 0,
+  "version": "V0.10",
+  "files": [
+    {
+      "sha256": "7ad91d3c08517f7d9dcda02ac611c839dabe6115263b5d011698c611ab69026e",
+      "bytes": 1516,
+      "name": "試玩說明.txt"
+    },
+    {
+      "sha256": "e9d1280752ba7c7b1d3ecf12bd55bb8c6ae95f33073483ccebc52be65aa18804",
+      "bytes": 1360,
+      "name": "ATMOSPHERE-CREDITS.md"
+    },
+    {
+      "sha256": "a9767b25c3533f69d03af136480efad08efba19a9f0d89616992b34c79fd6186",
+      "bytes": 571,
+      "name": "ATMOSPHERE-KENNEY-LICENSE.txt"
+    },
+    {
+      "sha256": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+      "bytes": 1149,
+      "name": "GODOT-LICENSE.txt"
+    },
+    {
+      "sha256": "dc043a7dbf69632560219e72fbc61ef9fa7338c7a773660acd81b51590b69104",
+      "bytes": 99790,
+      "name": "GODOT-THIRD-PARTY.txt"
+    },
+    {
+      "sha256": "f91bb1590e00aac09763a1948845bd679344124059ec833385b5a634c9c17d43",
+      "bytes": 1400,
+      "name": "MUSIC-CREDITS.md"
+    },
+    {
+      "sha256": "6a0266cb7571aa4d437a32094acd353f020c77dcf7ff5a3305ae45d0609e5c20",
+      "bytes": 104576512,
+      "name": "NEON-MEMORIES.exe"
+    },
+    {
+      "sha256": "91ea480ed50f89a03c1b85be7c7049e03ecd66de9bb4d98f8fbc5145282503c9",
+      "bytes": 159636088,
+      "name": "NEON-MEMORIES.pck"
+    },
+    {
+      "sha256": "f98ac221aba53a21436abacc1d598f2a40a0f4d4cd97a111bc1fe369dd2a3d60",
+      "bytes": 507,
+      "name": "SFX-CREDITS.md"
+    },
+    {
+      "sha256": "f7966c773bbed0eca6a9c75081c44a178b38eae112724dbb5fdfbd4192d118a9",
+      "bytes": 574,
+      "name": "SFX-LICENSE.txt"
+    },
+    {
+      "sha256": "cb2a539c6499533e588ddaa67f6dd2ed00801720abf17ee8e8531bbb87f983fb",
+      "bytes": 7146,
+      "name": "V0.10.md"
+    }
+  ],
+  "source_test_suite": {
+    "warnings": 0,
+    "failed": 0,
+    "reused_with_matching_runtime_sha256": true,
+    "passed": 964
+  },
+  "date": "2026-11-02T20:16:23.8826846+08:00",
+  "engine": "4.6.1.stable.official.14d19694e",
+  "committed_or_pushed": false,
+  "packaged_test": {
+    "assertions": 1145,
+    "log": "packaged-status.log",
+    "runner": "Godot 4.6.1 console --main-pack exported PCK --script external test_kai_status.gd",
+    "passed": true,
+    "exit_code": 0
+  },
+  "limitations": [
+    "No human audio or comprehension test",
+    "No physical mobile or Web export",
+    "Standalone release EXE external-script attempt produced no results and was terminated; packaged regression uses engine plus exported PCK"
+  ],
+  "unlimited_pairing": true
+}

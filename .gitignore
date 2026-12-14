@@ -24,6 +24,10 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 
+# Local test output and optional mixes from prepare_audio.py --preview.
+/docs/verification/local/
+/docs/audio/local/
+
 # Reproducible historical screenshot sweeps remain local; keep test reports.
 /docs/verification/V0.2/**/*.png
 /docs/verification/dialogue_pagination_2026_09_09/**/*.png

@@ -1,0 +1,2999 @@
+{
+ "version": "V0.27",
+ "godot": "4.6.1.stable",
+ "packSHA256": "35F2A13A5F7C7998348944283B1347638BB28DB6FEC51238E244DB893986AB1D",
+ "counts": {
+  "routes": 38,
+  "finals": 23,
+  "endings": {
+   "ending_a_justice": 12,
+   "ending_b_grey_deal": 7,
+   "ending_c_memory_rebirth": 4
+  },
+  "actions": 35,
+  "locations": 8,
+  "dialogues": 41,
+  "choices": 107,
+  "items": 11,
+  "sources": 19,
+  "post": 26
+ },
+ "modes": "isolated, Dummy, 38 routes headless. Separate two desktop captures 1152x648.",
+ "assets": {
+  "ghost_identity_trace": {
+   "file": "ghost_identity_trace.png",
+   "sha256": "d76618b0131bcbeff2d547ce16b731df7323fe241d8c167349b3c39207f9b867",
+   "origins": [
+    "核對兩台終端的時間摘要"
+   ],
+   "seen": [
+    "核對兩台終端的時間摘要"
+   ],
+   "runs": [
+    "A_ledger",
+    "B_batch",
+    "C_dispatch",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "field_scans",
+    "ghost_first",
+    "pairs_only",
+    "reads_only",
+    "sold_early"
+   ]
+  },
+  "ghost_relay_token": {
+   "file": "ghost_relay_token.png",
+   "sha256": "7743586f11c601fa1e874ab47a777a4a5cf9e2f5e9bf92c3cb7b5ef0029c7bf6",
+   "origins": [
+    "幽靈透過私人頻道安排接應"
+   ],
+   "seen": [
+    "幽靈透過私人頻道安排接應"
+   ],
+   "runs": [
+    "A_ledger",
+    "C_dispatch",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "field_scans",
+    "ghost_first",
+    "pairs_only",
+    "reads_only"
+   ]
+  },
+  "echo_symbol": {
+   "file": "symbol.png",
+   "sha256": "246a41ecbce9203d43424dfbc4309235f2352951f226247bdf9c1404a9c80563",
+   "origins": [
+    "小鬼提供的回聲網路線索"
+   ],
+   "seen": [
+    "小鬼提供的回聲網路線索"
+   ],
+   "runs": [
+    "B_batch",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "field_scans",
+    "ghost_first",
+    "pairs_only",
+    "reads_only"
+   ]
+  },
+  "memory_sample": {
+   "file": "memory_capsule.png",
+   "sha256": "40f62d98435d35098f12e4cd7cdc242bc104bcc7c69f446a170e55fac9d73500",
+   "origins": [
+    "從市場交易終端複製",
+    "面具商人交付"
+   ],
+   "seen": [
+    "從市場交易終端複製",
+    "面具商人交付"
+   ],
+   "runs": [
+    "A_ledger",
+    "B_batch",
+    "card_control",
+    "card_reads",
+    "field_scans",
+    "kitchen",
+    "pairs_only",
+    "pledge",
+    "reads_only",
+    "taps",
+    "visual_clinic"
+   ]
+  },
+  "warehouse_map": {
+   "file": "map.png",
+   "sha256": "1e076a3a3fbb863fc1b4aab7982ac26503e4ef40b4aa57fb2dede005882e9168",
+   "origins": [
+    "供應端帳本所附地圖",
+    "幽靈提供的倉庫位置",
+    "面具商人出售的樣本附件"
+   ],
+   "seen": [
+    "供應端帳本所附地圖",
+    "幽靈提供的倉庫位置",
+    "面具商人出售的樣本附件"
+   ],
+   "runs": [
+    "A_ledger",
+    "B_batch",
+    "C_dispatch",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "field_scans",
+    "ghost_first",
+    "pairs_only",
+    "pledge",
+    "reads_only",
+    "sold_early",
+    "visual_clinic"
+   ]
+  },
+  "hao_ran_diary": {
+   "file": "diary.png",
+   "sha256": "0b9acd70430eb4ca2b759166397adb29682eadb8b7423a3bbdf5df631b93d0e3",
+   "origins": [
+    "廢棄工作台下拾獲"
+   ],
+   "seen": [
+    "廢棄工作台下拾獲"
+   ],
+   "runs": [
+    "A_ledger",
+    "A_paper",
+    "B_batch",
+    "B_paper",
+    "C_dispatch",
+    "C_patient",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "clinic_cancel",
+    "clinic_fast",
+    "clinic_last",
+    "clinic_one",
+    "clinic_zero",
+    "discard",
+    "field_scans",
+    "ghost_first",
+    "hangup",
+    "kitchen",
+    "leads_c",
+    "leads_named",
+    "leads_private",
+    "market_fast",
+    "market_last",
+    "market_zero",
+    "named_only",
+    "named_return",
+    "no_badge",
+    "pairs_only",
+    "paper_auction",
+    "paper_over_full",
+    "pledge",
+    "reads_only",
+    "sold_early",
+    "switch_nopass",
+    "taps",
+    "visual_clinic",
+    "visual_market"
+   ]
+  },
+  "trade_ledger": {
+   "file": "ledger.png",
+   "sha256": "a3aeaf7b8020431d6b3f6b4ace8b3af33caf3f73784c53c19e7f3c70ba39fb45",
+   "origins": [
+    "供應端回傳的交易帳本",
+    "從市場交易終端複製"
+   ],
+   "seen": [
+    "供應端回傳的交易帳本",
+    "從市場交易終端複製"
+   ],
+   "runs": [
+    "B_batch",
+    "C_dispatch",
+    "card_control",
+    "card_reads",
+    "field_scans",
+    "kitchen",
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "taps"
+   ]
+  },
+  "zhengtek_memo": {
+   "file": "memo.png",
+   "sha256": "8c05d506955b9fefb2b8565beb778ea0c9d5f8476176cee1e8ad2bf57bb17648",
+   "origins": [
+    "趙明提供"
+   ],
+   "seen": [
+    "趙明提供"
+   ],
+   "runs": [
+    "A_ledger",
+    "A_paper",
+    "B_batch",
+    "B_paper",
+    "C_dispatch",
+    "C_patient",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "clinic_cancel",
+    "clinic_fast",
+    "clinic_last",
+    "clinic_one",
+    "clinic_zero",
+    "discard",
+    "field_scans",
+    "ghost_first",
+    "hangup",
+    "kitchen",
+    "leads_c",
+    "leads_named",
+    "leads_private",
+    "market_fast",
+    "market_last",
+    "market_zero",
+    "named_only",
+    "named_return",
+    "no_badge",
+    "pairs_only",
+    "paper_auction",
+    "paper_over_full",
+    "pledge",
+    "reads_only",
+    "sold_early",
+    "switch_nopass",
+    "taps",
+    "visual_clinic",
+    "visual_market"
+   ]
+  },
+  "victim_list": {
+   "file": "list.png",
+   "sha256": "6aebd52e622f758f305bcfa65f0525f03fe9967c1be4639f9e9910e9882489b9",
+   "origins": [
+    "倉庫角落的轉運文件"
+   ],
+   "seen": [
+    "倉庫角落的轉運文件"
+   ],
+   "runs": [
+    "A_ledger",
+    "A_paper",
+    "B_batch",
+    "B_paper",
+    "C_dispatch",
+    "C_patient",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "clinic_cancel",
+    "clinic_fast",
+    "clinic_last",
+    "clinic_one",
+    "clinic_zero",
+    "discard",
+    "field_scans",
+    "ghost_first",
+    "hangup",
+    "kitchen",
+    "leads_c",
+    "leads_named",
+    "leads_private",
+    "market_fast",
+    "market_last",
+    "market_zero",
+    "named_only",
+    "named_return",
+    "no_badge",
+    "pairs_only",
+    "paper_auction",
+    "paper_over_full",
+    "pledge",
+    "reads_only",
+    "sold_early",
+    "switch_nopass",
+    "taps",
+    "visual_clinic",
+    "visual_market"
+   ]
+  },
+  "comm_frequency": {
+   "file": "frequency.png",
+   "sha256": "13c6f20cb818e498b94377ffef4431ce1e9a248b4d3f5d86ce6dbd8676fcbf06",
+   "origins": [
+    "市場回傳的轉運資料",
+    "幽靈提供",
+    "幽靈提供的匿名證詞",
+    "核對倉庫批次與企業紀錄"
+   ],
+   "seen": [
+    "市場回傳的轉運資料",
+    "幽靈提供",
+    "幽靈提供的匿名證詞",
+    "核對倉庫批次與企業紀錄"
+   ],
+   "runs": [
+    "A_ledger",
+    "A_paper",
+    "B_batch",
+    "B_paper",
+    "C_dispatch",
+    "C_patient",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "clinic_cancel",
+    "clinic_fast",
+    "clinic_last",
+    "clinic_one",
+    "clinic_zero",
+    "discard",
+    "field_scans",
+    "ghost_first",
+    "hangup",
+    "kitchen",
+    "leads_c",
+    "leads_named",
+    "leads_private",
+    "market_fast",
+    "market_last",
+    "market_zero",
+    "named_only",
+    "named_return",
+    "no_badge",
+    "pairs_only",
+    "paper_auction",
+    "paper_over_full",
+    "pledge",
+    "reads_only",
+    "sold_early",
+    "switch_nopass",
+    "taps",
+    "visual_clinic",
+    "visual_market"
+   ]
+  },
+  "rusty_key": {
+   "file": "key.png",
+   "sha256": "63ddbaad5a059c24ab2a4b27b453570e38335b9242e07d4a90507ea04a8d90cd",
+   "origins": [],
+   "seen": [],
+   "runs": []
+  },
+  "fake_id_chip": {
+   "file": "id_chip.png",
+   "sha256": "e31ab482c6cc228a3b45bcca6508bc8aecbbe0d949f6f7a4b328c35baeb8b1ed",
+   "origins": [
+    "小鬼的離線義眼掃描交易",
+    "蛇女安排的網咖取件"
+   ],
+   "seen": [
+    "小鬼的離線義眼掃描交易",
+    "蛇女安排的網咖取件"
+   ],
+   "runs": [
+    "A_ledger",
+    "B_batch",
+    "B_paper",
+    "C_dispatch",
+    "all_cancels",
+    "card_control",
+    "card_reads",
+    "field_scans",
+    "ghost_first",
+    "kitchen",
+    "leads_private",
+    "market_fast",
+    "market_last",
+    "market_zero",
+    "named_return",
+    "pairs_only",
+    "paper_auction",
+    "pledge",
+    "reads_only",
+    "sold_early",
+    "taps",
+    "visual_clinic",
+    "visual_market"
+   ]
+  }
+ },
+ "actions": [
+  "ajie_shift",
+  "answer_snake",
+  "auction_access",
+  "auction_batch",
+  "auction_priority",
+  "branch_direction",
+  "call_mei_ling",
+  "check_guarantee",
+  "check_returned_index",
+  "chen_offer",
+  "choose_memory_trade",
+  "compare_ghost_identity_trace",
+  "conclude_chapter_2",
+  "counter_receipt",
+  "custody_contact",
+  "deep_batch",
+  "empty_seat",
+  "follow_up_ghost",
+  "manual_market",
+  "manual_referral",
+  "meet_ghost",
+  "missing_recipient",
+  "offline_test",
+  "proxy_order",
+  "referral_number",
+  "referral_priority",
+  "referral_reassigned",
+  "scan_dispatch_clock",
+  "scan_market_claim",
+  "scan_unsent_backup",
+  "scan_warehouse_batch",
+  "scan_withdrawal_queue",
+  "talk_to_kid",
+  "uncover_ghost_identity",
+  "verify_zhengtek_memo"
+ ],
+ "dialogues": [
+  "ch2_ajie_shift",
+  "ch2_archive_returned_index",
+  "ch2_auction_access",
+  "ch2_auction_batch",
+  "ch2_auction_enter",
+  "ch2_auction_priority",
+  "ch2_branch_direction",
+  "ch2_chen_offer",
+  "ch2_civic_archive_enter",
+  "ch2_conclude_investigation",
+  "ch2_counter_receipt",
+  "ch2_custody_contact",
+  "ch2_deep_batch",
+  "ch2_empty_seat",
+  "ch2_eye_market_claim",
+  "ch2_eye_unsent_backup",
+  "ch2_family_update",
+  "ch2_ghost_encounter",
+  "ch2_ghost_followup",
+  "ch2_ghost_identity_reveal",
+  "ch2_ghost_trace",
+  "ch2_kid_encounter",
+  "ch2_manual_market",
+  "ch2_manual_referral",
+  "ch2_memory_market_enter",
+  "ch2_memory_trade_choice",
+  "ch2_missing_recipient",
+  "ch2_offline_test",
+  "ch2_opening",
+  "ch2_proxy_order",
+  "ch2_referral_enter",
+  "ch2_referral_number",
+  "ch2_referral_priority",
+  "ch2_referral_reassigned",
+  "ch2_scan_dispatch_clock",
+  "ch2_scan_warehouse_batch",
+  "ch2_scan_withdrawal_queue",
+  "ch2_snake_reply",
+  "ch2_verify_zhengtek_memo",
+  "ch2_warehouse_explore",
+  "ch2_zhao_ming_meeting"
+ ],
+ "options": [
+  {
+   "dialogue": "ch2_deep_batch",
+   "row_index": 0,
+   "choice_index": 0,
+   "prompt": "底座藏著舊維修索引。深入讀取可能補出轉運線索，也會加重記憶缺漏。原本的接收代碼與封條仍可繼續查。",
+   "text": "深入讀取（侵蝕 +18，休整無法消除）。",
+   "next": "read",
+   "runs": [
+    "field_scans",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_deep_batch",
+   "row_index": 0,
+   "choice_index": 1,
+   "prompt": "底座藏著舊維修索引。深入讀取可能補出轉運線索，也會加重記憶缺漏。原本的接收代碼與封條仍可繼續查。",
+   "text": "不冒險，保留原本查法。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_custody_contact",
+   "row_index": 0,
+   "choice_index": 0,
+   "prompt": "你拿到原件前，總得知道該找哪一架。我可以拿掉姓名，只比批次和目錄。趙明那邊能查保管簽章，得由你自己交代。",
+   "text": "請趙明查保管簽章；提供設備編號，不附病人資料。",
+   "next": "contact_zhao",
+   "runs": [
+    "A_ledger"
+   ]
+  },
+  {
+   "dialogue": "ch2_custody_contact",
+   "row_index": 0,
+   "choice_index": 1,
+   "prompt": "你拿到原件前，總得知道該找哪一架。我可以拿掉姓名，只比批次和目錄。趙明那邊能查保管簽章，得由你自己交代。",
+   "text": "請小鬼追目錄；只給去識別索引，不傳記憶。",
+   "next": "contact_kid",
+   "runs": [
+    "B_batch"
+   ]
+  },
+  {
+   "dialogue": "ch2_custody_contact",
+   "row_index": 0,
+   "choice_index": 2,
+   "prompt": "你拿到原件前，總得知道該找哪一架。我可以拿掉姓名，只比批次和目錄。趙明那邊能查保管簽章，得由你自己交代。",
+   "text": "暫不委託，我也能到現場自行核對。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_branch_direction",
+   "row_index": 0,
+   "choice_index": 0,
+   "prompt": "兩邊都是今晚的窗口。最後一份資料交接完，另一邊就停止收件。你可以現在換方向，已經交出去的東西可不會跟著回來。",
+   "text": "改查交割後室：只辦限用引介，不交家庭備份。",
+   "next": "switch_market",
+   "runs": [
+    "no_badge",
+    "named_only",
+    "switch_nopass",
+    "named_return",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_branch_direction",
+   "row_index": 0,
+   "choice_index": 1,
+   "prompt": "兩邊都是今晚的窗口。最後一份資料交接完，另一邊就停止收件。你可以現在換方向，已經交出去的東西可不會跟著回來。",
+   "text": "改查轉介站：停用引介，向美玲交代副本去向。",
+   "next": "switch_clinic",
+   "runs": [
+    "named_return",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_branch_direction",
+   "row_index": 0,
+   "choice_index": 2,
+   "prompt": "兩邊都是今晚的窗口。最後一份資料交接完，另一邊就停止收件。你可以現在換方向，已經交出去的東西可不會跟著回來。",
+   "text": "維持現在的方向。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_branch_direction",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "這張引介只讓你站進交割後室，不是正和的員工證。你要看完整交割表，使用紀錄會留下你的名字。現在仍可以不辦。",
+   "text": "確認改查市場。",
+   "next": "switched_market",
+   "runs": [
+    "no_badge",
+    "named_only",
+    "switch_nopass",
+    "named_return",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_branch_direction",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "這張引介只讓你站進交割後室，不是正和的員工證。你要看完整交割表，使用紀錄會留下你的名字。現在仍可以不辦。",
+   "text": "先不換。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_branch_direction",
+   "row_index": 4,
+   "choice_index": 0,
+   "prompt": "停用後室引介，改聯絡接收站？只停這張當晚引介，原有的晶片交易紀錄還在。",
+   "text": "確認停用引介，改查轉介站。",
+   "next": "switched_clinic",
+   "runs": [
+    "named_return"
+   ]
+  },
+  {
+   "dialogue": "ch2_branch_direction",
+   "row_index": 4,
+   "choice_index": 1,
+   "prompt": "停用後室引介，改聯絡接收站？只停這張當晚引介，原有的晶片交易紀錄還在。",
+   "text": "保留原方向。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_number",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "你要把哪兩段放在一起？",
+   "text": "同一個 R-17 的轉介與空白簽收。",
+   "next": "referral_correct",
+   "runs": [
+    "discard",
+    "clinic_cancel",
+    "clinic_last",
+    "clinic_one",
+    "named_return",
+    "visual_clinic",
+    "C_patient",
+    "B_batch",
+    "field_scans",
+    "paper_over_full",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_number",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "你要把哪兩段放在一起？",
+   "text": "把 R-71 的簽名當成 R-17 已接收。",
+   "next": "referral_wrong",
+   "runs": [
+    "clinic_last"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_number",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "你要把哪兩段放在一起？",
+   "text": "先保存，稍後判讀。",
+   "next": "end",
+   "runs": [
+    "clinic_cancel",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_manual_referral",
+   "row_index": 0,
+   "choice_index": 0,
+   "prompt": "先簽在「有人來問」這欄。接收欄我留白。你弟弟的去向，不能拿別人的簽名填。",
+   "text": "把日記頁碼與清單編號留在轉介站；接收人仍待查。",
+   "next": "file_copy",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "leads_c",
+    "clinic_fast",
+    "clinic_zero",
+    "clinic_one",
+    "ghost_first",
+    "A_paper",
+    "leads_named",
+    "card_reads",
+    "card_control",
+    "paper_over_full",
+    "taps",
+    "hangup"
+   ]
+  },
+  {
+   "dialogue": "ch2_manual_referral",
+   "row_index": 0,
+   "choice_index": 1,
+   "prompt": "先簽在「有人來問」這欄。接收欄我留白。你弟弟的去向，不能拿別人的簽名填。",
+   "text": "先留著，我想再查。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_manual_market",
+   "row_index": 0,
+   "choice_index": 0,
+   "prompt": "公開聯在這。你可以抄日期和件數。底下那層壓的是哪一批貨，光看這張紙我不敢跟你保證。",
+   "text": "留下貨單存根的編號，貨物身份仍待查。",
+   "next": "file_copy",
+   "runs": [
+    "market_fast",
+    "market_zero",
+    "B_paper",
+    "paper_auction",
+    "kitchen"
+   ]
+  },
+  {
+   "dialogue": "ch2_manual_market",
+   "row_index": 0,
+   "choice_index": 1,
+   "prompt": "公開聯在這。你可以抄日期和件數。底下那層壓的是哪一批貨，光看這張紙我不敢跟你保證。",
+   "text": "先留著，我想再查。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_reassigned",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "能從這裡確認什麼？",
+   "text": "同一案件改派接收方，還要核對實驗室有沒有收到。",
+   "next": "referral_reroute_correct",
+   "runs": [
+    "discard",
+    "clinic_cancel",
+    "clinic_last",
+    "named_return",
+    "visual_clinic",
+    "C_patient",
+    "B_batch",
+    "field_scans",
+    "paper_over_full",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_reassigned",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "能從這裡確認什麼？",
+   "text": "R-17 就是浩然，直接把名字補上。",
+   "next": "referral_reroute_wrong",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_reassigned",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "能從這裡確認什麼？",
+   "text": "保留觀察，晚點再核對。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_priority",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "窗口這次只肯先接一件。我還能繼續追另一件，只是要等下一次回覆。選完交接，今晚另一邊的交割就趕不上了。",
+   "text": "先替浩然確認接收，整批紀錄離線保留。",
+   "next": "medical_patient",
+   "runs": [
+    "discard",
+    "clinic_cancel",
+    "clinic_last",
+    "visual_clinic",
+    "C_patient"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_priority",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "窗口這次只肯先接一件。我還能繼續追另一件，只是要等下一次回覆。選完交接，今晚另一邊的交割就趕不上了。",
+   "text": "先封存整批改派紀錄，浩然先由離線照護承接。",
+   "next": "medical_batch",
+   "runs": [
+    "B_batch",
+    "field_scans"
+   ]
+  },
+  {
+   "dialogue": "ch2_referral_priority",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "窗口這次只肯先接一件。我還能繼續追另一件，只是要等下一次回覆。選完交接，今晚另一邊的交割就趕不上了。",
+   "text": "先不交接，回去整理。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_batch",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "哪一個說法有足夠依據？",
+   "text": "同批設備重貼標籤；人的身份還要另查。",
+   "next": "auction_batch_correct",
+   "runs": [
+    "no_badge",
+    "named_only",
+    "market_last",
+    "switch_nopass",
+    "named_return",
+    "visual_market",
+    "A_ledger",
+    "C_dispatch",
+    "leads_private",
+    "paper_auction",
+    "all_cancels",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_batch",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "哪一個說法有足夠依據？",
+   "text": "標成新貨，所以來源一定不同。",
+   "next": "auction_batch_wrong",
+   "runs": [
+    "market_last"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_batch",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "哪一個說法有足夠依據？",
+   "text": "先保存封條掃描。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_access",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "我怎麼查這份表？",
+   "text": "具名使用引介，核對完整交割欄位。",
+   "next": "auction_named",
+   "runs": [
+    "named_only",
+    "named_return",
+    "visual_market",
+    "A_ledger",
+    "paper_auction",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_access",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "我怎麼查這份表？",
+   "text": "留在公共交接區，用封條補足較少欄位。",
+   "next": "auction_public",
+   "runs": [
+    "no_badge",
+    "market_last",
+    "switch_nopass",
+    "C_dispatch",
+    "leads_private",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_access",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "我怎麼查這份表？",
+   "text": "先不選。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_priority",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "帳頁要回櫃，貨要離門。你現在留下哪一邊？另一邊只來得及記一部分。",
+   "text": "先保住批次帳目，放棄完整跟運輸的機會。",
+   "next": "market_ledger",
+   "runs": [
+    "no_badge",
+    "named_only",
+    "switch_nopass",
+    "named_return",
+    "visual_market",
+    "A_ledger",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_priority",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "帳頁要回櫃，貨要離門。你現在留下哪一邊？另一邊只來得及記一部分。",
+   "text": "先核對當晚設備去向，保留局部帳目。",
+   "next": "market_dispatch",
+   "runs": [
+    "market_last",
+    "C_dispatch",
+    "leads_private",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_auction_priority",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "帳頁要回櫃，貨要離門。你現在留下哪一邊？另一邊只來得及記一部分。",
+   "text": "暫停交接，先想清楚。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_archive_returned_index",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "老頭，你打算怎麼記這三張？",
+   "text": "同一案件的三次退回，分開記日期。",
+   "next": "index_checked",
+   "runs": [
+    "field_scans",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_archive_returned_index",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "老頭，你打算怎麼記這三張？",
+   "text": "先記成三名失蹤者，再累加總數。",
+   "next": "index_wrong",
+   "runs": [
+    "field_scans"
+   ]
+  },
+  {
+   "dialogue": "ch2_archive_returned_index",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "老頭，你打算怎麼記這三張？",
+   "text": "先不下結論。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_warehouse_batch",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "帶走哪份資料先核對？都不含私人記憶，但能幫上的事情不同。",
+   "text": "先整理接收代碼，替其他人找照護去處。",
+   "next": "batch_patients",
+   "runs": [
+    "field_scans"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_warehouse_batch",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "帶走哪份資料先核對？都不含私人記憶，但能幫上的事情不同。",
+   "text": "先核對運送封條，保住設備的追查線。",
+   "next": "batch_provenance",
+   "runs": [
+    "all_cancels",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_warehouse_batch",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "帶走哪份資料先核對？都不含私人記憶，但能幫上的事情不同。",
+   "text": "先保存底座掃描。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_withdrawal_queue",
+   "row_index": 2,
+   "choice_index": 0,
+   "prompt": "檔案室允許暫停這條轉介規則，或用不對應任何病人的測試代碼觀察下一站。你要哪一種？",
+   "text": "申請暫停錯誤轉介，先擋住下一張。",
+   "next": "archive_frozen",
+   "runs": [
+    "discard",
+    "clinic_last",
+    "named_return",
+    "visual_clinic",
+    "C_patient",
+    "paper_over_full",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_withdrawal_queue",
+   "row_index": 2,
+   "choice_index": 1,
+   "prompt": "檔案室允許暫停這條轉介規則，或用不對應任何病人的測試代碼觀察下一站。你要哪一種？",
+   "text": "先用空白測試代碼追蹤接收站。",
+   "next": "archive_observed",
+   "runs": [
+    "B_batch",
+    "field_scans"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_withdrawal_queue",
+   "row_index": 2,
+   "choice_index": 2,
+   "prompt": "檔案室允許暫停這條轉介規則，或用不對應任何病人的測試代碼觀察下一站。你要哪一種？",
+   "text": "保存回執，暫不改動轉介。",
+   "next": "end",
+   "runs": [
+    "clinic_cancel",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_dispatch_clock",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "「停用」與「停止出貨」是兩回事。這份紀錄能追問企業後續，不能單獨證明某人囚禁浩然。",
+   "text": "封存完整機台序號，交給獨立核驗。",
+   "next": "dispatch_sealed",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_dispatch_clock",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "「停用」與「停止出貨」是兩回事。這份紀錄能追問企業後續，不能單獨證明某人囚禁浩然。",
+   "text": "先提供去識別時間摘要，提醒接收單位。",
+   "next": "dispatch_redacted",
+   "runs": [
+    "field_scans"
+   ]
+  },
+  {
+   "dialogue": "ch2_scan_dispatch_clock",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "「停用」與「停止出貨」是兩回事。這份紀錄能追問企業後續，不能單獨證明某人囚禁浩然。",
+   "text": "保存滾輪掃描，稍後決定。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_eye_market_claim",
+   "row_index": 4,
+   "choice_index": 0,
+   "prompt": "附頁談好，我給回執。路由交出去，市場就找得到那些人，這個你想清楚。不簽也行，舊帳有多少，還是多少。",
+   "text": "只給非人身線索的優先報價權。",
+   "next": "claim_bounded",
+   "runs": [
+    "field_scans"
+   ]
+  },
+  {
+   "dialogue": "ch2_eye_market_claim",
+   "row_index": 4,
+   "choice_index": 1,
+   "prompt": "附頁談好，我給回執。路由交出去，市場就找得到那些人，這個你想清楚。不簽也行，舊帳有多少，還是多少。",
+   "text": "交出路由，換結清或照護預約。",
+   "next": "claim_pledge",
+   "runs": [
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_eye_market_claim",
+   "row_index": 4,
+   "choice_index": 2,
+   "prompt": "附頁談好，我給回執。路由交出去，市場就找得到那些人，這個你想清楚。不簽也行，舊帳有多少，還是多少。",
+   "text": "拒絕；舊債若存在就繼續保留。",
+   "next": "claim_refuse",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_eye_market_claim",
+   "row_index": 4,
+   "choice_index": 3,
+   "prompt": "附頁談好，我給回執。路由交出去，市場就找得到那些人，這個你想清楚。不簽也行，舊帳有多少，還是多少。",
+   "text": "保存簽署核對，暫不答覆。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_eye_unsent_backup",
+   "row_index": 2,
+   "choice_index": 0,
+   "prompt": "實驗室的隔離程序要另外查。這份私人的聲音也許能幫上以後，但現在該先想好怎麼保管。",
+   "text": "密封保存，救出浩然後讓他決定。",
+   "next": "backup_sealed",
+   "runs": [
+    "field_scans"
+   ]
+  },
+  {
+   "dialogue": "ch2_eye_unsent_backup",
+   "row_index": 2,
+   "choice_index": 1,
+   "prompt": "實驗室的隔離程序要另外查。這份私人的聲音也許能幫上以後，但現在該先想好怎麼保管。",
+   "text": "先複製私人內容，之後再告知。",
+   "next": "backup_copied",
+   "runs": [
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_eye_unsent_backup",
+   "row_index": 2,
+   "choice_index": 2,
+   "prompt": "實驗室的隔離程序要另外查。這份私人的聲音也許能幫上以後，但現在該先想好怎麼保管。",
+   "text": "刪除本地快取，只留案件摘要。",
+   "next": "backup_discarded",
+   "runs": [
+    "discard"
+   ]
+  },
+  {
+   "dialogue": "ch2_eye_unsent_backup",
+   "row_index": 2,
+   "choice_index": 3,
+   "prompt": "實驗室的隔離程序要另外查。這份私人的聲音也許能幫上以後，但現在該先想好怎麼保管。",
+   "text": "先保存標頭核對，暫不處置。",
+   "next": "end",
+   "runs": [
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_kid_encounter",
+   "row_index": 2,
+   "choice_index": 0,
+   "prompt": "你認識這個型號？",
+   "text": "我在找記憶黑市的入口。",
+   "next": "kid_market_info",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "ghost_first",
+    "visual_clinic",
+    "B_batch",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "all_cancels",
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_kid_encounter",
+   "row_index": 2,
+   "choice_index": 1,
+   "prompt": "你認識這個型號？",
+   "text": "你知道回聲網路嗎？",
+   "next": "kid_echo_info",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "ghost_first",
+    "B_batch",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_kid_encounter",
+   "row_index": 3,
+   "choice_index": 0,
+   "prompt": "記憶黑市？哈，你知道那地方不是隨便能進的吧。需要一個偽造的身份晶片。不過嘛...我可以幫你搞一個。",
+   "text": "需要什麼代價？",
+   "next": "kid_price",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "ghost_first",
+    "visual_clinic",
+    "B_batch",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "all_cancels",
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_kid_encounter",
+   "row_index": 3,
+   "choice_index": 1,
+   "prompt": "記憶黑市？哈，你知道那地方不是隨便能進的吧。需要一個偽造的身份晶片。不過嘛...我可以幫你搞一個。",
+   "text": "太危險了，你只是個孩子。",
+   "next": "kid_offended",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_kid_encounter",
+   "row_index": 4,
+   "choice_index": 0,
+   "prompt": "讓我掃描一下你的鷹眼。我想研究一下正和科技的加密協議。三分鐘就好。",
+   "text": "離線掃描；不准上傳我的記憶。",
+   "next": "kid_deal",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "ghost_first",
+    "visual_clinic",
+    "B_batch",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "all_cancels",
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_kid_encounter",
+   "row_index": 4,
+   "choice_index": 1,
+   "prompt": "讓我掃描一下你的鷹眼。我想研究一下正和科技的加密協議。三分鐘就好。",
+   "text": "不行，太冒險了。",
+   "next": "kid_refuse",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_zhao_ming_meeting",
+   "row_index": 3,
+   "choice_index": 0,
+   "prompt": "你離開之後很多事情都變了。聽說你在查失蹤案？",
+   "text": "你知道些什麼？",
+   "next": "zhao_info",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_zhao_ming_meeting",
+   "row_index": 3,
+   "choice_index": 1,
+   "prompt": "你離開之後很多事情都變了。聽說你在查失蹤案？",
+   "text": "正和科技跟這件事有關嗎？",
+   "next": "zhao_zhengtek",
+   "runs": [
+    "kitchen"
+   ]
+  },
+  {
+   "dialogue": "ch2_zhao_ming_meeting",
+   "row_index": 3,
+   "choice_index": 2,
+   "prompt": "你離開之後很多事情都變了。聽說你在查失蹤案？",
+   "text": "我可以信任你嗎，趙明？",
+   "next": "zhao_trust",
+   "runs": [
+    "discard",
+    "pairs_only",
+    "reads_only",
+    "no_badge",
+    "named_only",
+    "clinic_cancel",
+    "sold_early",
+    "leads_c",
+    "clinic_fast",
+    "market_fast",
+    "clinic_zero",
+    "market_zero",
+    "clinic_last",
+    "market_last",
+    "clinic_one",
+    "switch_nopass",
+    "ghost_first",
+    "named_return",
+    "visual_clinic",
+    "visual_market",
+    "A_paper",
+    "B_paper",
+    "C_patient",
+    "A_ledger",
+    "B_batch",
+    "C_dispatch",
+    "leads_named",
+    "leads_private",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "paper_over_full",
+    "paper_auction",
+    "taps",
+    "hangup",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_zhao_ming_meeting",
+   "row_index": 6,
+   "choice_index": 0,
+   "prompt": "你知道的，我當年支持你揭發那些腐敗...只是我選擇了從內部改變。你可以信我。",
+   "text": "先讓文件說話。",
+   "next": "zhao_trusted",
+   "runs": [
+    "discard",
+    "pairs_only",
+    "reads_only",
+    "no_badge",
+    "named_only",
+    "clinic_cancel",
+    "sold_early",
+    "leads_c",
+    "clinic_fast",
+    "market_fast",
+    "clinic_zero",
+    "market_zero",
+    "clinic_last",
+    "market_last",
+    "clinic_one",
+    "switch_nopass",
+    "ghost_first",
+    "named_return",
+    "visual_clinic",
+    "visual_market",
+    "A_paper",
+    "B_paper",
+    "C_patient",
+    "A_ledger",
+    "B_batch",
+    "C_dispatch",
+    "leads_named",
+    "leads_private",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "paper_over_full",
+    "paper_auction",
+    "hangup",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_zhao_ming_meeting",
+   "row_index": 6,
+   "choice_index": 1,
+   "prompt": "你知道的，我當年支持你揭發那些腐敗...只是我選擇了從內部改變。你可以信我。",
+   "text": "我現在誰都不信。",
+   "next": "zhao_untrusted",
+   "runs": [
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_memory_market_enter",
+   "row_index": 2,
+   "choice_index": 0,
+   "prompt": "歡迎歡迎！第一次來嗎？我這裡有最新鮮的記憶...保證原汁原味。",
+   "text": "（保持偽裝）有沒有...特別的東西？",
+   "next": "market_special",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "ghost_first",
+    "named_return",
+    "visual_clinic",
+    "A_ledger",
+    "B_batch",
+    "card_reads",
+    "card_control",
+    "all_cancels",
+    "taps",
+    "kitchen",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_memory_market_enter",
+   "row_index": 2,
+   "choice_index": 1,
+   "prompt": "歡迎歡迎！第一次來嗎？我這裡有最新鮮的記憶...保證原汁原味。",
+   "text": "我在找一個叫浩然的記憶技師。",
+   "next": "market_blown",
+   "runs": [
+    "field_scans"
+   ]
+  },
+  {
+   "dialogue": "ch2_memory_market_enter",
+   "row_index": 3,
+   "choice_index": 0,
+   "prompt": "娛樂、創傷、身份，各有等級。企業訂製人格另議。樣本不免費；去交易台看清楚條件，再決定要不要碰它。",
+   "text": "我想見你們的供應商。",
+   "next": "market_supplier",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "ghost_first",
+    "named_return",
+    "visual_clinic",
+    "A_ledger",
+    "B_batch",
+    "card_reads",
+    "card_control",
+    "taps",
+    "kitchen",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_memory_market_enter",
+   "row_index": 3,
+   "choice_index": 1,
+   "prompt": "娛樂、創傷、身份，各有等級。企業訂製人格另議。樣本不免費；去交易台看清楚條件，再決定要不要碰它。",
+   "text": "只查看攤位的公開標籤。",
+   "next": "market_scan",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_encounter",
+   "row_index": 2,
+   "choice_index": 0,
+   "prompt": "我在找一個叫林浩然的人。他跟回聲網路有關。",
+   "text": "我可以付錢買情報。",
+   "next": "ghost_deal",
+   "runs": [
+    "sold_early",
+    "A_ledger"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_encounter",
+   "row_index": 2,
+   "choice_index": 1,
+   "prompt": "我在找一個叫林浩然的人。他跟回聲網路有關。",
+   "text": "你最好配合，否則我會讓所有人知道你的位置。",
+   "next": "ghost_threaten",
+   "runs": [
+    "ghost_first"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_encounter",
+   "row_index": 2,
+   "choice_index": 2,
+   "prompt": "我在找一個叫林浩然的人。他跟回聲網路有關。",
+   "text": "（出示回聲標記）我知道你們在做什麼。",
+   "next": "ghost_confront",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "B_batch",
+    "field_scans",
+    "card_reads",
+    "card_control"
+   ]
+  },
+  {
+   "dialogue": "ch2_chen_offer",
+   "row_index": 4,
+   "choice_index": 0,
+   "prompt": "（他怕一開口，就把答案塞進浩然嘴裡。等人平安了，我能替他們做點什麼？）",
+   "text": "帶一張空白紙，讓浩然自己寫第一句。",
+   "next": "chen_paper",
+   "runs": [
+    "leads_named"
+   ]
+  },
+  {
+   "dialogue": "ch2_chen_offer",
+   "row_index": 4,
+   "choice_index": 1,
+   "prompt": "（他怕一開口，就把答案塞進浩然嘴裡。等人平安了，我能替他們做點什麼？）",
+   "text": "請他留著分機，讓浩然自己撥。",
+   "next": "chen_phone",
+   "runs": [
+    "leads_c",
+    "leads_private",
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_chen_offer",
+   "row_index": 4,
+   "choice_index": 2,
+   "prompt": "（他怕一開口，就把答案塞進浩然嘴裡。等人平安了，我能替他們做點什麼？）",
+   "text": "先聽聽倉庫外面的動靜，稍後再打。",
+   "next": "end",
+   "runs": [
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_ajie_shift",
+   "row_index": 10,
+   "choice_index": 0,
+   "prompt": "小鬼找出一卷複寫紙。交班簿今晚就能送到店裡。上次扣的工錢，得有人願意出面才追得回來。",
+   "text": "陪阿傑具名申訴，他可能丟掉夜班。",
+   "next": "shift_appeal",
+   "runs": [
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_ajie_shift",
+   "row_index": 10,
+   "choice_index": 1,
+   "prompt": "小鬼找出一卷複寫紙。交班簿今晚就能送到店裡。上次扣的工錢，得有人願意出面才追得回來。",
+   "text": "匿名送去雙聯交班簿，先保住往後的工時。",
+   "next": "shift_log",
+   "runs": [
+    "leads_c",
+    "leads_named",
+    "leads_private"
+   ]
+  },
+  {
+   "dialogue": "ch2_ajie_shift",
+   "row_index": 10,
+   "choice_index": 2,
+   "prompt": "小鬼找出一卷複寫紙。交班簿今晚就能送到店裡。上次扣的工錢，得有人願意出面才追得回來。",
+   "text": "先不回覆，留下這段口信。",
+   "next": "end",
+   "runs": [
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_memory_trade_choice",
+   "row_index": 0,
+   "choice_index": 0,
+   "prompt": "樣本帶倉庫地址，來源不開放查詢。今天不用付款，留個身份就好。下次拿到線索，先讓我們報價。交易都會記帳，您往後要公開查案經過，這筆也在裡面。",
+   "text": "買樣本與地址（欠優先報價權，增加交易紀錄）。",
+   "next": "trade_buy",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "visual_clinic",
+    "A_ledger",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_memory_trade_choice",
+   "row_index": 0,
+   "choice_index": 1,
+   "prompt": "樣本帶倉庫地址，來源不開放查詢。今天不用付款，留個身份就好。下次拿到線索，先讓我們報價。交易都會記帳，您往後要公開查案經過，這筆也在裡面。",
+   "text": "侵入樣本：暴露身份、侵蝕 +18。",
+   "next": "trade_intrude",
+   "runs": [
+    "B_batch",
+    "taps",
+    "kitchen"
+   ]
+  },
+  {
+   "dialogue": "ch2_memory_trade_choice",
+   "row_index": 0,
+   "choice_index": 2,
+   "prompt": "樣本帶倉庫地址，來源不開放查詢。今天不用付款，留個身份就好。下次拿到線索，先讓我們報價。交易都會記帳，您往後要公開查案經過，這筆也在裡面。",
+   "text": "拒絕：到倉庫另找線索。",
+   "next": "trade_refuse",
+   "runs": [
+    "ghost_first",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_memory_trade_choice",
+   "row_index": 0,
+   "choice_index": 3,
+   "prompt": "樣本帶倉庫地址，來源不開放查詢。今天不用付款，留個身份就好。下次拿到線索，先讓我們報價。交易都會記帳，您往後要公開查案經過，這筆也在裡面。",
+   "text": "先離開交易台。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_identity_reveal",
+   "row_index": 2,
+   "choice_index": 0,
+   "prompt": "我能交出一次轉運頻率。你可以把我當匿名證人。也能把這個編號賣回市場，換到供應端的完整帳本。那樣，我就得再消失一次。",
+   "text": "保護身份，只保留匿名證詞。",
+   "next": "ghost_protect",
+   "runs": [
+    "ghost_first",
+    "A_ledger",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_identity_reveal",
+   "row_index": 2,
+   "choice_index": 1,
+   "prompt": "我能交出一次轉運頻率。你可以把我當匿名證人。也能把這個編號賣回市場，換到供應端的完整帳本。那樣，我就得再消失一次。",
+   "text": "出賣身份換帳本：他將失去藏身處。",
+   "next": "ghost_expose",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "B_batch",
+    "C_dispatch",
+    "field_scans",
+    "card_reads",
+    "card_control"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_identity_reveal",
+   "row_index": 2,
+   "choice_index": 2,
+   "prompt": "我能交出一次轉運頻率。你可以把我當匿名證人。也能把這個編號賣回市場，換到供應端的完整帳本。那樣，我就得再消失一次。",
+   "text": "暫時不處理他的身份。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_verify_zhengtek_memo",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "倉庫的批次對上公司預算了。不是普通外包事故。把日記、名單和備忘錄放在一起，我們才有資格指向同一條轉運線。",
+   "text": "信任趙明，建立署名舉報通道。",
+   "next": "verify_public",
+   "runs": [
+    "discard",
+    "pairs_only",
+    "reads_only",
+    "no_badge",
+    "named_only",
+    "market_zero",
+    "market_last",
+    "named_return",
+    "visual_market",
+    "A_paper",
+    "A_ledger",
+    "C_dispatch",
+    "leads_named",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "paper_auction",
+    "all_cancels",
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_verify_zhengtek_memo",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "倉庫的批次對上公司預算了。不是普通外包事故。把日記、名單和備忘錄放在一起，我們才有資格指向同一條轉運線。",
+   "text": "只核對文件；我保管全部證據。",
+   "next": "verify_private",
+   "runs": [
+    "clinic_cancel",
+    "sold_early",
+    "leads_c",
+    "clinic_fast",
+    "market_fast",
+    "clinic_zero",
+    "clinic_last",
+    "clinic_one",
+    "switch_nopass",
+    "ghost_first",
+    "visual_clinic",
+    "B_paper",
+    "C_patient",
+    "B_batch",
+    "leads_private",
+    "paper_over_full",
+    "kitchen",
+    "hangup",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_verify_zhengtek_memo",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "倉庫的批次對上公司預算了。不是普通外包事故。把日記、名單和備忘錄放在一起，我們才有資格指向同一條轉運線。",
+   "text": "先回倉庫補齊證據。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_family_update",
+   "row_index": 9,
+   "choice_index": 0,
+   "prompt": "凱？你還在嗎？",
+   "text": "先對照筆記，再回報能確認的事。",
+   "next": "family_status_notes",
+   "runs": [
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_family_update",
+   "row_index": 9,
+   "choice_index": 1,
+   "prompt": "凱？你還在嗎？",
+   "text": "坦白自己卡住了，請她慢一點說。",
+   "next": "family_status_repeat",
+   "runs": [
+    "kitchen"
+   ]
+  },
+  {
+   "dialogue": "ch2_family_update",
+   "row_index": 10,
+   "choice_index": 0,
+   "prompt": "倉庫名單證明浩然被轉運，卻沒有寫他現在是否清醒。電話另一端的人，需要的不是我的推測。",
+   "text": "說明提取風險，讓她準備照護。",
+   "next": "family_update_candid",
+   "runs": [
+    "A_ledger",
+    "leads_named",
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_family_update",
+   "row_index": 10,
+   "choice_index": 1,
+   "prompt": "倉庫名單證明浩然被轉運，卻沒有寫他現在是否清醒。電話另一端的人，需要的不是我的推測。",
+   "text": "只報轉運線索，暫不談記憶受損。",
+   "next": "family_update_guarded",
+   "runs": [
+    "clinic_cancel",
+    "leads_c",
+    "B_batch",
+    "leads_private",
+    "kitchen",
+    "hangup"
+   ]
+  },
+  {
+   "dialogue": "ch2_family_update",
+   "row_index": 10,
+   "choice_index": 2,
+   "prompt": "倉庫名單證明浩然被轉運，卻沒有寫他現在是否清醒。電話另一端的人，需要的不是我的推測。",
+   "text": "還沒想好怎麼說，先掛斷。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_family_update",
+   "row_index": 17,
+   "choice_index": 0,
+   "prompt": "凱，我剛在桌上敲了兩下。你還記得那首歌嗎？等他接電話，我怕一聽見他就只會哭。",
+   "text": "「敲兩下，把下一句留給他。」",
+   "next": "family_taps",
+   "runs": [
+    "taps"
+   ]
+  },
+  {
+   "dialogue": "ch2_family_update",
+   "row_index": 17,
+   "choice_index": 1,
+   "prompt": "凱，我剛在桌上敲了兩下。你還記得那首歌嗎？等他接電話，我怕一聽見他就只會哭。",
+   "text": "「讓他聽聽家裡的聲音，先不用說話。」",
+   "next": "family_kitchen",
+   "runs": [
+    "kitchen"
+   ]
+  },
+  {
+   "dialogue": "ch2_family_update",
+   "row_index": 17,
+   "choice_index": 2,
+   "prompt": "凱，我剛在桌上敲了兩下。你還記得那首歌嗎？等他接電話，我怕一聽見他就只會哭。",
+   "text": "「到時候，妳想怎麼說都好。」",
+   "next": "family_hangup",
+   "runs": [
+    "hangup"
+   ]
+  },
+  {
+   "dialogue": "ch2_conclude_investigation",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "倉庫留下人的去向，公司文件留下誰付了錢。兩端已經接上。接下來要追到地下第十層，不能再只問市場。",
+   "text": "沿轉運線進入回聲總部。",
+   "next": "ch2_confirmed",
+   "runs": [
+    "discard",
+    "pairs_only",
+    "reads_only",
+    "no_badge",
+    "named_only",
+    "clinic_cancel",
+    "sold_early",
+    "leads_c",
+    "clinic_fast",
+    "market_fast",
+    "clinic_zero",
+    "market_zero",
+    "clinic_last",
+    "market_last",
+    "clinic_one",
+    "switch_nopass",
+    "ghost_first",
+    "named_return",
+    "visual_clinic",
+    "visual_market",
+    "A_paper",
+    "B_paper",
+    "C_patient",
+    "A_ledger",
+    "B_batch",
+    "C_dispatch",
+    "leads_named",
+    "leads_private",
+    "field_scans",
+    "card_reads",
+    "card_control",
+    "paper_over_full",
+    "paper_auction",
+    "all_cancels",
+    "taps",
+    "kitchen",
+    "hangup",
+    "pledge"
+   ]
+  },
+  {
+   "dialogue": "ch2_conclude_investigation",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "倉庫留下人的去向，公司文件留下誰付了錢。兩端已經接上。接下來要追到地下第十層，不能再只問市場。",
+   "text": "先留下，把第二章的線索查完。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_trace",
+   "row_index": 1,
+   "choice_index": 0,
+   "prompt": "那天我被固定在椅子上。可他們拿我的名字上班、領薪，還替別人開門。你打算證明哪一件事？",
+   "text": "同一時間出現在兩地，先查身份是否被轉用。",
+   "next": "trace_verify",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "sold_early",
+    "ghost_first",
+    "A_ledger",
+    "B_batch",
+    "C_dispatch",
+    "field_scans",
+    "card_reads",
+    "card_control"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_trace",
+   "row_index": 1,
+   "choice_index": 1,
+   "prompt": "那天我被固定在椅子上。可他們拿我的名字上班、領薪，還替別人開門。你打算證明哪一件事？",
+   "text": "有他的編號，就能證明他親自運送受害者。",
+   "next": "trace_wrong",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_trace",
+   "row_index": 1,
+   "choice_index": 2,
+   "prompt": "那天我被固定在椅子上。可他們拿我的名字上班、領薪，還替別人開門。你打算證明哪一件事？",
+   "text": "先保留疑問，稍後回查。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_trace",
+   "row_index": 2,
+   "choice_index": 0,
+   "prompt": "編號只證明系統接受了這個身份。名單上的提取時間，反而與現場出勤矛盾。要指認一個人，還缺少獨立紀錄。",
+   "text": "回到時間與終端紀錄交叉核對。",
+   "next": "trace_verify",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_trace",
+   "row_index": 2,
+   "choice_index": 1,
+   "prompt": "編號只證明系統接受了這個身份。名單上的提取時間，反而與現場出勤矛盾。要指認一個人，還缺少獨立紀錄。",
+   "text": "先離開。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_followup",
+   "row_index": 3,
+   "choice_index": 0,
+   "prompt": "你選擇如何回應這通電話。",
+   "text": "接受一次接應，保留匿名聯繫。",
+   "next": "followup_protect",
+   "runs": [
+    "ghost_first",
+    "A_ledger",
+    "all_cancels"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_followup",
+   "row_index": 3,
+   "choice_index": 1,
+   "prompt": "你選擇如何回應這通電話。",
+   "text": "註銷企業捷徑，保留交易證據，請求有限接應。",
+   "next": "followup_repair",
+   "runs": [
+    "pairs_only",
+    "reads_only",
+    "C_dispatch",
+    "field_scans",
+    "card_reads",
+    "card_control"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_followup",
+   "row_index": 3,
+   "choice_index": 2,
+   "prompt": "你選擇如何回應這通電話。",
+   "text": "保留企業捷徑，接受失去他的接應。",
+   "next": "followup_refuse",
+   "runs": [
+    "sold_early",
+    "B_batch"
+   ]
+  },
+  {
+   "dialogue": "ch2_ghost_followup",
+   "row_index": 3,
+   "choice_index": 3,
+   "prompt": "你選擇如何回應這通電話。",
+   "text": "還沒決定，先離開。",
+   "next": "end",
+   "runs": [
+    "all_cancels"
+   ]
+  }
+ ],
+ "captures": {
+  "referral_waiting_station": {
+   "step": "lens lens-referral",
+   "location": "referral_waiting_station",
+   "body": [
+    {
+     "id": "referral_number",
+     "title": "檢視訊號",
+     "shown": true,
+     "status": "移動滑鼠或拖曳鏡片，讓中央小圈掃過可疑物件。觀察免費。",
+     "aligned": true,
+     "center": "(384.0, 345.5923)"
+    }
+   ],
+   "bgm": "unsolved_investigation.ogg",
+   "ambience": ""
+  },
+  "civic_archive": {
+   "step": "lens lens-civic",
+   "location": "civic_archive",
+   "body": [
+    {
+     "id": "scan_withdrawal_queue",
+     "title": "檢視訊號",
+     "shown": true,
+     "status": "移動滑鼠或拖曳鏡片，讓中央小圈掃過可疑物件。觀察免費。",
+     "aligned": true,
+     "center": "(377.6, 277.156)"
+    }
+   ],
+   "bgm": "strange_experiments_80bpm.ogg",
+   "ambience": ""
+  },
+  "memory_black_market": {
+   "step": "lens lens-market",
+   "location": "memory_black_market",
+   "body": [
+    {
+     "id": "scan_market_claim",
+     "title": "檢視訊號",
+     "shown": true,
+     "status": "移動滑鼠或拖曳鏡片，讓中央小圈掃過可疑物件。觀察免費。",
+     "aligned": true,
+     "center": "(985.6, 410.4)"
+    }
+   ],
+   "bgm": "night_club_chill_100bpm.ogg",
+   "ambience": ""
+  },
+  "sewer_passage": {
+   "step": "shot sewer",
+   "location": "sewer_passage",
+   "body": [],
+   "bgm": "strange_experiments_80bpm.ogg",
+   "ambience": "rain_street.wav"
+  },
+  "abandoned_warehouse": {
+   "step": "lens lens-warehouse",
+   "location": "abandoned_warehouse",
+   "body": [
+    {
+     "id": "scan_warehouse_batch",
+     "title": "檢視訊號",
+     "shown": true,
+     "status": "移動滑鼠或拖曳鏡片，讓中央小圈掃過可疑物件。觀察免費。",
+     "aligned": true,
+     "center": "(960.0, 432.0)"
+    }
+   ],
+   "bgm": "strange_experiments_80bpm.ogg",
+   "ambience": ""
+  },
+  "zhengtek_exterior": {
+   "step": "lens lens-dispatch",
+   "location": "zhengtek_exterior",
+   "body": [
+    {
+     "id": "scan_dispatch_clock",
+     "title": "檢視訊號",
+     "shown": true,
+     "status": "移動滑鼠或拖曳鏡片，讓中央小圈掃過可疑物件。觀察免費。",
+     "aligned": true,
+     "center": "(665.6, 381.6)"
+    }
+   ],
+   "bgm": "strange_experiments_80bpm.ogg",
+   "ambience": "rain_street.wav"
+  },
+  "auction_handover_room": {
+   "step": "lens lens-auction",
+   "location": "auction_handover_room",
+   "body": [
+    {
+     "id": "auction_batch",
+     "title": "檢視訊號",
+     "shown": true,
+     "status": "移動滑鼠或拖曳鏡片，讓中央小圈掃過可疑物件。觀察免費。",
+     "aligned": true,
+     "center": "(896.0001, 345.5923)"
+    }
+   ],
+   "bgm": "night_club_chill_100bpm.ogg",
+   "ambience": ""
+  },
+  "bitstorm_cafe": {
+   "step": "lens lens-backup",
+   "location": "bitstorm_cafe",
+   "body": [
+    {
+     "id": "scan_unsent_backup",
+     "title": "檢視訊號",
+     "shown": true,
+     "status": "移動滑鼠或拖曳鏡片，讓中央小圈掃過可疑物件。觀察免費。",
+     "aligned": true,
+     "center": "(998.4, 381.6)"
+    }
+   ],
+   "bgm": "night_club_chill_100bpm.ogg",
+   "ambience": "equipment_room.wav"
+  }
+ },
+ "cases": {
+  "discard": {
+   "name": "刪除私人快取，先查浩然接收",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    7,
+    4
+   ],
+   "end": "ending_a_justice",
+   "variant": "joint",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "pairs_only": {
+   "name": "僅配對第二章四組證物",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    8
+   ],
+   "end": "ending_a_justice",
+   "variant": "accountable",
+   "facts": [
+    "購買市場線索，留下報價權",
+    "出賣幽靈身份；補救不撤銷外流",
+    "保留的交易次數：2"
+   ],
+   "items": [
+    "comm_frequency",
+    "echo_symbol",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "memory_sample",
+    "trade_ledger",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "reads_only": {
+   "name": "僅讀第二章六張卡，保留未配對狀態",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    2
+   ],
+   "end": "ending_a_justice",
+   "variant": "accountable",
+   "facts": [
+    "購買市場線索，留下報價權",
+    "出賣幽靈身份；補救不撤銷外流",
+    "保留的交易次數：2"
+   ],
+   "items": [
+    "comm_frequency",
+    "echo_symbol",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "memory_sample",
+    "trade_ledger",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "no_badge": {
+   "name": "不進黑市，只查公開欄位",
+   "start": "clinic",
+   "finish": "black_market",
+   "energy": [
+    8,
+    7
+   ],
+   "end": "ending_a_justice",
+   "variant": "joint",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "named_only": {
+   "name": "不進黑市，具名查交割表",
+   "start": "clinic",
+   "finish": "black_market",
+   "energy": [
+    8,
+    7
+   ],
+   "end": "ending_a_justice",
+   "variant": "accountable",
+   "facts": [
+    "使用拍賣交割引介，留下具名查閱紀錄"
+   ],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "clinic_cancel": {
+   "name": "最後一次先存回執，章末再回電",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    2,
+    0
+   ],
+   "end": "ending_b_grey_deal",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "sold_early": {
+   "name": "出賣幽靈並拒絕補救，再到黑市",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    8
+   ],
+   "end": "ending_b_grey_deal",
+   "variant": "",
+   "facts": [
+    "出賣幽靈身份；補救不撤銷外流",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "hao_ran_diary",
+    "trade_ledger",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "leads_c": {
+   "name": "代辦、窗口、第三席、停鍵承接至 C",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    2,
+    1
+   ],
+   "end": "ending_c_memory_rebirth",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "clinic_fast": {
+   "name": "轉介紙本，不訪黑市",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    8
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "market_fast": {
+   "name": "交割紙本，繞過黑市正門",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    8,
+    8
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [
+    "交給蛇女的晶片副本",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "clinic_zero": {
+   "name": "零餘額進轉介線",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    0,
+    0
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "market_zero": {
+   "name": "零餘額進交割線",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    0,
+    0
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [
+    "交給蛇女的晶片副本",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "clinic_last": {
+   "name": "轉介最後兩次，判錯後免費重試",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    2,
+    0
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "market_last": {
+   "name": "交割最後一次，判錯後免費重試",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    1,
+    0
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [
+    "交給蛇女的晶片副本",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "clinic_one": {
+   "name": "轉介只剩一次，中途走紙本",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    1,
+    0
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "switch_nopass": {
+   "name": "改查交割，沒有身分晶片",
+   "start": "clinic",
+   "finish": "black_market",
+   "energy": [
+    8,
+    7
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "ghost_first": {
+   "name": "先獲接應，後到黑市威脅幽靈",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    8
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "echo_symbol",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "named_return": {
+   "name": "具名後切去轉介，再回交割",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    8,
+    5
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [
+    "使用拍賣交割引介，留下具名查閱紀錄",
+    "交給蛇女的晶片副本",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "visual_clinic": {
+   "name": "五處鷹眼與下水道、章末摘要截圖",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    6
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [
+    "購買市場線索，留下報價權",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "memory_sample",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "visual_market": {
+   "name": "交割與網咖的鷹眼、晶片來源",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    7,
+    6
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [
+    "使用拍賣交割引介，留下具名查閱紀錄",
+    "交給蛇女的晶片副本",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "A_paper": {
+   "name": "轉介紙本，沒有交易也沒有帳本",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    0,
+    0
+   ],
+   "end": "ending_a_justice",
+   "variant": "joint",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "B_paper": {
+   "name": "交割紙本，無追討權協議",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    0,
+    0
+   ],
+   "end": "ending_b_grey_deal",
+   "variant": "",
+   "facts": [
+    "交給蛇女的晶片副本",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "C_patient": {
+   "name": "先查浩然，拿改派回條對質",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    2,
+    0
+   ],
+   "end": "ending_c_memory_rebirth",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "A_ledger": {
+   "name": "具名保帳，幽靈接應與趙明委託",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    8,
+    7
+   ],
+   "end": "ending_a_justice",
+   "variant": "accountable",
+   "facts": [
+    "使用拍賣交割引介，留下具名查閱紀錄",
+    "交給蛇女的晶片副本",
+    "購買市場線索，留下報價權",
+    "保留的交易次數：2"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "memory_sample",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "B_batch": {
+   "name": "先查整批，企業入口與小鬼委託",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    6
+   ],
+   "end": "ending_b_grey_deal",
+   "variant": "",
+   "facts": [
+    "侵入市場，留下裝置識別",
+    "出賣幽靈身份；補救不撤銷外流",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "echo_symbol",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "hao_ran_diary",
+    "memory_sample",
+    "trade_ledger",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "C_dispatch": {
+   "name": "核對去向，註銷資格後有限接應",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    8,
+    7
+   ],
+   "end": "ending_c_memory_rebirth",
+   "variant": "",
+   "facts": [
+    "交給蛇女的晶片副本",
+    "出賣幽靈身份；補救不撤銷外流",
+    "保留的交易次數：2"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "trade_ledger",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "leads_named": {
+   "name": "具名拒保，查四條第一章追索線",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    2,
+    1
+   ],
+   "end": "ending_a_justice",
+   "variant": "joint",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "leads_private": {
+   "name": "私人回電，保留代辦與第三席",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    2,
+    0
+   ],
+   "end": "ending_b_grey_deal",
+   "variant": "",
+   "facts": [
+    "交給蛇女的晶片副本",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "field_scans": {
+   "name": "連查六處現場，訂獨立照護條款",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    7,
+    1
+   ],
+   "end": "ending_b_grey_deal",
+   "variant": "",
+   "facts": [
+    "購買市場線索，留下報價權",
+    "出賣幽靈身份；補救不撤銷外流",
+    "保留的交易次數：2"
+   ],
+   "items": [
+    "comm_frequency",
+    "echo_symbol",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "memory_sample",
+    "trade_ledger",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "card_reads": {
+   "name": "配對與讀卡都做，檢查跨章保存",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    2
+   ],
+   "end": "ending_a_justice",
+   "variant": "accountable",
+   "facts": [
+    "購買市場線索，留下報價權",
+    "出賣幽靈身份；補救不撤銷外流",
+    "保留的交易次數：2"
+   ],
+   "items": [
+    "comm_frequency",
+    "echo_symbol",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "memory_sample",
+    "trade_ledger",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "card_control": {
+   "name": "對照組，持有 11 件但不讀不配",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    8,
+    8
+   ],
+   "end": "ending_a_justice",
+   "variant": "accountable",
+   "facts": [
+    "購買市場線索，留下報價權",
+    "出賣幽靈身份；補救不撤銷外流",
+    "保留的交易次數：2"
+   ],
+   "items": [
+    "comm_frequency",
+    "echo_symbol",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "memory_sample",
+    "trade_ledger",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "paper_over_full": {
+   "name": "轉介已可深入交接，仍先選紙本",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    2,
+    0
+   ],
+   "end": "ending_c_memory_rebirth",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "paper_auction": {
+   "name": "具名查閱後改走紙本",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    1,
+    0
+   ],
+   "end": "ending_a_justice",
+   "variant": "accountable",
+   "facts": [
+    "使用拍賣交割引介，留下具名查閱紀錄",
+    "交給蛇女的晶片副本",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "all_cancels": {
+   "name": "暫停、取消、猜錯、回查及換線",
+   "start": "clinic",
+   "finish": "black_market",
+   "energy": [
+    8,
+    2
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [
+    "使用拍賣交割引介，留下具名查閱紀錄"
+   ],
+   "items": [
+    "comm_frequency",
+    "echo_symbol",
+    "fake_id_chip",
+    "ghost_identity_trace",
+    "ghost_relay_token",
+    "hao_ran_diary",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  },
+  "taps": {
+   "name": "侵蝕後看筆記，敲兩下並協助申訴",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    0,
+    0
+   ],
+   "end": "ending_a_justice",
+   "variant": "accountable",
+   "facts": [
+    "侵入市場，留下裝置識別"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "memory_sample",
+    "trade_ledger",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "kitchen": {
+   "name": "重說一次，將電話移到廚房",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    0,
+    0
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [
+    "交給蛇女的晶片副本",
+    "侵入市場，留下裝置識別",
+    "保留的交易次數：1"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "memory_sample",
+    "trade_ledger",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "hangup": {
+   "name": "談過白光，結束通話",
+   "start": "clinic",
+   "finish": "clinic",
+   "energy": [
+    0,
+    0
+   ],
+   "end": "",
+   "variant": "",
+   "facts": [],
+   "items": [
+    "comm_frequency",
+    "hao_ran_diary",
+    "victim_list",
+    "zhengtek_memo"
+   ]
+  },
+  "pledge": {
+   "name": "交出路由，歸還私留副本，隔離設備",
+   "start": "black_market",
+   "finish": "black_market",
+   "energy": [
+    7,
+    3
+   ],
+   "end": "ending_b_grey_deal",
+   "variant": "",
+   "facts": [
+    "交給市場的受害者聯絡路由",
+    "未經浩然同意複製私人備份",
+    "交給蛇女的晶片副本",
+    "購買市場線索，留下報價權",
+    "保留的交易次數：2"
+   ],
+   "items": [
+    "comm_frequency",
+    "fake_id_chip",
+    "hao_ran_diary",
+    "memory_sample",
+    "victim_list",
+    "warehouse_map",
+    "zhengtek_memo"
+   ]
+  }
+ }
+}

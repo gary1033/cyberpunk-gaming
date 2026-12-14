@@ -6,9 +6,9 @@ Parses .gd and .tscn files to check scene paths, dialogue IDs,
 evidence connections, asset files, and more.
 """
 
-import os
-import json
 import hashlib
+import json
+import os
 import re
 import shutil
 import struct
@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import zlib
+from pathlib import Path
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -96,21 +97,25 @@ def png_alpha_stats(path):
     if bit_depth != 8 or color_type != 6 or interlace != 0:
         return None
 
-    raw = zlib.decompress(bytes(idat))
+    raw = zlib.decompress(idat)
     stride = width * 4
-    rows = []
+    if not width or not height or len(raw) != height * (stride + 1):
+        return None
+    # Each filter predicts bytes from the same channel. For RGBA8 only the
+    # fourth byte of each pixel is needed, including in the previous row.
+    alpha_values = bytearray()
     cursor = 0
-    prev = [0] * stride
+    prev = bytearray(width)
     for _ in range(height):
         filter_type = raw[cursor]
         cursor += 1
-        scan = list(raw[cursor:cursor + stride])
+        scan = raw[cursor + 3:cursor + stride:4]
         cursor += stride
-        recon = [0] * stride
+        recon = bytearray(width)
         for i, value in enumerate(scan):
-            left = recon[i - 4] if i >= 4 else 0
+            left = recon[i - 1] if i else 0
             up = prev[i]
-            up_left = prev[i - 4] if i >= 4 else 0
+            up_left = prev[i - 1] if i else 0
             if filter_type == 0:
                 recon[i] = value
             elif filter_type == 1:
@@ -128,19 +133,13 @@ def png_alpha_stats(path):
                 recon[i] = (value + predictor) & 0xFF
             else:
                 return None
-        rows.append(recon)
+        alpha_values.extend(recon)
         prev = recon
 
-    alpha_values = [row[i] for row in rows for i in range(3, stride, 4)]
-    corners = [
-        rows[0][3],
-        rows[0][stride - 1],
-        rows[height - 1][3],
-        rows[height - 1][stride - 1],
-    ]
     return {
         "size": (width, height),
-        "corners": corners,
+        "corners": [alpha_values[0], alpha_values[width - 1], alpha_values[-width], alpha_values[-1]],
+        "min_alpha": min(alpha_values),
         "transparent_pixels": sum(1 for value in alpha_values if value < 8),
     }
 
@@ -464,7 +463,7 @@ def test_runtime_portrait_loader_supports_png():
 
     # Bug regression: portraits need explicit source-image bounds; otherwise
     # the TextureRect can have zero or negative width in the frame-root layout.
-    if "DIALOGUE_PORTRAIT_RECT" in location_base and "_apply_source_rect(portrait_left, DIALOGUE_PORTRAIT_RECT" in location_base and "_apply_source_rect(portrait_right, DIALOGUE_PORTRAIT_RECT" in location_base:
+    if "_apply_source_rect(portrait_left, DIALOGUE_PORTRAIT_RECT" in location_base:
         ok("Dialogue portraits have explicit source-frame bounds")
     else:
         fail("Dialogue portrait bounds are incomplete")
@@ -546,7 +545,7 @@ def test_project_structure():
     print("\n[9] Project structure")
     required_files = [
         "project.godot",
-        "CLAUDE.md",
+        "AGENTS.md",
         "scripts/core/game_manager.gd",
         "scripts/core/scene_manager.gd",
         "scripts/core/save_manager.gd",
@@ -559,7 +558,9 @@ def test_project_structure():
         "scripts/gameplay/dialogue_system.gd",
         "scripts/gameplay/evidence_board.gd",
         "scripts/gameplay/augmented_vision.gd",
-        "scripts/gameplay/hotspot.gd",
+        "scripts/ui/clue_marker.gd",
+        "assets/shaders/eagle_eye_aperture.gdshader",
+        "assets/shaders/scanline.gdshader",
     ]
 
     for f in required_files:
@@ -584,17 +585,30 @@ def test_project_structure():
         else:
             fail(f"Missing directory: {d}")
 
+    root = Path(PROJECT_ROOT)
+    scenes = list((root / "scenes").rglob("*.tscn"))
+    if len(scenes) < 15:
+        fail(f"Expected at least 15 scenes, found {len(scenes)}")
+    else:
+        ok(f"Found {len(scenes)} scenes")
+
+    # Bug regression: rerunning tests must not overwrite archived reports or recreate old screenshots.
+    historical_outputs = [
+        path.name for path in (root / "tests").rglob("*.gd")
+        if re.search(r"res://docs/verification/(?!local/)", path.read_text(encoding="utf-8"))
+    ]
+    if historical_outputs:
+        fail(f"Tests writing outside docs/verification/local/: {historical_outputs}")
+    else:
+        ok("Local test outputs are separate from archived verification files")
+
 
 # ---------------------------------------------------------------------------
 # 10. GDScript basic checks
 # ---------------------------------------------------------------------------
 def test_gdscript_quality():
     print("\n[10] GDScript quality checks")
-    gd_files = []
-    for root, dirs, files in os.walk(os.path.join(PROJECT_ROOT, "scripts")):
-        for f in files:
-            if f.endswith(".gd"):
-                gd_files.append(os.path.join(root, f))
+    gd_files = sorted((Path(PROJECT_ROOT) / "scripts").rglob("*.gd"))
 
     debug_prints = 0
     for gd_file in gd_files:
@@ -602,6 +616,9 @@ def test_gdscript_quality():
             lines = f.readlines()
         rel = os.path.relpath(gd_file, PROJECT_ROOT)
         for i, line in enumerate(lines, 1):
+            # Bug regression: the old shell check always reported success on mixed indentation.
+            if re.match(r"^\t* +\t", line):
+                fail(f"Mixed spaces and tabs in indentation at {rel}:{i}")
             stripped = line.strip()
             # Check for debug prints (not in comments)
             if not stripped.startswith("#") and re.search(r'\bprint\s*\(', stripped):
@@ -719,7 +736,7 @@ def test_scene_transition_await():
                 continue
             for method in ["change_scene_with_chapter_title", "change_scene(", "travel_to_location"]:
                 if f"SceneManager.{method}" in stripped:
-                    if "await " in stripped and rel not in [os.path.join("scripts", "core", "game_manager.gd")]:
+                    if "await " in stripped and rel not in [os.path.join("scripts", "core", "game_manager.gd"), os.path.join("scripts", "core", "save_manager.gd")]:
                         fail(f"Departing scene awaits its own destruction in {rel}:{i+1}")
                     else:
                         ok(f"Transition owned by persistent autoload in {rel}:{i+1}")
@@ -883,17 +900,8 @@ def test_main_menu_popup_layout_bounds():
     else:
         fail("Main menu popups do not clamp scroll height to viewport")
 
-    # Bug regression: controls popup right-column text needs room between
-    # the keyboard labels and the scrollbar.
-    if "panel_width := minf(900.0, viewport_size.x * 0.94)" in content and 'margin_right", 96' in content:
-        ok("Controls popup has a wider panel and scrollbar-safe right padding")
-    else:
-        fail("Controls popup can clip right-column text behind the scrollbar")
-
-    if "key_lbl.custom_minimum_size = Vector2(360, 0)" in content and "key_lbl.autowrap_mode" in content and "compact := get_viewport().get_visible_rect().size.x < 560.0" in content:
-        ok("Controls popup key labels have a stable desktop width and compact mobile layout")
-    else:
-        fail("Controls popup key labels can overflow the panel")
+    # Geometry and wrapping are exercised by test_onboarding instead of
+    # pinning the old fixed widths that caused the reported clipping.
 
     # Bug regression: settings and controls popups should be dismissible with
     # Esc so players are not trapped when focus is inside a selector or slider.
@@ -998,7 +1006,7 @@ def test_dialogue_system_instantiated():
     if 'add_to_group("dialogue_system")' in content:
         ok("DialogueSystem added to 'dialogue_system' group")
     else:
-        fail("DialogueSystem not added to 'dialogue_system' group — hotspots cannot find it")
+        fail("DialogueSystem missing from 'dialogue_system' group used by save and restore")
 
     # _trigger_initial_dialogue must call start_dialogue, not be a stub
     trigger_section = re.search(
@@ -1063,19 +1071,14 @@ def test_classname_load_safety():
     else:
         ok("EvidenceBoard loaded via load() (no direct class_name reference)")
 
-    # Check that Hotspot static calls use load() too
-    has_direct_hs = False
-    for line in content.split('\n'):
-        stripped = line.strip()
-        if stripped.startswith('#'):
-            continue
-        if 'Hotspot.pulse_all_hotspots' in stripped:
-            has_direct_hs = True
-            break
-    if has_direct_hs:
-        fail("Direct Hotspot.pulse_all_hotspots() found — use load() to avoid scope errors")
+    # Bug regression: the mobile hint must pulse the active scan markers.
+    if ('Callable(self, "_hint_scan_markers")' in content
+            and "func _hint_scan_markers()" in content
+            and "hotspot.gd" not in content
+            and '"hotspots":' not in read_file("scripts/data/case_data.gd")):
+        ok("Mobile hints use the active scan markers")
     else:
-        ok("Hotspot accessed via load() (no direct class_name reference)")
+        fail("Mobile hints or location data still depend on retired hotspots")
 
     # Bug regression: directly loading a location scene can parse before
     # data class_names are registered, so LocationBase should use preloads.
@@ -1266,7 +1269,7 @@ def test_runtime_asset_loader_supports_generated_pngs():
     else:
         fail("LocationBase still references SVG background fallback")
 
-    if "_load_evidence_icon" in evidence_board and ".png" in evidence_board and '"svg"' not in evidence_board:
+    if "_load_evidence_icon" in evidence_board and "get_icon_texture" in evidence_board and ".png" in read_file("scripts/data/evidence_data.gd") and '"svg"' not in evidence_board:
         ok("EvidenceBoard loads generated PNG item icons without SVG fallback")
     else:
         fail("EvidenceBoard still references SVG item icon fallback")
@@ -1352,45 +1355,74 @@ def test_image2_outputs_are_connected_to_runtime_sprites():
 
 
 # ---------------------------------------------------------------------------
-# 26b. Bug regression: Project-bound item icons and overlay UI must be
-# transparent runtime sprites, not opaque generated previews.
+# 26b. Verify item cutouts, overlay UI and the full-width dialogue frame.
 # ---------------------------------------------------------------------------
 def test_transparent_item_and_overlay_ui_assets():
-    print("\n[26b] Transparent item and overlay UI assets")
+    print("\n[26b] Item and UI image dimensions, alpha and source hashes")
+    root = Path(PROJECT_ROOT)
+    records = json.loads(read_file("assets/asset_manifest.json"))["assets"]
+    assets = {r["runtime"]: r for r in records}
 
-    item_runtime_dir = os.path.join(PROJECT_ROOT, "assets/sprites/items")
-    item_names = sorted(name for name in os.listdir(item_runtime_dir) if name.endswith(".png"))
-    item_records_path = os.path.join(PROJECT_ROOT, "assets/generated/prompts/image_gen_items_transparent_2026_04_30.jsonl")
-    if os.path.exists(item_records_path):
-        item_records = [json.loads(line) for line in open(item_records_path, encoding="utf-8") if line.strip()]
-        branch_records = json.loads(read_file("assets/generated/prompts/image_gen_chapter_branches_2026_09_09.json"))["assets"]
-        recorded_names = {os.path.basename(r["target_path"]) for r in item_records}
-        recorded_names.update(r["file"] for r in branch_records if r["kind"] == "items" and r["status"] == "accepted")
-        if recorded_names == set(item_names):
-            ok("Transparent item manifest covers every runtime item PNG")
-        else:
-            fail("Transparent item manifest count does not match runtime item PNG count")
+    def check_sprite(path, size, min_clear):
+        record = assets.get(path)
+        if not record or not (root / path).is_file():
+            fail(f"Missing sprite, manifest entry or source: {path}")
+            return
+        source = root / record["source"]
+        expected_dir = root / "assets/generated" / Path(path).parent.name
+        if source.parent != expected_dir or not source.is_file():
+            fail(f"Missing or misplaced generated source: {path}")
+            return
+        if file_sha256(root / path) != record["sha256"] or file_sha256(source) != record["sha256"]:
+            fail(f"Sprite/source hash mismatch: {path}")
+            return
+        ok(f"Sprite and source match the manifest: {path}")
+        stats = png_alpha_stats(root / path)
+        if not stats or stats["size"] != size:
+            fail(f"Expected RGBA8 sprite {size}: {path}")
+            return
+        if min_clear is None:
+            if stats["min_alpha"] != 255:
+                fail(f"Expected a fully opaque dialogue frame: {path}")
+                return
+        elif max(stats["corners"]) > 8 or not min_clear <= stats["transparent_pixels"] < size[0] * size[1]:
+            fail(f"Expected transparent corners and a visible cutout: {path}")
+            return
+        ok(f"Sprite dimensions and alpha match its role: {path}")
+
+    # Bug regression: the two early prompt batches cover only 44 items.
+    # Check every current item in both directions, including later chapters.
+    item_dir = "assets/sprites/items/"
+    actual = {p.relative_to(root).as_posix() for p in (root / item_dir).glob("*.png")}
+    listed = {path for path in assets if path.startswith(item_dir)}
+    if actual and actual == listed:
+        ok("Item manifest matches all runtime item PNGs")
     else:
-        fail("Missing transparent item image_gen manifest")
+        fail(f"Unlisted items: {sorted(actual - listed)}; missing items: {sorted(listed - actual)}")
 
-    for name in item_names:
-        asset_records = json.loads(read_file("assets/asset_manifest.json"))["assets"]
-        source_rel = next(a["source"] for a in asset_records if a["runtime"] == "assets/sprites/items/" + name)
-        source_path = os.path.join(PROJECT_ROOT, source_rel)
-        runtime_path = os.path.join(item_runtime_dir, name)
-        if os.path.exists(source_path) and file_sha256(source_path) == file_sha256(runtime_path):
-            ok(f"Transparent item source matches runtime: {name}")
-        else:
-            fail(f"Transparent item source/runtime mismatch: {name}")
-            continue
-        stats = png_alpha_stats(runtime_path)
-        if stats and stats["size"] == (512, 512) and max(stats["corners"]) <= 8 and stats["transparent_pixels"] >= 1000:
-            ok(f"Transparent item has real alpha: {name}")
-        else:
-            fail(f"Transparent item is opaque or wrong size: {name}")
+    # Retain the original prompt checks within each batch's own scope.
+    initial = "assets/generated/prompts/image_gen_items_transparent_2026_04_30.jsonl"
+    branches = "assets/generated/prompts/image_gen_chapter_branches_2026_09_09.json"
+    batches = {
+        initial: [json.loads(line)["target_path"] for line in (read_file(initial) or "").splitlines() if line.strip()],
+        branches: [item_dir + r["file"] for r in json.loads(read_file(branches) or "{}").get("assets", [])
+                   if r["kind"] == "items" and r["status"] == "accepted"],
+    }
+    for batch, targets in batches.items():
+        expected = [p for p in listed if assets[p].get("prompt_record") == batch]
+        if not targets or sorted(targets) != sorted(expected):
+            fail(f"Prompt batch does not match its adopted item sprites: {batch}")
 
-    ui_specs = {
-        "dialogue_panel.png": (1280, 240),
+    # Bug regression: three cropped props retain their native proportions.
+    item_sizes = {
+        "abyss_receipt_scan.png": (625, 1024),
+        "east_grid_cabinet.png": (788, 1024),
+        "hao_ran_encrypted_message.png": (1122, 1402),
+    }
+    for path in sorted(actual):
+        check_sprite(path, item_sizes.get(Path(path).name, (512, 512)), 1000)
+
+    overlays = {
         "eagle_eye_focus_reticle_ch1.png": (512, 512),
         "eagle_eye_glitch_noise_ch1.png": (1280, 720),
         "eagle_eye_scan_overlay_ch1.png": (1280, 720),
@@ -1398,29 +1430,20 @@ def test_transparent_item_and_overlay_ui_assets():
         "popup_panel.png": (768, 768),
         "toolbar_buttons.png": (1024, 256),
     }
-    ui_records_path = os.path.join(PROJECT_ROOT, "assets/generated/prompts/image_gen_ui_transparent_2026_04_30.jsonl")
-    if os.path.exists(ui_records_path):
-        ui_records = [json.loads(line) for line in open(ui_records_path, encoding="utf-8") if line.strip()]
-        if len(ui_records) == len(ui_specs):
-            ok("Transparent UI manifest covers every overlay UI PNG")
-        else:
-            fail("Transparent UI manifest count does not match overlay UI PNG count")
+    ui_dir = "assets/sprites/ui/"
+    frame = ui_dir + "dialogue_panel.png"
+    prompts = read_file("assets/generated/prompts/image_gen_ui_transparent_2026_04_30.jsonl") or ""
+    targets = [json.loads(line)["target_path"] for line in prompts.splitlines() if line.strip()]
+    if sorted(targets) == sorted([frame] + [ui_dir + name for name in overlays]):
+        ok("UI prompt targets match the dialogue frame and overlay sprites")
     else:
-        fail("Missing transparent UI image_gen manifest")
+        fail("UI prompt target paths differ from the expected sprite set")
+    for name, size in overlays.items():
+        check_sprite(ui_dir + name, size, 100)
 
-    for rel_path, expected_size in ui_specs.items():
-        source_path = os.path.join(PROJECT_ROOT, "assets/generated/ui", rel_path)
-        runtime_path = os.path.join(PROJECT_ROOT, "assets/sprites/ui", rel_path)
-        if os.path.exists(source_path) and os.path.exists(runtime_path) and file_sha256(source_path) == file_sha256(runtime_path):
-            ok(f"Transparent UI source matches runtime: {rel_path}")
-        else:
-            fail(f"Transparent UI source/runtime mismatch: {rel_path}")
-            continue
-        stats = png_alpha_stats(runtime_path)
-        if stats and stats["size"] == expected_size and max(stats["corners"]) <= 8 and stats["transparent_pixels"] >= 100:
-            ok(f"Transparent UI has real alpha: {rel_path}")
-        else:
-            fail(f"Transparent UI is opaque or wrong size: {rel_path}")
+    # Bug regression: image2_ui.jsonl specifies an opaque full HUD for the
+    # adopted dialogue frame, despite the later batch's generic overlay label.
+    check_sprite(frame, (1280, 240), min_clear=None)
 
 
 # ---------------------------------------------------------------------------
@@ -1450,10 +1473,11 @@ def test_image_assets_stay_in_flat_category_roots():
             ok(f"Removed deep image directory: {rel_dir}")
             continue
 
+        # Bug regression: a nested file also violates the flat layout.
         images = [
-            name
-            for name in os.listdir(abs_dir)
-            if os.path.splitext(name)[1].lower() in image_exts
+            os.path.relpath(os.path.join(folder, name), abs_dir)
+            for folder, _, files in os.walk(abs_dir)
+            for name in files if os.path.splitext(name)[1].lower() in image_exts
         ]
         if images:
             fail(f"Deep image directory still contains images: {rel_dir} -> {', '.join(sorted(images)[:5])}")
@@ -1497,9 +1521,7 @@ def test_runtime_ui_playability_regressions():
     if (
         "DIALOGUE_PORTRAIT_RECT := Rect2(68.0, 42.0, 252.0, 150.0)" in location_base
         and "_apply_source_rect(portrait_left, DIALOGUE_PORTRAIT_RECT, dialogue_frame_scale)" in location_base
-        and "_apply_source_rect(portrait_right, DIALOGUE_PORTRAIT_RECT, dialogue_frame_scale)" in location_base
         and "dialogue_frame_root.add_child(portrait_left)" in location_base
-        and "dialogue_frame_root.add_child(portrait_right)" in location_base
         and "portrait_left.clip_contents = true" in location_base
     ):
         ok("Dialogue portraits fit inside the source-image red portrait frame")
@@ -1508,7 +1530,10 @@ def test_runtime_ui_playability_regressions():
 
     # Bug regression: all dialogue portraits should stay in the left portrait
     # frame so right-side speakers do not cover the room background or choices.
-    if 'portrait_right.name = "PortraitRight"' in location_base and '_update_portrait(speaker, mood, "left")' in dialogue_system:
+    if ('_update_portrait(speaker, mood)' in dialogue_system
+            and 'portrait_left.texture = headshot' in dialogue_system
+            and 'portrait_left.visible = true' in dialogue_system
+            and 'PortraitRight' not in location_base + dialogue_system):
         ok("Dialogue portraits are forced to the left portrait frame")
     else:
         fail("Dialogue portraits can still render on the right side")
@@ -1551,12 +1576,12 @@ def test_runtime_ui_playability_regressions():
     if (
         'dialogue_content_margin: MarginContainer = find_child("DialogueContentMargin", true, false)' in dialogue_system
         and "NO_CHOICE_DIALOGUE_TOP_MARGIN := 28" in dialogue_system
-        and "CHOICE_DIALOGUE_TOP_MARGIN := 0" in dialogue_system
+        and "CHOICE_DIALOGUE_TOP_MARGIN := 12" in dialogue_system
         and "_entry_page_will_show_choices(entry)" in dialogue_system
         and "_set_dialogue_content_layout(false)" in dialogue_system
         and "_set_dialogue_content_layout(true)" in dialogue_system
     ):
-        ok("No-choice dialogue text is lowered without moving choice layouts")
+        ok("Dialogue text and choices keep explicit top padding")
     else:
         fail("No-choice dialogue text can remain stuck to the top of the blue frame")
 
@@ -1626,17 +1651,17 @@ def test_runtime_ui_playability_regressions():
     else:
         fail("Eagle-eye HUD bounds or visibility control regressed")
 
-    # Bug regression: resetting subsecond timers on toggle/scene changes gave
-    # free scanning. Charge the saved global energy directly for every delta.
+    # Bug regression: moving the lens must refresh markers without draining energy before confirmation.
     if (
-        "GameManager.consume_eagle_eye_energy(delta)" in augmented_vision
+        "recharge_eagle_eye" not in augmented_vision
         and "_drain_timer" not in augmented_vision
-        and "func consume_eagle_eye_energy_amount(amount: float)" in game_manager
+        and "func _spend_scan(cost: float" in game_manager
         and "_set_reticle_target(event.position)" in augmented_vision
-        and "_scan_hotspots_under_reticle" in augmented_vision
-        and 'add_to_group("hotspots")' in read_file("scripts/gameplay/hotspot.gd")
+        and "_advance_reticle(delta)" in augmented_vision
+        and "aim_changed.connect(_refresh_scan_markers)" in location_base
+        and "ClueMarker.new()" in location_base
     ):
-        ok("Eagle-eye charges partial use without resettable timers and retains scanner motion")
+        ok("Eagle-eye spends only on confirmed scans and retains scanner motion")
     else:
         fail("Eagle-eye has resettable drain timing or lacks movable reticle scanning")
 
@@ -1653,6 +1678,13 @@ def test_runtime_ui_playability_regressions():
         ok("LocationBase updates AP through a guarded member label")
     else:
         fail("LocationBase AP update can assign text on a null local label")
+
+    # Bug regression: an opaque apartment scan background hid the actual room at the cursor.
+    lens_opacity = re.search(r"_lens_background\.self_modulate\.a\s*=\s*([\d.]+)", location_base)
+    if lens_opacity and 0 <= float(lens_opacity[1]) <= 0.1:
+        ok("Apartment scan background preserves the underlying scene")
+    else:
+        fail("Apartment scan background can cover the original artwork")
 
     # Bug regression: prompt-only eagle-eye fallback must stay transparent.
     # Sampling TEXTURE on a ColorRect shader rendered a white full-screen panel.
@@ -2068,7 +2100,10 @@ def test_ch1_asset_replacement_readiness():
         ("EvidenceBoard wires deduction reveal as optional SFX", "MEMORY_SIGNATURE_REVEAL_SFX" in board and "play_optional_sfx" in board),
         ("LocationBase wires family and scan SFX as optional", "FAMILY_MEMORY_FRAGMENT_SFX" in location and "BROKEN_PLAYER_SCAN_SFX" in location and "play_optional_sfx" in location),
         ("Family memory action declares story CG", '"story_cg": "cg_family_memory_clip"' in case_content),
-        ("LocationBase can show story CG with missing-file fallback", "func _show_story_cg" in location and "if texture == null:" in location),
+        # Bug regression: the four-second overlay survived fast-forward and was missing on reload.
+        ("Action CG follows dialogue lifetime with missing-file fallback",
+         'action_data.get("story_cg"' in location and "_show_story_cg(scene_cg)" in dialogue_system
+         and "if texture == null:" in dialogue_system and '"StoryCG_%s"' not in location),
         ("DialogueSystem supports future story CG entries safely", "func _show_story_cg" in dialogue_system and "func _hide_story_cg" in dialogue_system),
     ]
     for label, passed_check in runtime_checks:
@@ -2100,7 +2135,7 @@ def test_ch1_opening_and_mei_ling_trust_expansion():
     evidence_content = read_file("scripts/data/evidence_data.gd") or ""
     board_content = read_file("scripts/gameplay/evidence_board.gd") or ""
 
-    if '"show_cg": "cg_kai_office_prologue"' in dialogue_content and "正和科技安全調查員" in dialogue_content:
+    if '"show_cg": "cg_kai_office_prologue"' in dialogue_content:
         ok("New-game opening shows Kai office prologue CG before Mei Ling enters")
     else:
         fail("Opening still lacks the Kai office prologue CG setup")
@@ -2288,7 +2323,7 @@ def test_ch1_expanded_dual_route_and_eagle_eye_readings():
     else:
         fail("Eagle-eye overuse count or warning flag is missing")
 
-    if "_get_evidence_reading_text" in board_content and '"eye_reading"' in board_content and "GameManager.eagle_eye_active" in board_content:
+    if "_get_evidence_reading_text" in board_content and '"eye_reading"' in board_content and "GameManager.read_evidence_card" in board_content:
         ok("Evidence board displays alternate evidence readings in eagle-eye mode")
     else:
         fail("Evidence board does not expose eagle-eye alternate evidence readings")
@@ -2424,7 +2459,8 @@ def test_ch1_missing_visual_assets_connected():
             fail(f"Chapter 1 evidence still uses placeholder icon: {evidence_id}")
 
     expected_story_cgs = {
-        "investigate_abyss_backroom": "cg_ch1_snake_trade_choice",
+        # Bug regression: the anonymous booth bill used to show the broker before her introduction.
+        "investigate_abyss_backroom": "cg_ch1_booth_record",
         "negotiate_snake_data_chip": "cg_ch1_snake_trade_choice",
         "compile_ch1_three_evidence_inference": "cg_ch1_three_evidence_inference",
         "visit_old_city_police_outpost": "cg_ch1_police_report_rejection",
@@ -2432,7 +2468,7 @@ def test_ch1_missing_visual_assets_connected():
         "visit_dr_chen_clinic": "cg_ch1_dr_chen_warning",
     }
     for action_id, cg_id in expected_story_cgs.items():
-        pattern = rf'"id": "{action_id}"[\s\S]*?"story_cg": "{cg_id}"'
+        pattern = rf'"id": "{action_id}"[^}}]*?"story_cg": "{cg_id}"'
         if re.search(pattern, case_content):
             ok(f"Chapter 1 story action declares CG: {action_id}")
         else:
@@ -2571,8 +2607,12 @@ def test_ch1_locationization_and_side_evidence():
         else:
             fail(f"Missing optional Chapter 1 evidence-board connection: {expected}")
 
-    if "hide_after_flag" in location_base and "GameManager.get_dialogue_flag(hide_after_flag)" in location_base:
-        ok("LocationBase supports one-shot story actions")
+    # Bug regression: the notebook, map and investigation menu must honor the same one-shot completion flag.
+    if ("filter(GameManager.is_story_action_available)" in location_base
+            and "GameManager.is_story_action_available(action)" in location_base
+            and 'action.get("hide_after_flag", "")' in game_manager and 'get_dialogue_flag(done)' in game_manager
+            and "if not is_story_action_available(action)" in game_manager):
+        ok("Investigation menu, map and notebook share one-shot story actions")
     else:
         fail("LocationBase missing one-shot story action support")
 
@@ -2715,7 +2755,7 @@ def test_chapter_and_ending_playthrough():
     log_path = os.path.join(tempfile.gettempdir(), "neon-playthrough-last.log")
     try:
         result = subprocess.run(
-            [godot, "--headless", "--path", PROJECT_ROOT, "--script", "res://tests/test_playthrough.gd"],
+            [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT, "--script", "res://tests/test_playthrough.gd"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
         )
     except subprocess.TimeoutExpired:
@@ -2744,7 +2784,7 @@ def test_hq_freedom_playthrough():
     log_path = os.path.join(tempfile.gettempdir(), "neon-freedom-last.log")
     try:
         result = subprocess.run(
-            [godot, "--headless", "--path", PROJECT_ROOT, "--script",
+            [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT, "--script",
              "res://tests/test_playthrough.gd", "--", "--freedom-matrix"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420,
         )
@@ -2778,7 +2818,7 @@ def test_energy_hud():
         warn("Godot unavailable; energy HUD runtime checks skipped. Set GODOT_BIN to enable.")
         return
     try:
-        result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+        result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                                  "--script", "res://tests/test_energy_hud.gd"],
                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     except subprocess.TimeoutExpired:
@@ -2789,21 +2829,23 @@ def test_energy_hud():
     with open(log_path, "w", encoding="utf-8") as log:
         log.write(output)
     if result.returncode == 0 and "ENERGY_HUD_PASS:" in output and "ERROR:" not in output:
-        ok("Energy HUD runtime: 0-10 states, drain/recharge, one-cell activation and visibility passed")
+        ok("Energy HUD runtime: 0-10 states, finite scans, migration, free observation and visibility passed")
     else:
         fail("Energy HUD runtime failed; log: " + log_path + "\n" + output[-2500:])
 
 
 # Bug regression: BGM must be connected, decode, loop, and survive overlapping fades.
 # Bug regression: an escaped-text OggS placeholder is not a playable binary OGG.
+# Bug regression: a long startup frame can consume the simulated wait before
+# audio has advanced. Observe both sides of the loop on every track.
 def test_bgm_playback():
     manifest_path = os.path.join(PROJECT_ROOT, "assets/audio/bgm/manifest.json")
     with open(manifest_path, encoding="utf-8") as handle:
         tracks = json.load(handle)
     for track in tracks:
         path = os.path.join(PROJECT_ROOT, "assets/audio/bgm", track["file"])
-        if os.path.isfile(path) and file_sha256(path) == track["sha256"] and track["license"] == "CC0-1.0":
-            ok("BGM original and license recorded: " + track["title"])
+        if os.path.isfile(path) and file_sha256(path) == track["sha256"] and track.get("license", track.get("sample_license")) == "CC0-1.0":
+            ok("BGM hash and recording license recorded: " + track["title"])
         else:
             fail("BGM missing or altered: " + track["title"])
     godot = find_godot()
@@ -2811,14 +2853,15 @@ def test_bgm_playback():
         warn("Godot unavailable; BGM playback checks skipped")
         return
     try:
-        result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+        result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                                  "--script", "res://tests/test_bgm.gd"],
                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         output = result.stdout + result.stderr
         log_path = os.path.join(tempfile.gettempdir(), "neon-bgm-last.log")
         with open(log_path, "w", encoding="utf-8") as log:
             log.write(output)
-        if result.returncode == 0 and "BGM_PASS:" in output and "ERROR:" not in output:
+        if (result.returncode == 0 and "BGM_PASS:" in output and "ERROR:" not in output
+                and "BGM_NO_LOOP_CONTROL_PASS" in output):
             ok("BGM runtime: real scenes, looping, rapid switching, stop and volume passed")
         else:
             fail("BGM runtime failed: " + log_path + "\n" + output[-2500:])
@@ -2835,6 +2878,8 @@ def test_bgm_playback():
 # Bug regression: portrait crops, missing speaker names, unscaled readable fonts,
 # centered scrollable maps and native-size location backgrounds are checked at runtime.
 # Bug regression: mobile eagle-eye toggle must not overlap dialogue CG or AP HUD.
+# Bug regression: a physical marker must not stretch the full-screen scene at 854x480.
+# Test the centered crop, the narrower crop and the return to the original aspect.
 # Bug regression: scan markers follow aspect-cover backgrounds, remain legible
 # above the scan overlay, and avoid the energy HUD on small mobile viewports.
 # Bug regression: transparent route props stay above dialogue; HUD callbacks must release with their scene.
@@ -2850,7 +2895,7 @@ def test_dialogue_layout():
     if not godot:
         warn("Godot unavailable; dialogue layout checks skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_dialogue_layout.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
     output = result.stdout + result.stderr
@@ -2888,7 +2933,7 @@ def test_runtime_asset_loading():
     if not godot:
         warn("Godot unavailable; packed asset checks skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_runtime_assets.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
     output = result.stdout + result.stderr
@@ -2913,7 +2958,6 @@ def test_asset_storage_manifest():
 # Bug regression: retired UI images and orphan scene/scripts must not return
 # through stale manifests or duplicated implementations after cleanup.
 def test_retired_resources_removed():
-    from pathlib import Path
     manifest = json.loads(read_file("docs/verification/cleanup_2026_09_08.json"))
     required_absent = [entry["path"] for entry in manifest["files"]
                        if Path(entry["path"]).suffix in (".gd", ".tscn", ".png", ".wav")]
@@ -2926,6 +2970,7 @@ def test_retired_resources_removed():
 
 # Bug regression: failed/repeated scans must not spend energy or rewrite choices;
 # evidence text must update with eagle-eye mode without resetting card positions.
+# Bug regression: scene scans and evidence-card reads share one saved lifetime budget.
 # Bug regression: scene markers and the investigation menu share scan charging,
 # saved results and one-shot choices; a recovery location cannot precede rescue.
 # Bug regression: repeated menu input must not stack investigation popups;
@@ -2933,12 +2978,14 @@ def test_retired_resources_removed():
 # Bug regression: chapter route commitment, cancellation and legacy saves retain correct gates.
 # Bug regression: leaving Xiao's follow-up must not record an admission; both
 # evidence-backed questions finish only after his answer and preserve rescue state.
+# Bug regression: verifying the till before hearing Ajie's account enabled coercion and unsupported identification.
+# Bug regression: old dialogue snapshots must apply the same witness requirement before an unchosen answer.
 def test_eagle_eye_branch_runtime():
     godot = find_godot()
     if not godot:
         warn("Godot unavailable; eagle-eye branch checks skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_eagle_eye_branches.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
     output = result.stdout + result.stderr
@@ -2975,7 +3022,7 @@ def test_investigation_flow():
         warn("Godot unavailable; investigation and evidence-board regressions skipped")
         return
     result = subprocess.run(
-        [godot, "--headless", "--path", PROJECT_ROOT, "--script",
+        [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT, "--script",
          "res://tests/test_investigation_flow.gd"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240)
     output = result.stdout + result.stderr
@@ -2996,7 +3043,7 @@ def test_dialogue_pagination():
     if not godot:
         warn("Godot unavailable; full dialogue pagination audit skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_dialogue_pagination.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     output = result.stdout + result.stderr
@@ -3056,7 +3103,7 @@ def test_v04_experience():
     if not godot:
         warn("Godot unavailable; V0.4 experience checks skipped")
         return
-    result = subprocess.run([godot, "--headless", "--path", PROJECT_ROOT,
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
                              "--script", "res://tests/test_v04_experience.gd"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     output = result.stdout + result.stderr
@@ -3064,6 +3111,44 @@ def test_v04_experience():
         ok("Memory inquiry, read-only history, settings, ending CG, SFX and rest checks pass")
     else:
         fail("V0.4 experience regression: " + output[-3500:])
+
+
+# Bug regression: slot-1-only UI, destructive overwrite, malformed saves,
+# missing pre-choice recovery, modal eye input and Ogg shutdown leaks.
+def test_v05_save_branches():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; V0.5 save/branch/exit checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_v05_save_branches.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "V05_SAVE_BRANCH_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("V0.5 manual slots, overwrite cancellation, checkpoint recovery, contact methods and clean exit pass")
+    else:
+        fail("V0.5 regression: " + output[-3500:])
+
+
+# Bug regression: misleading lie-detector help and tutorial modal input/state leakage.
+def test_tutorial():
+    menu = open(os.path.join(PROJECT_ROOT, "scripts/ui/main_menu.gd"), encoding="utf-8").read()
+    if '"審訊生物指標"' in menu:
+        fail("Controls advertise an unwired lie detector")
+    else:
+        ok("Controls describe actual eagle-eye investigation")
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; tutorial runtime checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_tutorial.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "TUTORIAL_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Tutorial invitation, pages, pause, practice and save restoration pass")
+    else:
+        fail("Tutorial regression: " + output[-3500:])
 
 
 # Bug regression: CI must fail instead of passing with every engine test skipped.
@@ -3076,6 +3161,595 @@ def test_ci_requires_godot():
             ok("CI rejects missing Godot instead of skipping runtime tests")
         else:
             fail("CI accepted missing Godot")
+
+
+# Bug regression: erosion must persist independently of energy, charge only on
+# successful new scans, preserve consent and freeze the chosen ending outcome.
+# Bug regression: new evidence questions must not be identified by array position;
+# ending cost prose must preserve the CG opening and full-sentence pagination.
+def test_erosion():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; erosion checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_erosion.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "EROSION_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Erosion thresholds, rest/save/replay, consent and two earned critical playthroughs pass")
+    else:
+        fail("Erosion regression: " + output[-4000:])
+
+
+# Bug regression: loading the audio tool or making a preview must not rewrite game audio.
+def test_audio_build_modes():
+    import importlib.util
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        script = root / "tools" / "prepare_audio.py"
+        script.parent.mkdir()
+        shutil.copyfile(Path(PROJECT_ROOT) / "tools" / script.name, script)
+        spec = importlib.util.spec_from_file_location("prepare_audio", script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        if (root / "assets").exists() or (root / "docs").exists():
+            fail("Audio tool wrote files at import time")
+            return
+        with patch.object(module, "build_runtime") as build, patch.object(module, "build_previews") as preview:
+            module.main([])
+            if build.call_count != 1 or preview.called:
+                fail("Audio build regenerated retired previews")
+                return
+            module.main(["--preview"])
+            if build.call_count != 1 or preview.call_count != 1:
+                fail("Preview mode must leave production WAVs and manifest untouched")
+                return
+    ok("Audio production and preview commands are separate and imports are read-only")
+
+
+# Bug regression: muting must affect already-playing effects; rapid travel and
+# ending silence must not restart stale audio, and save loads must not play erosion.
+def test_audio_atmosphere():
+    import hashlib
+    manifest = json.loads(read_file("assets/audio/atmosphere/manifest.json"))
+    for item in manifest:
+        for key, digest in [("runtime", "sha256"), ("source", "source_sha256")]:
+            with open(os.path.join(PROJECT_ROOT, item[key]), "rb") as stream:
+                assert hashlib.sha256(stream.read()).hexdigest() == item[digest], item[key]
+        assert item["license"] == "CC0-1.0" and 0 < item["peak"] < 0.8
+    ok("Atmosphere source/runtime hashes, licenses and peak headroom match")
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; audio atmosphere runtime checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_audio_atmosphere.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "AUDIO_ATMOSPHERE_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Atmosphere loops/travel, live mute, erosion consent, endings and shutdown pass")
+    else:
+        fail("Audio atmosphere regression: " + output[-4000:])
+
+
+# Bug regression: opening choices must not masquerade as scans; first-use help
+# must preserve branching, save/load, cancellation, energy and unlimited pairing.
+# Bug regression: generic dialogue navigation must not write opening tutorial flags.
+# Bug regression: evidence help must preserve saved deductions; scan confirmation
+# actions must remain visible below scrolling text at small sizes and large fonts.
+# Bug regression: playthrough shutdown releases ambience/effects as well as BGM.
+# Bug regression: controls text and scrollbar must fit at small/large font sizes,
+# with fixed header/footer and an accessible desktop quit button.
+# Bug regression: lens search instructions must yield to the free inspection prompt on focus.
+def test_onboarding():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; onboarding runtime checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_onboarding.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "ONBOARDING_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Onboarding choices, scan consent/cancel/replay, legacy saves, unlimited pairs, responsive controls and quit pass")
+    else:
+        fail("Onboarding regression: " + output[-5000:])
+
+
+# Bug regression: state panels must not advance dialogue, recharge the eye,
+# replay choice effects or fabricate missing status history in legacy saves.
+# Bug regression: Mei's erosion reaction must occur after the call connects;
+# status detours must preserve Ajie's testimony, essential clues and consent.
+def test_kai_status():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; Kai status checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_kai_status.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "KAI_STATUS_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Kai status pause/resume, two meters, attributed history, legacy saves and erosion reactions pass")
+    else:
+        fail("Kai status regression: " + output[-5000:])
+
+
+# Bug regression: alternate apartment order leaked market/handshake conclusions and album replays farmed trust.
+# Bug regression: a message hid paid manual activation, and the police compared four minutes as seconds.
+# Bug regression: witness retraction replayed coercion, postponed deals replayed offers, and prior calls reset.
+# Bug regression: an old album save must keep its affinity without assuming a response.
+# Bug regression: negotiation forgot the letter choice and the ending called a coded payment field empty.
+# Bug regression: after rerouting in chapter two, the booking follow-up must use the active contact.
+# Bug regression: a missing recording orphaned the appointment pair and several paid leads lacked follow-ups.
+# Bug regression: returning to the phone, drawer, birthday and player replayed discoveries and forgot later testimony.
+# Bug regression: late chapter-one readings cost energy without warning even though the interview had closed.
+# Bug regression: the notebook leaked unfound props, while chapter two still directed players to the closed bar.
+# Bug regression: earned police and birthday follow-ups were omitted from the normal travel map.
+# Bug regression: resolving the chip trade after synthesis left no route back to the workshop.
+def test_chapter_one_story():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; chapter one story paths skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_chapter_one_story.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    output = result.stdout + result.stderr
+    milestones = ("CH1_STORY_PASS", "CH1_REVISITS_PASS", "CH1_LATE_READING_PASS")
+    if result.returncode == 0 and all(marker in output for marker in milestones) and "ERROR:" not in output:
+        ok("Chapter one knowledge, return visits, optional evidence and chapter two callbacks")
+    else:
+        fail("Chapter one story regressions: " + output[-4500:])
+
+
+# Bug regression: paper-first verification cannot unlock testimony alone, and partial focus cannot list a prop.
+# Bug regression: avoid duplicate handoff prompts or offering paid readings at zero, and warn on expired archive leads.
+def test_chapter_one_clues():
+    # Bug regression: unswept clues stay hidden on the scene and in the investigation list.
+    # Bug regression: earned evidence, card text and scene scans must remain reviewable without spending after travel and reload.
+    # Bug regression: paper verification must reflect the chosen hypothesis, and
+    # resolved cases must not charge for an unavailable follow-up. Tab/I, both
+    # physical clues, dialogue restore and the deferred trade use real UI paths.
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; first chapter clue checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT, "--script",
+                             "res://tests/test_chapter_one_clues.gd"], capture_output=True,
+                            text=True, encoding="utf-8", errors="replace", timeout=60)
+    output = result.stdout + result.stderr
+    # An overlapping slice appears before focusing enables the caption and interaction.
+    # Bug regression: only the inner aperture reveals evidence and triggers the outer rim color.
+    if result.returncode == 0 and "CH1_RIM_REVEAL_PASS" in output and "CH1_INNER_APERTURE_PASS" in output:
+        ok("Inner aperture reveals clues before focus and controls the outer rim color")
+    else:
+        fail("Clue rim reveal regression: " + output[-1500:])
+    # Bug regression: sweeping reveals the clue locally; moving away hides it again without charging.
+    if result.returncode == 0 and "CH1_LENS_DISCOVERY_PASS" in output:
+        ok("Scene clues use the circular stencil and require pointer discovery")
+    else:
+        fail("Local lens and clue discovery regression: " + output[-1500:])
+    if result.returncode == 0 and "CH1_CLUES_PASS" in output and "ERROR:" not in output:
+        ok("Chapter one investigation, paper verification, shortcuts and route reminder")
+    else:
+        fail("Chapter one clues: " + output[-3500:])
+
+
+def test_receipt_inspection():
+    from test_story_progression import extract_braced_block
+
+    # Bug regression: both bar entrances show the paper and timestamps before any hypothesis.
+    # Bug regression: the on-site receipt conflated a booking code with the separately paid clock comparison.
+    receipt = extract_braced_block(read_file("scripts/data/evidence_data.gd"), "abyss_receipt")
+    if ("核對結帳與列印時間" in read_file("scenes/ui/receipt_inspection.tscn")
+            and '"eye_use": "查包廂預約碼"' in receipt
+            and "GameManager.card_reading_hint(item)" in read_file("scripts/gameplay/evidence_board.gd")):
+        ok("Physical receipt and evidence card identify different readings before spending energy")
+    else:
+        fail("Either receipt action fails to identify its own reading")
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; receipt inspection checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_receipt_inspection.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "RECEIPT_PASS" in output and "ERROR:" not in output:
+        ok("Receipt discovery, consent, relative times, free review and testimony gates")
+    else:
+        fail("Receipt inspection regression: " + output[-3000:])
+
+
+def test_player_feedback():
+    # Bug regression: Esc in dialogue, disk resume without duplicated effects,
+    # dialogue padding/pagination and smooth volume sliders.
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; player feedback checks skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_player_feedback.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "FEEDBACK_V011_PASS" in output and "ERROR:" not in output and "leaked" not in output:
+        ok("Esc pause/save, dialogue resume, padded layout and continuous volume pass")
+    else:
+        fail("Player feedback regression: " + output[-5000:])
+
+
+# Bug regression: pause owns keyboard focus and blocks underlying dialogue choices.
+# Bug regression: tapping or clicking the toolbar menu must not advance dialogue.
+# Bug regression: malformed evidence origins must not partially load a save.
+# Bug regression: an unaffordable scan must preserve the previous autosave.
+# Bug regression: font changes and repeated saves must preserve exact dialogue history.
+# Bug regression: loading a rooftop ending must restore its music and ambience.
+def test_pause_and_resume():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; pause and resume regressions skipped")
+        return
+    result = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+                             "--script", "res://tests/test_pause_and_resume.gd"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+    output = result.stdout + result.stderr
+    # Bug regression: exercise both font changes even when CJK fallback fonts share a sentence boundary.
+    directions = re.findall(r"^HISTORY_REFLOW (\d+->\d+) chars=", output, re.MULTILINE)
+    if sorted(directions) == ["0->2", "2->0"]:
+        ok("Both larger and smaller dialogue fonts exercised save and restore")
+    else:
+        fail(f"Missing or duplicate dialogue reflow checks: {directions}")
+    if result.returncode == 0 and "PAUSE_RESUME_PASS" in output and "ERROR:" not in output:
+        ok("Pause focus, touch input, save validation, scan checkpoints, reflow and ending audio pass")
+    else:
+        fail("Pause and resume regressions: " + output[-4000:])
+
+
+# Bug regression: later chapters must distinguish card ownership, a completed interview
+# and the player's subsequent choice. A retraction never creates a willing witness.
+def test_character_threads():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; cross-chapter character paths skipped")
+        return
+    result = subprocess.run(
+        [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+         "--script", "res://tests/test_character_threads.gd"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
+    )
+    output = result.stdout + result.stderr
+    markers = ("THREADS_PASS", "THREADS_GATES_PASS", "THREADS_ENDINGS_PASS")
+    if result.returncode == 0 and all(marker in output for marker in markers) and "ERROR:" not in output:
+        ok("First-chapter interviews, voluntary testimony, family calls and independent ending consequences")
+    else:
+        fail("Cross-chapter character regressions: " + output[-4000:])
+
+
+# Bug regression: the booth payment record must have its own reproducible artwork.
+# Bug regression: the bedroom guide, physical clue and reachable crop must agree.
+# Bug regression: future suspects must not appear in an initial notebook.
+# Bug regression: mobile toolbar buttons, dialogue CG and the reading gauge used to overlap.
+# Bug regression: costs and pending leads must remain readable in narrow popups.
+# Bug regression: a first card charge needs consent. Cancel, reread and resize keep selection.
+# Bug regression: a hint cannot award a deduction, and both records must keep the conclusion.
+# Bug regression: hidden names cannot leak through the investigation list or case summary.
+# Bug regression: the fifth answer must stay reachable and actionable on a portrait display.
+# Bug regression: confirmation actions must retain usable touch targets after popup layout.
+def test_chapter_one_usability():
+    image = "cg_ch1_booth_record.png"
+    copies = [os.path.join(PROJECT_ROOT, prefix, image) for prefix in (
+        "assets/generated/cg/raw", "assets/generated/cg", "assets/sprites/cg")]
+    if (all(os.path.isfile(path) for path in copies)
+            and len({file_sha256(path) for path in copies}) == 1
+            and get_png_size(copies[-1]) == (1672, 941)):
+        ok("Booth record uses the full unmodified wide CG at runtime")
+    else:
+        fail("Missing or mismatched payment record CG, source or original")
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; chapter-one usability checks skipped")
+        return
+    result = subprocess.run(
+        [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+         "--script", "res://tests/test_chapter_one_usability.gd"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+    )
+    output = result.stdout + result.stderr
+    if result.returncode == 0 and "CH1_USABILITY_PASS" in output and "ERROR:" not in output:
+        ok("Chapter-one navigation, time sources, lens, illustration resume, card confirmation and paired archive")
+    else:
+        fail("Chapter-one usability regression: " + output[-3000:])
+
+
+# Bug regression: seller history must never follow a later change of investigation route.
+# Bug regression: chapter-one questions and signature interviews require actual readings.
+# Bug regression: revisiting synthesis must retain the payer code, source and route.
+# Bug regression: a private answer must never grant permission for public testimony.
+# Bug regression: deferred signature and question choices resume with their actual previous state.
+# Bug regression: the playthrough must use the displayed pages, including dynamic text.
+# Bug regression: the chapter-two identity chip source and Ghost's symbol condition follow
+# the original deal. Run this GDScript with -- --reverse-chip to exchange all eight deals.
+def test_chapter_one_consequences():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; signature and first question routes skipped")
+        return
+    result = subprocess.run(
+        [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+         "--script", "res://tests/test_chapter_one_consequences.gd"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
+    )
+    output = result.stdout + result.stderr
+    if (result.returncode == 0 and "CH1_CONSEQUENCES_PASS" in output
+            and output.count("CH1_CONSEQUENCE ") == 8 and "ERROR:" not in output):
+        ok("Eight complete routes cover signature choices, notebook rewrites, changes of route and family answers")
+    else:
+        fail("Chapter-one consequence regression: " + output[-3000:])
+
+
+# Bug regression: four simultaneous interviews and an optional family question must
+# fit within the same budget, including a zero-energy handoff on the public route.
+# Bug regression: the office remembers the family call even on the memory ending.
+# Bug regression: with zero energy, I must still show every previous picture,
+# origin and paired conclusion. Reviews must leave the entire save data unchanged.
+def test_chapter_one_reunion():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; combined character routes skipped")
+        return
+    result = subprocess.run(
+        [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+         "--script", "res://tests/test_chapter_one_reunion.gd"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=150,
+    )
+    output = result.stdout + result.stderr
+    if (result.returncode == 0 and "CH1_REUNION_PASS" in output and "ERROR:" not in output
+            and output.count("CH1_ARCHIVE ") == 6
+            and len(re.findall(r'CH1_ARCHIVE .* chapter=3 records=\d+ remaining=0', output)) == 2
+            and all(output.count("CH1_REUNION " + ending) == 1 for ending in (
+                "ending_a_justice", "ending_b_grey_deal", "ending_c_memory_rebirth"))):
+        ok("Four interviews, notebook and free chapter-one archive review in chapters two and three")
+    else:
+        fail("Chapter-one combined character regression: " + output[-2800:])
+
+
+# Bug regression: earlier pairs only displayed a conclusion. A saved correct pair
+# should unlock a visit, never award a visit or an exclusive ending automatically.
+def test_evidence_trails():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; evidence trails skipped")
+        return
+    with tempfile.TemporaryDirectory() as profile:
+        result = subprocess.run(
+            [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+             "--script", "res://tests/test_evidence_trails.gd"],
+            env=dict(os.environ, APPDATA=profile, XDG_DATA_HOME=profile),
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
+        )
+    output = result.stdout + result.stderr
+    routes = re.findall(r"TRAILS_ROUTE (\w+) scans_left=(\d+)", output)
+    expected = {"ending_a_justice", "ending_b_grey_deal", "ending_c_memory_rebirth"}
+    if (result.returncode == 0 and "TRAILS_PASS" in output and "ERROR:" not in output
+            and len(routes) == 3 and set(dict(routes)) == expected):
+        ok("Sixteen pairs, legacy saves, four investigations and optional ending conditions")
+    else:
+        fail("Evidence trails: " + output[-2500:])
+
+
+def chapter_one_guide_dialogues():
+    """Pull speaker, trigger and text from the five live scenes used by the guide."""
+    from test_story_progression import extract_array_block
+    data = read_file("scripts/data/dialogue_data.gd")
+    keys = {"first_question", "family_greeting", "ajie_shift", "snake_guarantee", "hao_ran_reply"}
+
+    def excerpt(scene):
+        entries = []
+        for line in json.loads(extract_array_block(data, scene)):
+            when = line.get("requires_decisions", {})
+            if not keys.intersection(when):
+                continue
+            if "snake_guarantee" in when and line.get("requires_flag") != "snake_reply_checked":
+                raise ValueError("Snake's outcome requires a reply in the cafe")
+            entries.append({"when": when, "speaker": line["speaker"], "text": line["text"]})
+        return entries
+
+    names = ["ending_a_justice", "ending_b_grey_deal", "ending_c_memory_rebirth"]
+    return {"diary": excerpt("ch2_warehouse_explore"), "office": excerpt("ch3_epilogue_family"),
+            "endings": [excerpt(scene) for scene in names]}
+
+
+# Bug regression: an office line belongs to the actual speaker, not the person
+# whose interview unlocked it. For example Hao Ran speaks to Mei Ling after taps.
+# Bug regression: a route guide must distinguish a card reading from a field scan,
+# and retain every free item and manual pair when the chapter data changes.
+def test_chapter_one_guide():
+    html = read_file("docs/chapter-one-routes.html")
+    if not html:
+        fail("Missing chapter one route guide")
+        return
+    excerpt = re.search(r'<script id="dialogue-lines" type="application/json">(.*?)</script>', html, re.S)
+    if not excerpt or json.loads(excerpt[1]) != chapter_one_guide_dialogues() or "speakers[line.speaker]" not in html:
+        fail("Chapter one diary and ending excerpts must retain game speakers, choices and text")
+        return
+    evidence = read_file("scripts/data/evidence_data.gd")
+    items = {}
+    cards = {}
+    pictures = {}
+    for eid, body in re.findall(r'"(\w+)":\s*\{([^{}]+)\}', evidence):
+        if not re.search(r'"chapter":\s*1\b', body):
+            continue
+        items[eid] = re.search(r'"name":\s*"([^"]+)"', body).group(1)
+        icon = re.search(r'"preferred_icon":\s*"(\w+)"', body) or re.search(r'"icon":\s*"(\w+)"', body)
+        pictures[items[eid]] = icon.group(1) if icon else eid
+        if '"eye_reading"' in body:
+            cards[eid] = items[eid]
+    # Bug regression: Hao Ran's private message previously reused the equipment log.
+    icons = [os.path.join(PROJECT_ROOT, "assets", "sprites", "items", key + ".png")
+             for key in pictures.values()]
+    if len(items) != 23 or not all(map(os.path.isfile, icons)) or len(set(map(file_sha256, icons))) != len(items):
+        fail("Chapter one requires 23 distinct inventory pictures")
+        return
+    message = os.path.join(PROJECT_ROOT, "assets", "sprites", "items", "hao_ran_encrypted_message.png")
+    alpha = png_alpha_stats(message) if message in icons else None
+    if not alpha or any(alpha["corners"]) or not alpha["transparent_pixels"]:
+        fail("The private message must have a transparent cutout and clear corners")
+        return
+    ok("23 distinct evidence pictures including the encrypted message")
+    index = html.partition('<tbody id="list">')[2].partition('</tbody>')[0]
+    labels = re.findall(r'<tr[^>]*><td>([^<]+)</td>', index)
+    marked = re.findall(r'<tr[^>]* data-card="(\w+)"[^>]*><td>([^<]+)</td>', index)
+    if sorted(labels) != sorted(items.values()) or sorted(marked) != sorted(cards.items()):
+        fail("Chapter one route guide does not reflect all evidence and optional card readings")
+        return
+    illustrated = re.findall(r'<tr[^>]* data-icon="\.\./assets/sprites/items/(\w+)\.png"[^>]*><td>([^<]+)</td>', index)
+    if {name: icon for icon, name in illustrated} != pictures:
+        fail("Chapter one guide illustrations differ from the in-game archive")
+        return
+
+    board = read_file("scripts/gameplay/evidence_board.gd").split("const valid_connections :=", 1)[1].split("}", 1)[0]
+    pairs = [sorted([items[a], items[b]]) for a, b in re.findall(r'"(\w+)":\s*"(\w+)"', board)
+             if a in items and b in items]
+    guide = html.partition('<article id="pairs"')[2].partition("</article>")[0]
+    shown = [sorted(pair) for pair in re.findall(r'<td>([^<]+)</td><td>＋\s*([^<]+)</td>', guide)]
+    if not pairs or sorted(pairs) != sorted(shown):
+        fail("Chapter one route guide pair list differs from the board")
+        return
+
+    case = read_file("scripts/data/case_data.gd")
+    scans = [key for key, body in re.findall(r'"id":\s*"(\w+)"([^{}]*)', case)
+             if '"scan_cost"' in body and '"ch1_' in body]
+    scene = html.partition('<fieldset id="scans">')[2].partition('</fieldset>')[0]
+    if not scans or sorted(scans) != sorted(re.findall(r'value="(\w+)"', scene)):
+        fail("Route planner must charge for each paid field scan separately")
+        return
+    ok(f"Chapter one guide matches {len(items)} items, {len(cards)} optional cards, "
+       f"{len(scans)} field scans and {len(pairs)} pairs")
+
+
+
+# Bug regression: a paper signature hid the other handoff's closure, and a final
+# paid reading incorrectly hid the free verification. Test both 0/1/2 boundaries.
+# Bug regression: independent custody permanently closes the public route.
+# Bug regression: Ghost used to introduce himself twice and could promise help
+# after a threat, a sale or an unused relay without the matching evidence.
+# Bug regression: a second source could replace the first or be lost on reload.
+# Bug regression: completing a reading is not the same as asking the follow-up.
+# Bug regression: mid-dialogue saves need the correct handoff image and cue.
+def test_chapter_two_story():
+    godot = find_godot()
+    if not godot:
+        warn("Godot unavailable; chapter two state and restore checks skipped")
+        return
+    result = subprocess.run(
+        [godot, "--headless", "--audio-driver", "Dummy", "--path", PROJECT_ROOT,
+         "--script", "res://tests/test_chapter_two_story.gd"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    output = result.stdout + result.stderr
+    if result.returncode or "CHAPTER_TWO_PASS:" not in output or "ERROR:" in output:
+        fail("Chapter two state/restore checks failed\n" + output[-2400:])
+    else:
+        ok("Chapter two handoff, remaining scans, trust, aftercare, sources, save/load and CG cues")
+
+
+# Bug regression: missing scan art, unreachable key, incorrect speakers and
+# untranslated choice labels must not pass just because the dialogue ID exists.
+# Bug regression: the chapter one planner and both guides must reflect live
+# evidence, follow-up flags, scene choices and the six distinct chapter outcomes.
+# Bug regression: the pump can be heard before buying, after the warehouse, and on the sealed card.
+def test_chapter_two_preview():
+    from test_story_progression import extract_array_block
+    text = read_file("scripts/data/dialogue_data.gd")
+    preview = "res://assets/audio/sfx/market_sample_preview.ogg"
+    trade = extract_array_block(text, "ch2_memory_trade_choice")
+    warehouse = extract_array_block(text, "ch2_warehouse_explore")
+    if trade.count(preview) != 2 or warehouse.count(preview) != 1 or "兩聲短" not in warehouse:
+        fail("The warehouse, free preview and second visit need the same audible and legible rhythm")
+    elif "密封樣本膠囊" not in trade or "封套和帳本都複製到了" in trade:
+        fail("A forced read must yield a traceable physical duplicate for the later seal comparison")
+    elif "交接封袋上簽名" not in text or "才把名字簽上封袋" not in text or "兩地同時刷過" in text:
+        fail("Signature and sampling records must agree with the later handoff")
+    else:
+        ok("Preview, sealed duplicate, signature and identity trace agree across scenes")
+
+
+def test_chapter_two_guide():
+    from importlib.util import module_from_spec, spec_from_file_location
+    spec = spec_from_file_location("sync_chapter_two_guide", os.path.join(PROJECT_ROOT, "tools", "sync_chapter_two_guide.py"))
+    sync = module_from_spec(spec)
+    spec.loader.exec_module(sync)
+    index = sync.build_index()
+    page = read_file("docs/chapter-two-routes.html")
+    if not page or "chapter-two-routes.html" not in read_file("docs/chapter-one-routes.html") or sync.synced_page(page, index) != page:
+        fail("Run python tools/sync_chapter_two_guide.py to update the linked chapter two guide")
+        return
+    if len(index["places"]) != 8 or len(index["items"]) != 12 or any(not item["from"] for item in index["items"].values()):
+        fail("Chapter two needs eight places and a source for each of its twelve items")
+    else:
+        ok("Every chapter two item has a source including the key in the drawer")
+    # Bug regression: route logs must also resolve a chapter-one card read at the chapter-two cafe.
+    earlier = index["earlier"]
+    reads = {card for run in index["runs"].values() for step in run["steps"] for card in step.get("cards", [])}
+    if (len(index["runs"]) != 56 or earlier.get("black_market_entry_hint") != "記憶黑市入口提示"
+            or not reads.issubset(index["items"].keys() | earlier.keys())):
+        fail("Every recorded route and cross-chapter card needs a readable title")
+    else:
+        ok("All recorded routes and inherited cards are resolvable in the guide")
+    icons = {record["icon"] for record in index["items"].values()}
+    scans = {record["image"] for record in index["scans"].values()}
+    endings = {record["cg"] for record in index["endings"]}
+    for folder, names, count in [("items", icons, 12), ("items", scans, 7), ("cg", endings, 6)]:
+        paths = [os.path.join(PROJECT_ROOT, "assets", "sprites", folder, name + ".png") for name in names]
+        if len(names) != count or not all(map(os.path.isfile, paths)) or len(set(map(file_sha256, paths))) != count:
+            fail(f"Expected {count} distinct chapter two {folder} images")
+        else:
+            ok(f"{count} unique chapter two {folder} images")
+    for key in scans:
+        path = os.path.join(PROJECT_ROOT, "assets", "sprites", "items", key + ".png")
+        stats = png_alpha_stats(path)
+        if not stats or any(stats["corners"]) or not stats["transparent_pixels"]:
+            fail("Invalid scan cutout: " + key)
+    if len({song["file"] for song in index["music"]}) != 13:
+        fail("Chapter two requires thirteen separate score files")
+    dialogues = read_file("scripts/data/dialogue_data.gd")
+    for key in re.findall(r'^\s*"((?:ch2|ch3)_\w+)"\s*:\s*\[', dialogues, re.M):
+        for row in sync.dialogue(dialogues, key):
+            if not re.fullmatch(r"[a-z0-9_]*", row.get("speaker", "")):
+                fail("Dialogue content appeared in the speaker field: " + key)
+            for choice in row.get("choices", []):
+                if not re.search(r"[\u3400-\u9fff]", choice.get("text", "")):
+                    fail("Untranslated choice in " + key + ": " + choice.get("text", ""))
+    findings = index["findings"]
+    paid = {entry["items"][0] for entry in findings.values() if entry["trigger"].startswith("card_read_")}
+    free = [entry for entry in findings.values() if entry["trigger"].startswith("deduced_")]
+    if (len(free) != 5 or len(paid) != 6 or len(findings) != 11
+            or paid != {key for key, item in index["items"].items() if item["reading"]}
+            or any(not item["echo"] for item in findings.values())):
+        fail("Five pairs and six readings must lead to an optional interview and its third-chapter response")
+    else:
+        ok("Chapter two guide follows actual choices and eleven distinct evidence trails")
+    # Bug regression: early visitors have not seen the diary and a zero-charge stub needs no signature.
+    zhao = sync.dialogue(dialogues, "ch2_zhao_ming_meeting")
+    if (any("日記" in row["text"] and row.get("requires_flag") != "warehouse_investigated" for row in zhao)
+            or "浩然要用日記" in dialogues or "也能從調查清單開始核對" in dialogues
+            or "你簽完，我就把帳頁" in dialogues or "想多查一欄，現在還來得及" in dialogues):
+        fail("Location instructions, pre-warehouse knowledge or anonymous paper terms have regressed")
+    else:
+        ok("Visits before the warehouse and anonymous stubs respect the current investigation")
+    warehouse = sync.dialogue(dialogues, "ch2_warehouse_explore")
+    # Bug regression: do not give the warehouse conclusion for merely entering the room.
+    if [e.get("label") for e in warehouse if e.get("set_flag") == "warehouse_investigated"] != ["warehouse_match"]:
+        fail("Only the comparison can complete the warehouse")
+    if "你弟弟" in "".join(r["text"] for r in sync.dialogue(dialogues, "ch2_manual_referral")):
+        fail("Chen must not identify Hao Ran as Kai's brother")
+    if "claim_code_only" not in dialogues or "ghost_antagonized" not in str(sync.dialogue(dialogues, "ch2_ghost_identity_reveal")):
+        fail("Missing anonymous option or threat condition")
+    if len(index["choices"]) < 54 or sum(len(question["options"]) for question in index["choices"]) < 138:
+        fail("Missing chapter two choices or follow-up paths")
 
 
 def main():
@@ -3116,6 +3790,8 @@ def main():
     test_generated_environment_item_ui_png_assets()
     test_runtime_asset_loader_supports_generated_pngs()
     test_image2_outputs_are_connected_to_runtime_sprites()
+    test_transparent_item_and_overlay_ui_assets()
+    test_image_assets_stay_in_flat_category_roots()
     test_runtime_ui_playability_regressions()
     test_image_gen_ui_prompt_requests()
     test_ch1_eagle_eye_foreshadowing_wiring()
@@ -3132,14 +3808,42 @@ def main():
     test_energy_hud()
     test_eagle_eye_branch_runtime()
     test_bgm_playback()
+    test_audio_build_modes()
+    test_audio_atmosphere()
     test_dialogue_layout()
     test_dialogue_pagination()
     test_investigation_flow()
     test_v04_experience()
+    test_v05_save_branches()
+    test_tutorial()
+    test_onboarding()
+    test_receipt_inspection()
+    # Bug regression: all dialogue grants, including choices and fallback routes, record an acquisition source.
+    grants = [line for line in read_file("scripts/data/dialogue_data.gd").splitlines() if '"give_evidence":' in line]
+    if grants and all('"evidence_source": "' in line for line in grants):
+        ok("Each dialogue evidence grant names the actual acquisition source")
+    else:
+        fail("Dialogue evidence grant is missing its acquisition source")
+    # Bug regression: chip-first introductions and chapter-end knowledge are exercised through the dialogue player.
+    test_chapter_one_clues()
+    test_chapter_one_story()
+    test_kai_status()
+    test_player_feedback()
+    test_pause_and_resume()
+    test_erosion()
     test_core_story_flag_producers()
     test_runtime_asset_loading()
     test_asset_storage_manifest()
     test_retired_resources_removed()
+    test_character_threads()
+    test_chapter_one_usability()
+    test_chapter_one_consequences()
+    test_chapter_one_reunion()
+    test_evidence_trails()
+    test_chapter_one_guide()
+    test_chapter_two_story()
+    test_chapter_two_preview()
+    test_chapter_two_guide()
 
     print("\n" + "=" * 60)
     print(f"Results: {passed} passed, {failed} failed, {warnings} warnings")

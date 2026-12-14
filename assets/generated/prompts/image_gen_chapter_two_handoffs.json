@@ -1,0 +1,108 @@
+{
+  "generator": "image_gen",
+  "reference": "assets/sprites/locations/bitstorm_cafe.png",
+  "targets": [
+    {
+      "id": "cg_ch2_referral_paper",
+      "decision": "medical_paper_filed",
+      "raw": "assets/generated/cg/raw/cg_ch2_referral_paper.png",
+      "source": "assets/generated/cg/cg_ch2_referral_paper.png",
+      "runtime": "assets/sprites/cg/cg_ch2_referral_paper.png",
+      "prompt": "Target filename cg_ch2_referral_paper.png. Create one polished cinematic still for NEON MEMORIES, the chapter two closing sequence of an original Taiwanese cyberpunk noir detective visual novel. Full bleed horizontal 16:9, 1600×900 or 1672×941 original, production delivery 1280×720 opaque PNG with fully painted environment. Use the supplied game background as strictly the existing location/style reference. Re-stage it with a NEW shot, close up on the desk at one booth of this shabby retrofuturist Kowloon computer cafe, never simply reuse the same view. A lonely, worn ivory folded clinic referral slip lying at a slant in a pool of amber task light, held by a small brass spring clip. In the middle of the paper two square ink outlines SIDE BY SIDE. The left contains one muted red stamped round seal, the right box is completely empty and visibly clean. No actual text. A capped pencil abandoned diagonally at the far side. Hard overhead angle, an emotionally quiet unresolved moment. Edge of a cracked navy vinyl desk blotter and a cable. The empty space on that paper is the point. Art direction: hand drawn graphic novel background painting, inked silhouettes and controlled dry brush marks on physical objects, carefully chosen specular edges, pools of darkness, subtle grain, deep blue rainy night, amber or red focal light and a restrained neon pink reflection, cinematic depth. Place the key subject in the CENTRAL HALF around y=36%, well above the dialogue zone. The lower 36% is just painted unimportant darker foreground and shadow, continuous artwork to the bottom edge. No printed or digital writing, no logos, no letters, digits, text overlays or UI, no HUD or game panel, no black bars, no frame, no people, no body parts. No montage. Acceptance: flat opaque single wide scene, strong unmistakable silhouette and visual story readable even in 320px thumbnail, central action remains visible above dialogue, fits visual tone of the supplied location, no watermark or readable text.",
+      "actual_size": [
+        1672,
+        941
+      ],
+      "runtime_size": [
+        1280,
+        720
+      ],
+      "processing": "Godot Lanczos RGB8"
+    },
+    {
+      "id": "cg_ch2_referral_call",
+      "decision": "patient",
+      "raw": "assets/generated/cg/raw/cg_ch2_referral_call.png",
+      "source": "assets/generated/cg/cg_ch2_referral_call.png",
+      "runtime": "assets/sprites/cg/cg_ch2_referral_call.png",
+      "prompt": "Target filename cg_ch2_referral_call.png. Create one polished cinematic still for NEON MEMORIES, the chapter two closing sequence of an original Taiwanese cyberpunk noir detective visual novel. Full bleed horizontal 16:9, 1600×900 or 1672×941 original, production delivery 1280×720 opaque PNG with fully painted environment. Use the supplied game background as strictly the existing location/style reference. Re-stage it with a NEW shot, close up on the desk at one booth of this shabby retrofuturist Kowloon computer cafe, never simply reuse the same view. Side-on hero close-up of a worn dark teal corded desktop telephone in the corner booth. The curved handset is slightly off the hook lying across the base at an angle. Its coiled lead snakes into foreground. A single warm amber call lamp glows unmistakably in the upper center like a beacon on an old exchange. A folded note of cream paper under the phone, no marks. Rain running down a booth window catches a faint warm reflection. A small moment of relief in a cold blue room. Art direction: hand drawn graphic novel background painting, inked silhouettes and controlled dry brush marks on physical objects, carefully chosen specular edges, pools of darkness, subtle grain, deep blue rainy night, amber or red focal light and a restrained neon pink reflection, cinematic depth. Place the key subject in the CENTRAL HALF around y=36%, well above the dialogue zone. The lower 36% is just painted unimportant darker foreground and shadow, continuous artwork to the bottom edge. No printed or digital writing, no logos, no letters, digits, text overlays or UI, no HUD or game panel, no black bars, no frame, no people, no body parts. No montage. Acceptance: flat opaque single wide scene, strong unmistakable silhouette and visual story readable even in 320px thumbnail, central action remains visible above dialogue, fits visual tone of the supplied location, no watermark or readable text.",
+      "actual_size": [
+        1672,
+        941
+      ],
+      "runtime_size": [
+        1280,
+        720
+      ],
+      "processing": "Godot Lanczos RGB8"
+    },
+    {
+      "id": "cg_ch2_referral_batch",
+      "decision": "batch",
+      "raw": "assets/generated/cg/raw/cg_ch2_referral_batch.png",
+      "source": "assets/generated/cg/cg_ch2_referral_batch.png",
+      "runtime": "assets/sprites/cg/cg_ch2_referral_batch.png",
+      "prompt": "Target filename cg_ch2_referral_batch.png. Create one polished cinematic still for NEON MEMORIES, the chapter two closing sequence of an original Taiwanese cyberpunk noir detective visual novel. Full bleed horizontal 16:9, 1600×900 or 1672×941 original, production delivery 1280×720 opaque PNG with fully painted environment. Use the supplied game background as strictly the existing location/style reference. Re-stage it with a NEW shot, close up on the desk at one booth of this shabby retrofuturist Kowloon computer cafe, never simply reuse the same view. A battered narrow industrial printer in a cyber cafe feeding a long continuous accordion train of pale blue perforated medical stubs, tumbling in neat alternating fanfolds across the workbench. A dozen wide cream sheets with pale empty ruled boxes, no words. One ochre string-tied packet of already collected receipts in the distance. Camera just above table level. The ribbon of paper forms a striking lit zigzag across the upper middle of the frame, dramatic side light and a gentle sense of weight. No telephone. Art direction: hand drawn graphic novel background painting, inked silhouettes and controlled dry brush marks on physical objects, carefully chosen specular edges, pools of darkness, subtle grain, deep blue rainy night, amber or red focal light and a restrained neon pink reflection, cinematic depth. Place the key subject in the CENTRAL HALF around y=36%, well above the dialogue zone. The lower 36% is just painted unimportant darker foreground and shadow, continuous artwork to the bottom edge. No printed or digital writing, no logos, no letters, digits, text overlays or UI, no HUD or game panel, no black bars, no frame, no people, no body parts. No montage. Acceptance: flat opaque single wide scene, strong unmistakable silhouette and visual story readable even in 320px thumbnail, central action remains visible above dialogue, fits visual tone of the supplied location, no watermark or readable text.",
+      "actual_size": [
+        1672,
+        941
+      ],
+      "runtime_size": [
+        1280,
+        720
+      ],
+      "processing": "Godot Lanczos RGB8"
+    },
+    {
+      "id": "cg_ch2_market_stub",
+      "decision": "market_paper_filed",
+      "raw": "assets/generated/cg/raw/cg_ch2_market_stub.png",
+      "source": "assets/generated/cg/cg_ch2_market_stub.png",
+      "runtime": "assets/sprites/cg/cg_ch2_market_stub.png",
+      "prompt": "Target filename cg_ch2_market_stub.png. Create one polished cinematic still for NEON MEMORIES, the chapter two closing sequence of an original Taiwanese cyberpunk noir detective visual novel. Full bleed horizontal 16:9, 1600×900 or 1672×941 original, production delivery 1280×720 opaque PNG with fully painted environment. Use the supplied game background as strictly the existing location/style reference. Re-stage it with a NEW shot, close up on the desk at one booth of this shabby retrofuturist Kowloon computer cafe, never simply reuse the same view. Close-up from high above the terminal desk. A tiny fraying kraft freight claim ticket with two punched holes sits on a much larger dark cutting mat. A short series of thick, abstract rectangular depot counter punches in an uneven row, deliberately no characters. Curling under it is a dark carbon layer. Beside the ticket an inert little brass counter wheel and a blunt red grease pencil. Lonely magenta light rakes across the single ticket, deep petroleum teal, a large expanse of bare desk emphasizes how little information was obtained. No seals, no medical paperwork. Art direction: hand drawn graphic novel background painting, inked silhouettes and controlled dry brush marks on physical objects, carefully chosen specular edges, pools of darkness, subtle grain, deep blue rainy night, amber or red focal light and a restrained neon pink reflection, cinematic depth. Place the key subject in the CENTRAL HALF around y=36%, well above the dialogue zone. The lower 36% is just painted unimportant darker foreground and shadow, continuous artwork to the bottom edge. No printed or digital writing, no logos, no letters, digits, text overlays or UI, no HUD or game panel, no black bars, no frame, no people, no body parts. No montage. Acceptance: flat opaque single wide scene, strong unmistakable silhouette and visual story readable even in 320px thumbnail, central action remains visible above dialogue, fits visual tone of the supplied location, no watermark or readable text.",
+      "actual_size": [
+        1672,
+        941
+      ],
+      "runtime_size": [
+        1280,
+        720
+      ],
+      "processing": "Godot Lanczos RGB8"
+    },
+    {
+      "id": "cg_ch2_market_pages",
+      "decision": "ledger",
+      "raw": "assets/generated/cg/raw/cg_ch2_market_pages.png",
+      "source": "assets/generated/cg/cg_ch2_market_pages.png",
+      "runtime": "assets/sprites/cg/cg_ch2_market_pages.png",
+      "prompt": "Target filename cg_ch2_market_pages.png. Create one polished cinematic still for NEON MEMORIES, the chapter two closing sequence of an original Taiwanese cyberpunk noir detective visual novel. Full bleed horizontal 16:9, 1600×900 or 1672×941 original, production delivery 1280×720 opaque PNG with fully painted environment. Use the supplied game background as strictly the existing location/style reference. Re-stage it with a NEW shot, close up on the desk at one booth of this shabby retrofuturist Kowloon computer cafe, never simply reuse the same view. Close-up of a few big thin cream manifest pages, pale green parallel ruled columns, fan spread inside one transparent weathered evidence pouch. A chipped brass binder clamp fastens its top left corner. A broken copper loop with a dark customs crimp rests on the pouch. Cyan light reflected in long angular streaks on plastic, strip of burnt orange tamper tape, no stamp, no handwriting or readable data, lonely red vehicle tail lights retreating in the far distant rainy window. A case file saved at a cost. Large diagonal composition. Art direction: hand drawn graphic novel background painting, inked silhouettes and controlled dry brush marks on physical objects, carefully chosen specular edges, pools of darkness, subtle grain, deep blue rainy night, amber or red focal light and a restrained neon pink reflection, cinematic depth. Place the key subject in the CENTRAL HALF around y=36%, well above the dialogue zone. The lower 36% is just painted unimportant darker foreground and shadow, continuous artwork to the bottom edge. No printed or digital writing, no logos, no letters, digits, text overlays or UI, no HUD or game panel, no black bars, no frame, no people, no body parts. No montage. Acceptance: flat opaque single wide scene, strong unmistakable silhouette and visual story readable even in 320px thumbnail, central action remains visible above dialogue, fits visual tone of the supplied location, no watermark or readable text.",
+      "actual_size": [
+        1672,
+        941
+      ],
+      "runtime_size": [
+        1280,
+        720
+      ],
+      "processing": "Godot Lanczos RGB8"
+    },
+    {
+      "id": "cg_ch2_market_departure",
+      "decision": "dispatch",
+      "raw": "assets/generated/cg/raw/cg_ch2_market_departure.png",
+      "source": "assets/generated/cg/cg_ch2_market_departure.png",
+      "runtime": "assets/sprites/cg/cg_ch2_market_departure.png",
+      "prompt": "Target filename cg_ch2_market_departure.png. Create one polished cinematic still for NEON MEMORIES, the chapter two closing sequence of an original Taiwanese cyberpunk noir detective visual novel. Full bleed horizontal 16:9, 1600×900 or 1672×941 original, production delivery 1280×720 opaque PNG with fully painted environment. Use the supplied game background as strictly the existing location/style reference. Re-stage it with a NEW shot, close up on the desk at one booth of this shabby retrofuturist Kowloon computer cafe, never simply reuse the same view. Looking past a desk radio toward one last unmarked boxy small freight truck in the industrial alley OUTSIDE a rain-streaked glass window, seen from its rear three-quarter angle as it turns away, twin red tail lamps smeared in wet asphalt, freight ramp light beyond. Keep the truck clearly readable around the middle of the upper half of the frame. A wired dispatch handset, a very short torn strip of an incomplete manifest, and glowing desk lamps in the near foreground. The truck is a visual recollection of tonight's dispatch. Dynamic diagonal composition, sense that the vehicle is passing out of sight. No visible driver. Art direction: hand drawn graphic novel background painting, inked silhouettes and controlled dry brush marks on physical objects, carefully chosen specular edges, pools of darkness, subtle grain, deep blue rainy night, amber or red focal light and a restrained neon pink reflection, cinematic depth. Place the key subject in the CENTRAL HALF around y=36%, well above the dialogue zone. The lower 36% is just painted unimportant darker foreground and shadow, continuous artwork to the bottom edge. No printed or digital writing, no logos, no letters, digits, text overlays or UI, no HUD or game panel, no black bars, no frame, no people, no body parts. No montage. Acceptance: flat opaque single wide scene, strong unmistakable silhouette and visual story readable even in 320px thumbnail, central action remains visible above dialogue, fits visual tone of the supplied location, no watermark or readable text.",
+      "actual_size": [
+        1672,
+        941
+      ],
+      "runtime_size": [
+        1280,
+        720
+      ],
+      "processing": "Godot Lanczos RGB8"
+    }
+  ]
+}

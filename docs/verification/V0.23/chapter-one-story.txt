@@ -1,0 +1,13 @@
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+CH1_FULL items=23 pairs=15 scans=0
+CH1_CALLBACK listen black_market scans=0
+CH1_CALLBACK press clinic scans=1
+CH1_CALLBACK clients black_market scans=3
+CH1_CALLBACK silent clinic scans=6
+CH1_FREE black_market
+CH2_SWITCH black_market -> clinic scans=7
+CH1_FREE clinic
+CH2_SWITCH clinic -> black_market scans=7
+CH1_LEGACY album affinity=2 letter=none
+CH1_STORY_PASS

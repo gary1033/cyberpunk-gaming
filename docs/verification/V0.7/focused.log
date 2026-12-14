@@ -1,0 +1,4 @@
+  [OK] Eagle eye: scan costs, saved results, branching outcomes, scene markers and evidence readings
+  [OK] Menu background ignores native texture minimum size
+  [OK] Dialogue layout: readable prompts, three visible choices, fourth scrollable on desktop/mobile
+  [OK] All dialogue: complete sentences, lossless pages, stable wrapping and single-touch advance

@@ -3,11 +3,14 @@ extends CanvasLayer
 
 var initial_tab := 0
 var _previous_state: int
+var _previous_focus: Control
+var _tabs: TabContainer
 
 func _ready() -> void:
 	layer = 110
 	add_to_group("reading_panel")
 	_previous_state = GameManager.current_state
+	_previous_focus = get_viewport().gui_get_focus_owner()
 	GameManager.set_state(GameManager.GameState.PAUSED)
 	var shade := ColorRect.new()
 	shade.color = Color(0.015, 0.025, 0.04, 0.97)
@@ -22,11 +25,12 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
 	var close_button := Button.new()
-	close_button.text = "返回遊戲（Esc）"
+	close_button.text = "返回證據板（Esc）" if _previous_state == GameManager.GameState.EVIDENCE_BOARD else "返回遊戲（Esc）"
 	close_button.custom_minimum_size.y = 44
 	close_button.pressed.connect(queue_free)
 	column.add_child(close_button)
 	var tabs := TabContainer.new()
+	_tabs = tabs
 	tabs.name = "NotebookTabs"
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(tabs)
@@ -45,8 +49,22 @@ func _ready() -> void:
 	settings.add_child(note)
 	_add_option(settings, "字級", ["標準", "較大", "最大"], int(SaveManager.reading_settings.font_step), func(index: int): SaveManager.set_reading_setting("font_step", index))
 	_add_option(settings, "打字速度", ["慢", "標準", "快", "立即顯示"], int(SaveManager.reading_settings.speed), func(index: int): SaveManager.set_reading_setting("speed", index))
-	tabs.current_tab = clampi(initial_tab, 0, 2)
+	var status := preload("res://scripts/ui/kai_status.gd").new()
+	status.name = "凱的狀態"
+	tabs.add_child(status)
+	var archive := preload("res://scripts/ui/evidence_archive.gd").new()
+	archive.name = "證據庫"
+	tabs.add_child(archive)
+	get_viewport().size_changed.connect(_fit_tabs)
+	_fit_tabs()
+	tabs.current_tab = clampi(initial_tab, 0, tabs.get_tab_count() - 1)
 	close_button.grab_focus()
+
+func _fit_tabs() -> void:
+	var compact := get_viewport().get_visible_rect().size.x < 600
+	var titles := ["對話", "案件", "閱讀", "狀態", "證據"] if compact else ["對話回看", "案件摘要", "閱讀設定", "凱的狀態", "證據庫"]
+	for index in titles.size():
+		_tabs.set_tab_title(index, titles[index])
 
 func _add_text_tab(tabs: TabContainer, title: String, text: String) -> void:
 	var label := RichTextLabel.new()
@@ -77,3 +95,5 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	GameManager.set_state(_previous_state)
+	if is_instance_valid(_previous_focus) and _previous_focus.is_visible_in_tree():
+		_previous_focus.grab_focus()

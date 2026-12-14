@@ -1,0 +1,90 @@
+{
+  "generator": "image_gen",
+  "targets": [
+    {
+      "id": "unsent_cache_cartridge",
+      "action": "scan_unsent_backup",
+      "raw": "assets/generated/items/raw/unsent_cache_cartridge.png",
+      "source": "assets/generated/items/unsent_cache_cartridge.png",
+      "runtime": "assets/sprites/items/unsent_cache_cartridge.png",
+      "prompt": "Deliver one original isolated inventory prop sprite for NEON MEMORIES. Target filename unsent_cache_cartridge.png. Use: Chapter 2 focal eagle-eye investigation scan_unsent_backup, the player's evidence archive, and a route guide. Square 1024 x 1024 pixel transparent PNG RGBA. A small, dark graphite portable memory cartridge from a rainy city internet cafe. A single physical casing with three nested glass channels visible along its leading edge, a little faded amber cloth security strip sealing the shell closed, a tiny recessed green status pin. Three channels form one unit. Broad wedge shaped silhouette. Show a little of the worn metal connector teeth. Quiet, private, repairable hardware. Illustrated in a tactile hand-inked noir detective graphic novel style, clean dark contour, precise dry brush hatching on chipped edges, subtle weathering and chunky cel-shaded volume. Near-future used hardware, warm copper highlights from upper left, a very fine cool turquoise rim along the edge, rich charcoal shadows only ON the object. Single centered object fills about 82 percent of the square, clear silhouette at a 72 pixel display size. Camera sees the entire object at a slight diagonal, neither cropped nor foreshortened. No people or hands, unrelated props, external drop shadow, atmosphere, backdrop, colored field, desk, border, icon frame, UI, overlays, sparkles, glow, neon aura, branding, type, letters, numbers, fake writing, watermark, or checkerboard. Do not draw the filename. Acceptance: true transparent negative space around the complete silhouette, clear margin on every side and all four corners completely transparent, crisp opaque materials on object, distinct readable outline at small size.",
+      "actual_size": [
+        1254,
+        1254
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "processing": "Godot 4.6.1 Lanczos 496px, centered on transparent 512px canvas and fix_alpha_edges."
+    },
+    {
+      "id": "market_quote_docket",
+      "action": "scan_market_claim",
+      "raw": "assets/generated/items/raw/market_quote_docket.png",
+      "source": "assets/generated/items/market_quote_docket.png",
+      "runtime": "assets/sprites/items/market_quote_docket.png",
+      "prompt": "Deliver one original isolated inventory prop sprite for NEON MEMORIES. Target filename market_quote_docket.png. Use: Chapter 2 focal eagle-eye investigation scan_market_claim, the player's evidence archive, and a route guide. Square 1024 x 1024 pixel transparent PNG RGBA. A compact, folded ivory paper price docket held together diagonally with a thick muted crimson paper belly band. A worn bronze stamped hexagonal crimp closes the band. One corner curls up to show an almost black carbon copy tucked inside. A few empty ruled fields on one corner only, no words or digits. Make it read as a street merchant's binding offer, pocket sized, asymmetrical, red band is the focal shape. Illustrated in a tactile hand-inked noir detective graphic novel style, clean dark contour, precise dry brush hatching on chipped edges, subtle weathering and chunky cel-shaded volume. Near-future used hardware, warm copper highlights from upper left, a very fine cool turquoise rim along the edge, rich charcoal shadows only ON the object. Single centered object fills about 82 percent of the square, clear silhouette at a 72 pixel display size. Camera sees the entire object at a slight diagonal, neither cropped nor foreshortened. No people or hands, unrelated props, external drop shadow, atmosphere, backdrop, colored field, desk, border, icon frame, UI, overlays, sparkles, glow, neon aura, branding, type, letters, numbers, fake writing, watermark, or checkerboard. Do not draw the filename. Acceptance: true transparent negative space around the complete silhouette, clear margin on every side and all four corners completely transparent, crisp opaque materials on object, distinct readable outline at small size.",
+      "actual_size": [
+        1254,
+        1254
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "processing": "Godot 4.6.1 Lanczos 496px, centered on transparent 512px canvas and fix_alpha_edges."
+    },
+    {
+      "id": "warehouse_service_plate",
+      "action": "scan_warehouse_batch",
+      "raw": "assets/generated/items/raw/warehouse_service_plate.png",
+      "source": "assets/generated/items/warehouse_service_plate.png",
+      "runtime": "assets/sprites/items/warehouse_service_plate.png",
+      "prompt": "Deliver one original isolated inventory prop sprite for NEON MEMORIES. Target filename warehouse_service_plate.png. Use: Chapter 2 focal eagle-eye investigation scan_warehouse_batch, the player's evidence archive, and a route guide. Square 1024 x 1024 pixel transparent PNG RGBA. One heavy trapezoidal industrial equipment service plate from an abandoned warehouse, with a punched mounting hole at either end, dull brass on a thin dark iron backing. A scraped oblique bare-metal patch reveals three parallel pressed maintenance grooves crossing a worn yellow stripe. Oxidized bevels, bright scratches and two rusty rivets. Unmistakably a single scarred and battered wide machine serial plate, no screen, no characters or numbers. Illustrated in a tactile hand-inked noir detective graphic novel style, clean dark contour, precise dry brush hatching on chipped edges, subtle weathering and chunky cel-shaded volume. Near-future used hardware, warm copper highlights from upper left, a very fine cool turquoise rim along the edge, rich charcoal shadows only ON the object. Single centered object fills about 82 percent of the square, clear silhouette at a 72 pixel display size. Camera sees the entire object at a slight diagonal, neither cropped nor foreshortened. No people or hands, unrelated props, external drop shadow, atmosphere, backdrop, colored field, desk, border, icon frame, UI, overlays, sparkles, glow, neon aura, branding, type, letters, numbers, fake writing, watermark, or checkerboard. Do not draw the filename. Acceptance: true transparent negative space around the complete silhouette, clear margin on every side and all four corners completely transparent, crisp opaque materials on object, distinct readable outline at small size.",
+      "actual_size": [
+        1254,
+        1254
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "processing": "Godot 4.6.1 Lanczos 496px, centered on transparent 512px canvas and fix_alpha_edges."
+    },
+    {
+      "id": "dispatch_time_roller",
+      "action": "scan_dispatch_clock",
+      "raw": "assets/generated/items/raw/dispatch_time_roller.png",
+      "source": "assets/generated/items/dispatch_time_roller.png",
+      "runtime": "assets/sprites/items/dispatch_time_roller.png",
+      "prompt": "Deliver one original isolated inventory prop sprite for NEON MEMORIES. Target filename dispatch_time_roller.png. Use: Chapter 2 focal eagle-eye investigation scan_dispatch_clock, the player's evidence archive, and a route guide. Square 1024 x 1024 pixel transparent PNG RGBA. A small freestanding mechanical dispatch time stamp roller unit, seen from above at a shallow three-quarter angle. One horizontal silver cylinder with a few wide black rubber tick-mark bands, mounted in a deep oxidized teal U-bracket. On its right a knurled brass handwheel catches warm light. A short torn strip of cream dispatch paper curls from under it with dark rectangular impressions only. The cylinder, wheel and little paper strip are one connected assembly. All details chunky and legible. Illustrated in a tactile hand-inked noir detective graphic novel style, clean dark contour, precise dry brush hatching on chipped edges, subtle weathering and chunky cel-shaded volume. Near-future used hardware, warm copper highlights from upper left, a very fine cool turquoise rim along the edge, rich charcoal shadows only ON the object. Single centered object fills about 82 percent of the square, clear silhouette at a 72 pixel display size. Camera sees the entire object at a slight diagonal, neither cropped nor foreshortened. No people or hands, unrelated props, external drop shadow, atmosphere, backdrop, colored field, desk, border, icon frame, UI, overlays, sparkles, glow, neon aura, branding, type, letters, numbers, fake writing, watermark, or checkerboard. Do not draw the filename. Acceptance: true transparent negative space around the complete silhouette, clear margin on every side and all four corners completely transparent, crisp opaque materials on object, distinct readable outline at small size.",
+      "actual_size": [
+        1254,
+        1254
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "processing": "Godot 4.6.1 Lanczos 496px, centered on transparent 512px canvas and fix_alpha_edges."
+    },
+    {
+      "id": "withdrawal_carbon_copy",
+      "action": "scan_withdrawal_queue",
+      "raw": "assets/generated/items/raw/withdrawal_carbon_copy.png",
+      "source": "assets/generated/items/withdrawal_carbon_copy.png",
+      "runtime": "assets/sprites/items/withdrawal_carbon_copy.png",
+      "prompt": "Deliver one original isolated inventory prop sprite for NEON MEMORIES. Target filename withdrawal_carbon_copy.png. Use: Chapter 2 focal eagle-eye investigation scan_withdrawal_queue, the player's evidence archive, and a route guide. Square 1024 x 1024 pixel transparent PNG RGBA. A single narrow worn municipal two-ply withdrawal receipt, slightly curled, with its dusty cyan-blue carbon paper sheet peeking behind the cream front slip. Tiny tractor-feed perforations along one side and two staggered violet rectangular stamp outlines, one higher than the other. One small hand-torn corner, an unfilled signature line. Absolutely no text, numbers or characters. Strong recognizable twin stamp and blue paper silhouette; no fastener, no red bands. Illustrated in a tactile hand-inked noir detective graphic novel style, clean dark contour, precise dry brush hatching on chipped edges, subtle weathering and chunky cel-shaded volume. Near-future used hardware, warm copper highlights from upper left, a very fine cool turquoise rim along the edge, rich charcoal shadows only ON the object. Single centered object fills about 82 percent of the square, clear silhouette at a 72 pixel display size. Camera sees the entire object at a slight diagonal, neither cropped nor foreshortened. No people or hands, unrelated props, external drop shadow, atmosphere, backdrop, colored field, desk, border, icon frame, UI, overlays, sparkles, glow, neon aura, branding, type, letters, numbers, fake writing, watermark, or checkerboard. Do not draw the filename. Acceptance: true transparent negative space around the complete silhouette, clear margin on every side and all four corners completely transparent, crisp opaque materials on object, distinct readable outline at small size.",
+      "actual_size": [
+        1254,
+        1254
+      ],
+      "runtime_size": [
+        512,
+        512
+      ],
+      "processing": "Godot 4.6.1 Lanczos 496px, centered on transparent 512px canvas and fix_alpha_edges."
+    }
+  ]
+}

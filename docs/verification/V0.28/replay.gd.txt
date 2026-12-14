@@ -1,0 +1,280 @@
+extends "test_playthrough.gd"
+var workspace := OS.get_environment("AUD_CH2")
+var run_id := OS.get_environment("AUD_ID")
+var captures := OS.get_environment("AUD_SHOTS") == "1"
+var result := {}
+var events := []
+var saved_ids := []
+
+var viewed := {}
+var music_seen := {}
+var art_seen := {}
+func _capture_audit(kind: String) -> void:
+	if gm.current_chapter != 2 or kind not in ["choice","dialogue"]:
+		return
+	var ds := get_first_node_in_group("dialogue_system")
+	var row: Dictionary = ds._current_dialogue[ds._current_index]
+	var audio := root.get_node("AudioManager")
+	var key: String = row.get("music_cue", ds._current_dialogue[0].get("dialogue_bgm",""))
+	if not key.is_empty():
+		_check(audio._current_bgm == audio.DIALOGUE_THEMES[key] and audio._bgm_player.playing, "Missing music: " + key)
+		music_seen[key] = audio._current_bgm
+	var name: String = row.get("show_cg","")
+	if name.begins_with("cg_ch2_"):
+		var art = ds._story_cg_overlay
+		_check(art.visible and art.texture != null and art.texture.resource_path.ends_with("/" + name + ".png"), "Missing handoff image: " + name)
+		art_seen[name] = ds._full_text
+	elif row.has("show_handoff_cost"):
+		name = "paper-" + row.show_handoff_cost + "-" + str(gm.remaining_scans())
+	elif kind == "choice" and ds._current_dialogue[0].get("dialogue_bgm","") == "signature":
+		name = "verify-signature"
+	elif kind == "choice" and "美玲問起來" in str(row.get("text","")):
+		name = "warehouse-compare"
+	else:
+		return
+	if not captures or viewed.has(name):
+		return
+	for frame in 6: await process_frame
+	RenderingServer.force_draw(false)
+	var path := workspace.path_join(name + ".png")
+	_check(root.get_texture().get_image().save_png(path) == OK, path)
+	viewed[name] = path
+
+var current_action := ""
+func _action(dialogue_id: String, choices: Array = [], expected_evidence: Array = []) -> bool:
+	current_action = ""
+	if gm.current_chapter == 2:
+		for candidate in current_scene._get_available_story_actions():
+			if candidate.get("dialogue","") == dialogue_id:
+				current_action = candidate.id
+				break
+	return await super._action(dialogue_id,choices,expected_evidence)
+
+func _record(kind: String, detail: String) -> void:
+	super._record(kind,detail)
+	if kind == "action" and gm.current_chapter == 2:
+		trace[-1]["action_id"] = current_action
+	if kind == "choice" and gm.current_chapter == 2:
+		var dialogue = get_first_node_in_group("dialogue_system")
+		var row = dialogue._current_dialogue[dialogue._current_index]
+		var chosen: Array = row.choices.filter(func(a): return a.get("next","") == detail and gm.meets_story_conditions(a))
+		if chosen.size() > 0:
+			trace[-1]["option"] = chosen[0].get("text","")
+			trace[-1]["prompt"] = row.get("text","")
+
+func _run() -> void:
+	gm = root.get_node("GameManager")
+	sm = root.get_node("SceneManager")
+	saves = root.get_node("SaveManager")
+	saves.save_directory = "user://review_ch2/"
+	Engine.time_scale = 20.0
+	var plans: Array = JSON.parse_string(FileAccess.get_file_as_string(workspace + "/" + run_id + "-plans.json"))
+	for plan in plans:
+		ending_under_test = plan.id
+		events = []
+		trace.clear()
+		saved_ids = []
+		music_seen.clear()
+		art_seen.clear()
+		var good := await _route(plan)
+		result[plan.id] = {"art":art_seen.duplicate(), "music":music_seen.duplicate(), "steps":events, "history":trace.duplicate(true), "complete":good and not failed}
+		var file := FileAccess.open(workspace + "/" + run_id + "-results.json", FileAccess.WRITE)
+		file.store_string(JSON.stringify(result,"",false))
+		file.close()
+		print("REVIEW ",plan.id," ",good and not failed," steps ",events.size()," chapter ",gm.current_chapter," left ",gm.remaining_scans())
+		if failed or not good:
+			failed = true
+			break
+	Engine.time_scale = 1.0
+	root.get_node("AudioManager").release_playback()
+	await create_timer(0.6).timeout
+	quit(1 if failed else 0)
+
+func _start(market: bool, full: bool, leads: String) -> bool:
+	gm.new_game()
+	sm.change_scene("detective_office")
+	if not await _settle(): return false
+	if not leads.is_empty():
+		if not await _dialogue(["mei_ling_case_intro", "mei_ling_abnormal", "mei_ling_accept"]): return false
+		return await _leads(market,leads)
+	if full:
+		if not await _dialogue(["mei_ling_case_intro", "mei_ling_abnormal", "mei_ling_accept"]): return false
+		return await _chapter_one(ENDINGS[1 if market else 0])
+	if not await _dialogue(["mei_ling_found_kai", "mei_ling_workshop"]): return false
+	if not await _action("ch1_case_materials_review") or not await _move("mei_ling_apartment"): return false
+	if not await _action("ch1_family_memory_clip") or not await _action("ch1_kai_eye_glitch_scan"): return false
+	if not await _move("east_district_street") or not await _move("dr_chen_clinic",["chen_nervous"]): return false
+	if not await _action("ch1_dr_chen_clinic_followup"): return false
+	if not await _move("east_district_street") or not await _move("hao_ran_workshop"): return false
+	if not await _move("east_district_street") or not await _move("abyss_bar",["ajie_ask","ajie_receipt"]): return false
+	if not await _action("ch1_snake_data_chip_choice", ["snake_trade_accept" if market else "snake_trade_reject"]): return false
+	if not await _move("abyss_bar_backroom") or not await _action("ch1_abyss_backroom_investigation"): return false
+	current_scene._open_evidence_board()
+	var board = current_scene.get_node("EvidenceBoardLayer").get_child(0)
+	board._handle_connection("masked_client_receipt")
+	board._handle_connection("clinic_eye_warning_log")
+	board.close()
+	await process_frame
+	if not await _move("abyss_bar") or not await _move("east_district_street") or not await _move("hao_ran_workshop"): return false
+	if not await _action("ch1_three_evidence_inference", ["route_black_market" if market else "route_clinic"]): return false
+	return _check(gm.remaining_scans() == 8, "Opening budget mismatch")
+
+func _route(plan: Dictionary) -> bool:
+	var market: bool = plan.market
+	if not await _start(market, plan.get("full",false),plan.get("leads","")): return false
+	var goal := int(plan.get("left",gm.remaining_scans()))
+	if goal < gm.remaining_scans():
+		var spell := []
+		var db = load("res://scripts/data/evidence_data.gd")
+		for item in gm.collected_evidence.duplicate():
+			if db.get_evidence(item).has("eye_reading") and not gm.get_dialogue_flag("card_read_" + item): spell.append(item)
+		if not await _read_board_cards(spell.slice(0,gm.remaining_scans()-goal)): return false
+		await process_frame
+		if not _check(gm.remaining_scans() == goal, "Not enough cards in starter to reach " + str(goal) + " with " + str(gm.remaining_scans()) + " left"): return false
+	if not await _next_chapter(2): return false
+	if not _check(gm.get_chapter_2_route() == ("black_market" if market else "clinic"), "wrong starting route"): return false
+	_snapshot("opening",0)
+	for line in plan.steps:
+		var parts := Array(str(line).split(" "))
+		var op: String = parts.pop_front()
+		var offset := trace.size()
+		last_dialogue_text.clear()
+		if op == "go":
+			var target: String = parts.pop_front()
+			if not await _move(target,parts): return false
+		elif op == "pairs":
+			current_scene._open_evidence_board()
+			var board = current_scene.get_node("EvidenceBoardLayer").get_child(0)
+			for item in ["echo_symbol","memory_sample","hao_ran_diary","zhengtek_memo"]:
+				var other = board.valid_connections[item]
+				var before: int = gm.decisions.correct_deductions
+				if not _check(board._cards.has(item) and board._cards.has(other), "pair missing from board"): return false
+				board._handle_connection(item)
+				board._handle_connection(other)
+				if not _check(gm.decisions.correct_deductions == before + 1,"pair not accepted"): return false
+				_record("deduction",item + ":" + other)
+			board.close()
+			await process_frame
+		elif op == "board":
+			if not await _deduce_available(): return false
+		elif op == "cards":
+			if not await _read_board_cards(parts): return false
+			await process_frame
+			for id in parts:
+				if not _check(gm.get_dialogue_flag("card_read_" + id),"missing read of " + id): return false
+		elif op == "save":
+			var sources: Dictionary = gm.evidence_origins.duplicate(true)
+			if not _save_roundtrip() or not _check(sources == gm.evidence_origins,"reloaded provenance"): return false
+		elif op == "next":
+			if not await _next_chapter(3): return false
+		elif op == "finish":
+			if not await _play_ending(ENDINGS[int(parts[0])]): return false
+		elif op.begins_with("ch3_"):
+			if not await _action(op,parts): return false
+		elif op == "map" or op == "actions" or op == "summary" or op == "shot" or op == "catalog" or op == "lens":
+			await _inspect(op,parts)
+			continue
+		else:
+			if not await _action("ch2_" + op,parts): return false
+		if failed: return false
+		_snapshot(str(line),offset)
+		var requested := Array(str(line).split(" ")).slice(2 if op == "go" else 1)
+		if op not in ["cards","finish"]:
+			for label in requested:
+				if not _check(label in events[-1].choices, "Unreached option " + label + " in " + str(line)): return false
+	return not failed
+
+func _snapshot(label: String, offset: int) -> void:
+	var possible := []
+	for a in current_scene._get_available_story_actions():
+		possible.append(a.get("dialogue",a.id))
+	var gained := {}
+	for id in gm.collected_evidence:
+		if id not in saved_ids and gm.evidence_origins.get(id,{}).get("chapter") == 2:
+			gained[id] = gm.evidence_origins[id].duplicate()
+	saved_ids = gm.collected_evidence.duplicate()
+	var choices := []
+	if label != "opening":
+		for act in trace.slice(offset):
+			if act.kind == "choice": choices.append(act.detail)
+	var snapshot := {"step":label,"chapter":gm.current_chapter,"location":gm.current_location,"ap":gm.action_points,"route":gm.get_chapter_2_route(),"remaining":gm.remaining_scans(),"erosion":gm.get_eye_erosion(),"choices":choices,"gained":gained,"spoken":last_dialogue_text.duplicate(),"available":possible,"scans":gm.get_saved_scene_scans().size(),"hint":gm.get_chapter_branch_hint(),"can_advance":gm.can_advance_chapter(),"facts":gm.get_public_record_facts()}
+	if label.begins_with("ch3_rooftop_choice") or label == "go rooftop":
+		snapshot["requirements"] = {}
+		for key in ENDINGS: snapshot.requirements[key] = gm.get_ending_requirements(key)
+	if label in ["opening","next","save","ch3_epilogue_contacts"] or gm.can_advance_chapter():
+		var save: Dictionary = gm.get_save_data()
+		for key in ["decisions","dialogue_flags","collected_evidence","evidence_origins","evidence_connections","character_affinity"]: snapshot[key] = save[key]
+		snapshot["summary"] = gm.get_case_summary()
+	events.append(snapshot)
+
+func _inspect(kind: String, parts: Array) -> void:
+	var panel: Node
+	var body := []
+	if kind == "lens":
+		var lens = current_scene._augmented_vision
+		lens.toggle()
+		current_scene._refresh_scan_markers()
+		for marker in current_scene._scan_markers:
+			var motion := InputEventMouseMotion.new()
+			motion.position = marker.get_global_rect().get_center()
+			root.push_input(motion, true)
+			await process_frame
+			body.append({"id":marker.get_meta("action").id, "visual":marker.get_meta("action").get("scan_visual",""),"texture":marker._prop.texture.resource_path if marker.has_method("artwork_bounds") else "","title":marker.accessibility_name,"shown":marker.visible,"status":current_scene._scan_status.text,"aligned":lens.is_aiming_at(marker.get_global_rect()), "center":str(marker.get_global_rect().get_center())})
+		_check(body.size() == 1 and body[0].aligned and body[0].shown and not body[0].texture.is_empty(), "no visible clue for " + parts[0])
+	elif kind == "map" or kind == "actions":
+		if kind == "map": current_scene._show_map()
+		else: current_scene._show_story_actions()
+		panel = current_scene.get_child(current_scene.get_child_count()-1)
+		for control in panel.find_children("*","Control",true,false):
+			if control is Label or control is Button:
+				body.append(control.text)
+	elif kind == "summary":
+		current_scene._open_archive()
+		await process_frame
+		panel = get_first_node_in_group("reading_panel")
+		panel._tabs.current_tab=1
+		body.append(gm.get_case_summary())
+	elif kind == "catalog":
+		current_scene._open_archive()
+		await process_frame
+		panel = get_first_node_in_group("reading_panel")
+		var archive = panel._tabs.get_tab_control(4)
+		archive._chapter.select(2)
+		archive._chapter.item_selected.emit(2)
+		if parts.size() > 1:
+			archive._content.get_node(NodePath(parts[1])).pressed.emit()
+		for control in archive.find_children("*","Control",true,false):
+			if (control is Label or control is Button or control is RichTextLabel) and control.is_visible_in_tree(): body.append(control.text)
+	if captures:
+		for n in 7: await process_frame
+		RenderingServer.force_draw(false)
+		var path := workspace.path_join(parts[0]+".png")
+		_check(root.get_texture().get_image().save_png(path) == OK, path)
+	if kind == "lens": current_scene._augmented_vision.toggle()
+	if panel: panel.queue_free()
+	await process_frame
+	events.append({"step":kind+" "+parts[0],"location":gm.current_location,"body":body,"bgm":root.get_node("AudioManager")._current_bgm.get_file(),"ambience":root.get_node("AudioManager")._current_ambience.get_file()})
+
+func _leads(market: bool, guarantee: String) -> bool:
+	# First-chapter choices based on the positive path of test_evidence_trails.
+	for line in ["@mei_ling_apartment", "hao_ran_drawer_search", "original_backup_album", "family_memory_clip", "kai_eye_glitch_scan", "eleven_pm_call_log", "@east_district_street","@old_city_police_outpost","old_city_queue_ticket","old_city_police_outpost","@east_district_street","street_camera_gap","+", "@old_city_police_outpost","ticket_stub","custody","!old_city_queue_ticket","queue_history","@east_district_street","@mei_ling_apartment","player_note","return_call","@east_district_street","@hao_ran_workshop","hao_ran_encrypted_message","comm_recording","+","badge_use","batch_log","@east_district_street","@dr_chen_clinic chen_details","clinic_anonymous_case_note","dr_chen_clinic_followup","+","appointment_code","stop_test","!clinic_eye_warning_log","warning_revision","!clinic_anonymous_case_note","patient_symptoms","@east_district_street","@abyss_bar ajie_ask ajie_receipt","+","empty_chair","!abyss_receipt","bar_booking","snake_data_chip_choice " + ("snake_trade_accept" if market else "snake_trade_reject"),"!data_chip","snake_signature","snake_guarantee guarantee_" + ("private" if guarantee == "threads" else guarantee),"@abyss_bar_backroom","abyss_surveillance_delay_log","abyss_backroom_investigation","+","booth_table","clearance_fee","@abyss_bar","!abyss_surveillance_delay_log","bar_access","@east_district_street","@hao_ran_workshop","three_evidence_inference " + ("route_black_market" if market else "route_clinic")]:
+		var commands := Array(str(line).split(" "))
+		var key: String = commands.pop_front()
+		if key == "+":
+			if not await _deduce_available(): return false
+		elif key.begins_with("@"):
+			if not await _move(key.substr(1),commands): return false
+		elif key.begins_with("!"):
+			if not await _read_board_cards([key.substr(1)]): return false
+			await process_frame
+		elif not await _action("ch1_" + key,commands): return false
+		if guarantee == "threads":
+			if key == "family_memory_clip":
+				if not await _read_board_cards(["family_memory_clip"]): return false
+				await process_frame
+				if not await _action("ch1_birthday_light"): return false
+			elif key == "bar_booking":
+				if not await _action("ch1_eye_ajie_statement",["hypothesis_terminal"]): return false
+				if not await _action("ch1_ajie_terminal_check",["terminal_confirm"]): return false
+				if not await _action("ch1_ajie_statement_check",["statement_voluntary"]): return false
+	return _check(gm.collected_evidence.size() == 23 and gm.remaining_scans() == (0 if guarantee == "threads" else 2), "unexpected leads budget or item count")

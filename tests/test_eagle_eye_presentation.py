@@ -112,10 +112,18 @@ def score_runtime(details):
         ("AugmentedVision loads activation cut-in", "eagle_eye_activation_cutin_ch1.png" in augmented and "ActivationCutin" in augmented, 8),
         ("AugmentedVision exposes key-clue glitch pulse", "func trigger_glitch_pulse" in augmented and "ECHO SIGNATURE DESYNC" in augmented, 10),
         ("AugmentedVision uses one fixed generated energy chassis", "segmented_energy_bar.gd" in augmented and "TechEnergyTexture" in augmented and "energy_bar_%02d.png" not in augmented, 8),
-        ("AugmentedVision charges partial use without resettable timers", "GameManager.consume_eagle_eye_energy(delta)" in augmented and "_drain_timer" not in augmented, 6),
+        ("Observation has no time-based energy cost", "consume_eagle_eye_energy(delta)" not in augmented and "_drain_timer" not in augmented, 6),
         ("Energy widget renders identical cells including true zero", fixed_frame_ready and "range(SEGMENT_COUNT)" in energy_widget and "ceili(" in energy_widget and "return 0" in energy_widget, 6),
         ("AugmentedVision moves scanner reticle", "_set_reticle_target(event.position)" in augmented and "_apply_reticle_position" in augmented, 8),
-        ("AugmentedVision scans hotspots under reticle", "_scan_hotspots_under_reticle" in augmented and "get_nodes_in_group(\"hotspots\")" in augmented, 8),
+        (
+            "Reticle reveals and focuses scan markers",
+            "_augmented_vision.aim_changed.connect(_refresh_scan_markers)" in location_base
+            and "_augmented_vision.lens_overlaps(artwork)" in location_base
+            and "_augmented_vision.is_aiming_at(bounds)" in location_base
+            and "func lens_overlaps(" in augmented
+            and "func is_aiming_at(" in augmented,
+            8,
+        ),
         ("AugmentedVision has shader fallback", "scanline.gdshader" in augmented and "_setup_shader_fallback" in augmented, 8),
         ("LocationBase installs AugmentedVision", "_setup_augmented_vision" in location_base and "augmented_vision.gd" in location_base, 12),
         ("LocationBase uses the shared fixed-frame AP widget", "segmented_energy_bar.gd" in location_base and "HUD_ENERGY_BAR_RECT := Rect2(-536.0, 20.0, 512.0, 96.0)" in location_base and "_update_ap_status_bar" in location_base and "APStatusBar" in location_base, 8),
@@ -123,7 +131,7 @@ def score_runtime(details):
         ("LocationBase supports eagle-eye background variant", "mei_ling_apartment_eye_scan_variant.png" in location_base and "_set_eagle_eye_background_active" in location_base, 10),
         ("LocationBase triggers anomaly only from key actions", "EAGLE_EYE_ANOMALY_ACTIONS" in location_base and "trigger_glitch_pulse" in location_base, 10),
         ("Evidence data names preferred eagle-eye icons", '"preferred_icon": "broken_memory_player"' in evidence_data and '"preferred_icon": "kai_eye_glitch_log"' in evidence_data, 8),
-        ("EvidenceBoard falls back when preferred icon is missing", "preferred_icon" in evidence_board and "fallback_icon_id" in evidence_board, 10),
+        ("EvidenceBoard falls back when preferred icon is missing", "get_icon_texture" in evidence_board and "preferred_icon" in evidence_data and "fallback_icon_id" in evidence_data, 10),
     ]
 
     for label, passed, points in runtime_checks:

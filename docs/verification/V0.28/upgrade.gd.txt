@@ -1,0 +1,85 @@
+extends "review_base.gd"
+## First run the V0.27 pack with BUILD_SAVES=1. Then run V0.28 with the same isolated directory.
+const CUTS := {"clinic_last": 13, "market_last": 8, "card_reads": 15, "A_paper": 7, "B_paper": -1}
+
+func _run() -> void:
+	gm = root.get_node("GameManager")
+	sm = root.get_node("SceneManager")
+	saves = root.get_node("SaveManager")
+	Engine.time_scale = 14.0
+	var old := OS.get_environment("BUILD_SAVES") == "1"
+	var plans: Array = JSON.parse_string(FileAccess.get_file_as_string(workspace + "/v27-routes.json"))
+	for name in CUTS:
+		saves.save_directory = "user://v27_ch2/" + name + "/"
+		ending_under_test = name
+		trace.clear()
+		events = []
+		saved_ids = []
+		if old:
+			var plan: Dictionary = plans.filter(func(p): return p.id == name)[0].duplicate(true)
+			var end: int = CUTS[name] if CUTS[name] >= 0 else plan.steps.find("next")
+			plan.steps = plan.steps.slice(0,end)
+			if not await _route(plan):
+				break
+			if name == "A_paper":
+				var row: Dictionary = current_scene._get_available_story_actions().filter(func(a): return a.dialogue == "ch2_manual_referral")[0]
+				current_scene._request_story_action(row)
+				await process_frame
+				_check(get_first_node_in_group("dialogue_system").visible, "Mid-dialogue test did not start")
+			_check(saves.save_game(1), "Old manual save")
+		else:
+			if not _check(saves.has_save(1), "Cannot read V0.27 save " + name):
+				break
+			var raw: Dictionary = saves._read_save(1)
+			await saves.restore_game(1)
+			await _settle()
+			var snapshot: Dictionary = raw.game_data
+			_check(gm.current_chapter == 2 and gm.current_location == snapshot.current_location, "Chapter or place")
+			_check(gm.eagle_eye_energy == snapshot.eagle_eye_energy, "No energy changed")
+			_check(gm.get_eye_erosion() == snapshot.decisions.eye_erosion, "Erosion preserved")
+			_check(gm.collected_evidence == snapshot.collected_evidence and gm.evidence_origins == snapshot.evidence_origins, "Evidence and provenance survive upgrade")
+			for key in ["ch2_evidence_channel","ch2_market_access","memory_trade_method","ghost_followup_choice"]:
+				_check(gm.decisions[key] == snapshot.decisions[key], "Decision " + key)
+			if name == "clinic_last":
+				_check(gm.remaining_scans() == 0, "Last referral reading spent")
+				await _action("ch2_referral_priority",["medical_patient"])
+			elif name == "market_last":
+				_check(gm.remaining_scans() == 0, "Last seal reading spent")
+				await _action("ch2_auction_priority",["market_dispatch"])
+				await _move("sewer_passage")
+				await _move("zhengtek_exterior",["zhao_trust","zhao_trusted"])
+				await _action("ch2_verify_zhengtek_memo",["verify_public"])
+			elif name == "card_reads":
+				_check(not gm.get_dialogue_flag("diary_margin_done") and not gm.has_evidence("rusty_key"), "No retroactive interview or key")
+				await _move("bitstorm_cafe")
+				_check("可追問" in "".join(gm.get_chapter_two_findings().hao_ran_diary), "Prior reading gives a lead")
+				await _action("ch2_diary_margin",["diary_margin_check"])
+				_check(gm.get_dialogue_flag("diary_margin_done"), "Earlier reading leads to a free interview")
+				await _move("sewer_passage")
+				await _move("abandoned_warehouse")
+				await _action("ch2_recover_key",["keep_key"])
+				_check(gm.has_evidence("rusty_key"), "Key obtainable on a revisit")
+				await _move("sewer_passage")
+				await _move("bitstorm_cafe")
+				await _move("referral_waiting_station")
+				await _action("ch2_manual_referral",["file_copy"])
+			elif name == "A_paper":
+				var ds := get_first_node_in_group("dialogue_system")
+				_check(ds.visible and ds.get_snapshot().index == raw.dialogue.index, "Resumed previous dialogue at its saved line")
+				await _dialogue(["file_copy"])
+			if name != "B_paper":
+				_check(gm.is_chapter_branch_complete(), "Upgrade preserves handoff access")
+				await _move("bitstorm_cafe")
+				await _action("ch2_conclude_investigation", ["ch2_confirmed"])
+			_check(gm.eagle_eye_energy == snapshot.eagle_eye_energy, "New steps must be free")
+			_check(gm.can_advance_chapter(), "Map shows next chapter")
+			if not await _next_chapter(3): break
+		print("COMPAT ", "SAVED " if old else "RESTORED ", name, " ", gm.current_location, " scans=",gm.remaining_scans()," cards=",gm.collected_evidence.size())
+		if failed: break
+	Engine.time_scale = 1.0
+	root.get_node("AudioManager").release_playback()
+	var until := Time.get_ticks_msec() + 550
+	while Time.get_ticks_msec() < until:
+		await process_frame
+	print("COMPAT_FAIL" if failed else "COMPAT_PASS")
+	quit(1 if failed else 0)

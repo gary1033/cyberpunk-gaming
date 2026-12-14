@@ -83,6 +83,11 @@ theme_override_colors/font_hover_color = Color(1, 0, 0.6, 1)
 theme_override_font_sizes/font_size = 22
 text = "設定"
 
+[node name="QuitButton" type="Button" parent="TitleContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 50)
+text = "退出遊戲"
+
 [node name="VersionLabel" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = 3

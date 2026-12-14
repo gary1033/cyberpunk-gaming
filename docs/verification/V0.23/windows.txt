@@ -1,0 +1,27 @@
+ARCHIVE NEON-MEMORIES-Windows-V0.23.zip BYTES=210075319 SHA256=A192F5CC0A0E40B65B026479097BF52F19691F310546DD35CFF7C3E1271E6CCB
+EXTRACTED_MATCH=10 PCK_SHA256=85BC097BEAD102FD27A047C55CE30DFF8A81EE87ABF4063C35D63E71EA4B28A1
+EXE 1280x720 MENU_READY=True WM_CLOSE=True EXIT=0 AUDIO=Dummy PROBLEMS=0
+EXE 854x480 MENU_READY=True WM_CLOSE=True EXIT=0 AUDIO=Dummy PROBLEMS=0
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Ti
+
+SCREEN (1280, 720) checks=21
+SCREEN (854, 480) checks=42
+UI_PASS
+
+Forced --quit-after 95 on development builds, before contact selection fix
+previous
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit.
+Resource still in use: res://assets/audio/bgm/welcome_mix_110bpm.ogg::OggPacketSequence_2qty1 (OggPacketSequence)
+Resource still in use: res://assets/audio/bgm/welcome_mix_110bpm.ogg (AudioStreamOggVorbis)
+headless
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit.
+Resource still in use: res://assets/audio/bgm/welcome_mix_110bpm.ogg::OggPacketSequence_2qty1 (OggPacketSequence)
+Resource still in use: res://assets/audio/bgm/welcome_mix_110bpm.ogg (AudioStreamOggVorbis)
+windowed
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit.
+Resource still in use: res://assets/audio/bgm/welcome_mix_110bpm.ogg::OggPacketSequence_2qty1 (OggPacketSequence)
+Resource still in use: res://assets/audio/bgm/welcome_mix_110bpm.ogg (AudioStreamOggVorbis)

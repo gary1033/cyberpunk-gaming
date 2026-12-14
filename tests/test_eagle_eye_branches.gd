@@ -94,6 +94,13 @@ func _run() -> void:
 	gm.eagle_eye_energy = 20.0
 	location._run_story_action(action)
 	_check(gm.eagle_eye_energy == 0.0 and not gm.eagle_eye_active and ds.visible, "One-shot scan charges exactly 20 and returns to normal mode")
+	var old_scan: Dictionary = ds.get_snapshot()
+	var hypotheses: Array = old_scan.entries[1].choices
+	_check(not ds._is_choice_available(hypotheses[1]) and ds._is_choice_available(hypotheses[0]), "An unseen meeting cannot be challenged")
+	hypotheses[1].erase("requires_evidence")
+	ds.end_dialogue()
+	ds.restore_snapshot(old_scan)
+	_check(not ds._is_choice_available(ds._current_dialogue[1].choices[1]), "An old mid-scan save also hides the unearned witness hypothesis")
 	await _finish_dialogue("end")
 	_check(gm.get_dialogue_flag("eye_ajie_receipt_scanned") and not gm.get_dialogue_flag("ajie_statement_resolved"), "Cancel preserves scan but not an unchosen decision")
 	var saved: Dictionary = gm.get_save_data().duplicate(true)
@@ -107,13 +114,23 @@ func _run() -> void:
 		if candidate.get("id", "") == "verify_ajie_terminal":
 			terminal_action = candidate
 	location._run_story_action(terminal_action)
-	await _finish_dialogue("terminal_confirm")
+	_check(not ds._is_choice_available(ds._current_dialogue[2].choices[1]), "No identity claim before hearing about the customer")
+	var checked := await _finish_dialogue("terminal_confirm")
+	_check("記不記得浩然" in checked and gm.get_dialogue_flag("ajie_terminal_verified"), "Checking the register first still leads to Ajie")
+	_check(not location._get_available_story_actions().any(func(row): return row.id == "ask_ajie_statement"), "Verification alone cannot trigger testimony")
+	for candidate in location._get_available_story_actions():
+		if candidate.id == "ask_ajie_again":
+			location._run_story_action(candidate)
+			await _finish_dialogue("end")
+			break
+	_check(gm.has_evidence("stranger_photo") and gm.remaining_scans() == 0, "Obtain the photo for free after verification")
 	var statement_action: Dictionary = {}
 	for candidate in location._get_available_story_actions():
 		if candidate.get("id", "") == "ask_ajie_statement":
 			statement_action = candidate
 	location._run_story_action(statement_action)
 	await _finish_dialogue("statement_coerced")
+	_check(gm.decisions.ajie_statement == "coerced" and not gm.get_public_record_facts().is_empty(), "Earned pressure still carries consequences")
 	var finished: Dictionary = gm.get_save_data().duplicate(true)
 	location._run_story_action(action)
 	_check(gm.get_save_data() == finished, "Resolved scan cannot apply a second choice")
@@ -153,6 +170,8 @@ func _run() -> void:
 	]:
 		gm.new_game()
 		gm.collect_evidence("victim_list")
+		if sample[0] == "ch1_ajie_statement_check":
+			gm.collect_evidence("stranger_photo")
 		gm.set_dialogue_flag("ajie_terminal_verified")
 		gm.set_decision("memory_trade_method", "buy")
 		ds.start_dialogue(DialogueData.get_dialogue(sample[0]))
@@ -196,20 +215,69 @@ func _run() -> void:
 	if board == null:
 		board = location.get_node("EvidenceBoardLayer").get_child(0)
 	var card: Control = board._cards["commission_letter"]
-	card.position = Vector2(120, 90)
+	gm.eagle_eye_energy = 20
 	gm.activate_eagle_eye()
-	board._process(0.0)
-	_check(card.tooltip_text.begins_with("鷹眼讀取："), "An already-open board updates when eagle eye activates")
-	gm.deactivate_eagle_eye()
-	board._process(0.0)
-	_check(not card.tooltip_text.begins_with("鷹眼讀取：") and card.position == Vector2(120, 90), "Deactivation updates text without rebuilding cards")
+	_check(not card.tooltip_text.begins_with("鷹眼讀取："), "Observation never reveals all card readings")
+	card.find_child("ReadEvidence", true, false).pressed.emit()
+	_check(gm.remaining_scans() == 1, "Preview cannot spend the final reading")
+	board.get_node("FirstReading").get_ok_button().pressed.emit()
+	await process_frame
+	_check(gm.eagle_eye_energy == 0 and board._cards.commission_letter.tooltip_text.begins_with("鷹眼讀取："), "An explicit card read spends the same final charge as a scene scan")
+	board._cards.commission_letter.find_child("ReadEvidence", true, false).pressed.emit()
+	_check(gm.eagle_eye_energy == 0 and gm.get_dialogue_flag("card_read_commission_letter"), "Review is free at zero")
 	board.close()
+	await _check_card_pair_story()
 	await _check_map_scans()
+	for example in [["clinic", "referral_waiting_station", "manual_referral", "medical_paper_filed", "eye_referral_scanned"], ["black_market", "auction_handover_room", "manual_market", "market_paper_filed", "eye_auction_scanned"]]:
+		gm.new_game()
+		gm.current_chapter = 2
+		gm.set_decision("chapter_2_route", example[0])
+		gm.eagle_eye_energy = 0
+		gm.set_dialogue_flag("visited_" + example[1])
+		gm.collect_evidence("hao_ran_diary")
+		gm.collect_evidence("victim_list")
+		await root.get_node("SceneManager").change_scene(example[1])
+		ds = get_first_node_in_group("dialogue_system")
+		var actions: Array = current_scene._get_available_story_actions().filter(func(action): return action.id == example[2])
+		if actions.size() != 1:
+			_check(false, "Paper route must be accessible with an empty budget")
+			continue
+		current_scene._request_story_action(actions[0])
+		await _finish_dialogue("end")
+		_check(not gm.get_dialogue_flag("ch2_branch_complete"), "Deferring the paper handover preserves the decision")
+		current_scene._request_story_action(actions[0])
+		await _finish_dialogue("file_copy")
+		_check(gm.get_dialogue_flag(example[3]) and gm.is_chapter_branch_complete() and not gm.get_dialogue_flag(example[4]) and gm.eagle_eye_energy == 0, "Paperwork advances only the documented route")
 	_write_inventory()
 	root.get_node("AudioManager").stop_bgm(false)
 	await create_timer(0.5).timeout
 	print("EAGLE_EYE_BRANCHES_%s: checks=%d failures=%s" % ["PASS" if failures.is_empty() else "FAIL", checks, JSON.stringify(failures)])
 	quit(0 if failures.is_empty() else 1)
+
+func _check_card_pair_story() -> void:
+	gm.new_game()
+	gm.set_dialogue_flag("visited_old_city_police_outpost")
+	await root.get_node("SceneManager").change_scene("old_city_police_outpost")
+	ds = get_first_node_in_group("dialogue_system")
+	var pair_action: Dictionary = {}
+	for entry in CaseData.get_chapter_data(1).locations.old_city_police_outpost.story_actions:
+		if entry.id == "compare_call_and_camera":
+			pair_action = entry
+	for id in ["eleven_pm_call_log", "street_camera_gap"]:
+		_check(pair_action not in current_scene._get_available_story_actions(), "Single uncorroborated record keeps event hidden")
+		gm.collect_evidence(id)
+		current_scene._open_evidence_board()
+		var board = current_scene.get_node("EvidenceBoardLayer").get_child(0)
+		board._cards[id].find_child("ReadEvidence", true, false).pressed.emit()
+		board.get_node("FirstReading").get_ok_button().pressed.emit()
+		await process_frame
+		board.close()
+		await process_frame
+	current_scene._request_story_action(pair_action)
+	var comparison := await _finish_dialogue("end")
+	_check(comparison.contains("電話先斷") and comparison.contains("四分鐘") and not comparison.contains("那幾秒") and gm.get_dialogue_flag("call_nodes_compared") and gm.remaining_scans() == 6, "Two paid records unlock the police event without a third charge")
+	var epilogue: Array = DialogueData.get_dialogue("ending_a_justice").filter(func(line): return line.get("requires_flag", "") == "call_nodes_compared")
+	_check(epilogue.size() == 1 and gm.meets_story_conditions(epilogue[0]), "Compared sources change the public ending")
 
 func _check_map_scans() -> void:
 	for sample in [[2, "civic_archive", "archive_frozen"], [3, "recovery_annex", "recovery_paper"]]:
@@ -230,10 +298,16 @@ func _check_map_scans() -> void:
 		scene._process(0.0)
 		_check(not marker.visible, "Marker is hidden outside eagle eye")
 		gm.eagle_eye_energy = 20.0
-		gm.activate_eagle_eye()
+		scene._augmented_vision.toggle()
 		scene._process(0.0)
+		scene._augmented_vision._set_reticle_target(marker.get_global_rect().get_center())
 		_check(marker.visible, "Marker appears while scanning")
 		marker.pressed.emit()
+		var confirmation := get_first_node_in_group("scan_confirmation")
+		if confirmation != null:
+			_check(gm.eagle_eye_energy == 20.0, "First-use guide does not charge before consent")
+			confirmation._choose("開始掃描")
+			await process_frame
 		scene._process(0.0)
 		_check(ds.visible and not marker.visible and gm.eagle_eye_energy == 0.0 and gm.get_dialogue_flag(action.scan_flag), "Clicking marker spends exactly once and hides it during dialogue")
 		await _finish_dialogue("end")
@@ -269,7 +343,11 @@ func _check_map_scans() -> void:
 		await process_frame
 	gm.new_game()
 	var challenge: Array = DialogueData.get_dialogue("ch3_xiao_record_challenge")
-	var proof_choice: Dictionary = challenge[0].choices[1]
+	var proof_choice: Dictionary = {}
+	for choice in challenge[0].choices:
+		if choice.get("next") == "challenge_admitted":
+			proof_choice = choice
+	_check(not proof_choice.is_empty(), "Documented question remains present")
 	_check(not gm.meets_story_conditions(proof_choice), "Local scan alone cannot invent the municipal receipt")
 	gm.set_dialogue_flag("eye_withdrawal_scanned")
 	_check(gm.meets_story_conditions(proof_choice), "Preserved receipt unlocks the documented question")
@@ -340,9 +418,9 @@ func _write_inventory() -> void:
 					result.narrative_effect_actions.append({"location": id, "name": locations[id].name, "title": action.title})
 				if action.has("scan_cost"):
 					result.scan_actions.append({"chapter": chapter, "location": id, "name": locations[id].name, "action": action})
-	_check(result.scan_actions.size() == 12 and result.runtime_scan_markers == 12 and result.location_count == 22, "Twelve scans across twenty-two maps have real scene markers")
+	_check(result.scan_actions.size() == 12 and result.runtime_scan_markers == 13 and result.location_count == 22, "Twelve paid scans and the apartment prop have scene markers across twenty-two maps")
 	_check(result.readings.size() == 29, "All chapters have evidence readings: 15 existing plus 14 added")
-	var folder := "res://docs/verification/V0.3/branches"
+	var folder := "res://docs/verification/local/eagle_eye_branches"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var file := FileAccess.open(folder + "/inventory.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(result, "\t"))

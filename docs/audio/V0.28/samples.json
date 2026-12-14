@@ -1,0 +1,331 @@
+{
+  "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/",
+  "license": "CC0-1.0",
+  "samples": {
+    "p37": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_008.wav",
+      "sha": "cb2e89a7749fc4b979512aa5da883059cd3f6ad7",
+      "bytes": 5470924
+    },
+    "p41": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_010.wav",
+      "sha": "2b3b3f25903ed087eb334d985a0b25f4bbd510d4",
+      "bytes": 5770636
+    },
+    "p45": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_012.wav",
+      "sha": "5942615eb10199382e44c0e052ebb7885b167f53",
+      "bytes": 3870382
+    },
+    "p49": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_014.wav",
+      "sha": "30127aa63c8342a363b9a13b8052a3428d3bb046",
+      "bytes": 2270980
+    },
+    "p53": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_016.wav",
+      "sha": "480e9d56f8cfaefde9be4a7f9bde2b01ac3d100f",
+      "bytes": 3546940
+    },
+    "p57": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_018.wav",
+      "sha": "90745e10b1d8774db29a9817a218277102cd998b",
+      "bytes": 3002200
+    },
+    "p61": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_020.wav",
+      "sha": "084b3f131592beecd311b309e6c5f42190653f4f",
+      "bytes": 3134164
+    },
+    "p65": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_022.wav",
+      "sha": "a4238a2d033e560225a1b3d9d3fa1eef9c21ac50",
+      "bytes": 4126858
+    },
+    "p69": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_024.wav",
+      "sha": "6350b1cf0a614fe0920ad212e807d4575fcf71bd",
+      "bytes": 2222998
+    },
+    "p73": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_026.wav",
+      "sha": "9a6cd6b879752f747e136ee001e7f1b78b40dc9c",
+      "bytes": 3558112
+    },
+    "p77": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_028.wav",
+      "sha": "c371f48ff5e5a675a0d91d0e7060e79322adfc2e",
+      "bytes": 1935304
+    },
+    "p81": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_030.wav",
+      "sha": "91b0fa42ec94ba1cbda1c466ae0614a59ae927e6",
+      "bytes": 3120676
+    },
+    "p85": {
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_032.wav",
+      "sha": "8ac49b49803f59cf0a712261a9e06a54edd2e6eb",
+      "bytes": 1746142
+    },
+    "zA2": {
+      "path": "Strings/Cello Section/pizzT/pizzT_A2_v1_RR1.wav",
+      "sha": "3e1fec71b531697030215d70a51889260324a225",
+      "bytes": 763418
+    },
+    "zC1": {
+      "path": "Strings/Cello Section/pizzT/pizzT_C1_v1_RR1.wav",
+      "sha": "c075a85b166054bbb9d1f900393a76f05f10a8b1",
+      "bytes": 829634
+    },
+    "zC3": {
+      "path": "Strings/Cello Section/pizzT/pizzT_C3_v1_RR1.wav",
+      "sha": "0e8a8a7eadd8ea2b5f009f70fd4b1c2e325ec137",
+      "bytes": 704396
+    },
+    "zD2": {
+      "path": "Strings/Cello Section/pizzT/pizzT_D2_v1_RR1.wav",
+      "sha": "602ef076ef3e60774a7a9d99450fbceaa7f4d24b",
+      "bytes": 723014
+    },
+    "zE1": {
+      "path": "Strings/Cello Section/pizzT/pizzT_E1_v1_RR1.wav",
+      "sha": "9678586affff8ef2973ef9da03259ba0132d1b67",
+      "bytes": 842720
+    },
+    "zE3": {
+      "path": "Strings/Cello Section/pizzT/pizzT_E3_v1_RR1.wav",
+      "sha": "e25e4b7b69df776d59a8e66ce3c3203f02ca3b59",
+      "bytes": 512792
+    },
+    "zF2": {
+      "path": "Strings/Cello Section/pizzT/pizzT_F2_v1_RR1.wav",
+      "sha": "65b06f53a4d2c449f38b30a22aeea6bf1ce814af",
+      "bytes": 662600
+    },
+    "zG1": {
+      "path": "Strings/Cello Section/pizzT/pizzT_G1_v1_RR1.wav",
+      "sha": "7a2e62d4053cf9d0260ededbe1b97b1963cdd1e0",
+      "bytes": 852008
+    },
+    "zG3": {
+      "path": "Strings/Cello Section/pizzT/pizzT_G3_v1_RR1.wav",
+      "sha": "3e51a603e5395b476a41ebdcf91e2b6902fe5bfd",
+      "bytes": 746396
+    },
+    "sA2": {
+      "path": "Strings/Cello Section/spic/spic_A2_v1_RR1.wav",
+      "sha": "01ed4d069a05a5077d0744c08db9af7c152702a6",
+      "bytes": 421418
+    },
+    "sC1": {
+      "path": "Strings/Cello Section/spic/spic_C1_v1_RR1.wav",
+      "sha": "6a4fa67a26dd26715083cfd79967695edac31e06",
+      "bytes": 825956
+    },
+    "sC3": {
+      "path": "Strings/Cello Section/spic/spic_C3_v1_RR1.wav",
+      "sha": "cc9f933429d125d89238c28baa48ff64819563d0",
+      "bytes": 399308
+    },
+    "sD2": {
+      "path": "Strings/Cello Section/spic/spic_D2_v1_RR1.wav",
+      "sha": "d5424a07cdfa0213020f9d9b042baf25adca8e93",
+      "bytes": 394016
+    },
+    "sE1": {
+      "path": "Strings/Cello Section/spic/spic_E1_v1_RR1.wav",
+      "sha": "3f0d96a12f2113b45e8d0233f6b46cb8a6990098",
+      "bytes": 302264
+    },
+    "sF2": {
+      "path": "Strings/Cello Section/spic/spic_F2_v1_RR1.wav",
+      "sha": "0e2f2654ecdedcf68f9c1b87985025fac5443a9d",
+      "bytes": 286550
+    },
+    "sG1": {
+      "path": "Strings/Cello Section/spic/spic_G1_v1_RR1.wav",
+      "sha": "48331d770d78700e7681f681e99876531a07ce99",
+      "bytes": 567434
+    },
+    "sG3": {
+      "path": "Strings/Cello Section/spic/spic_G3_v1_RR1.wav",
+      "sha": "f206574780f7e1661c050244a36a198de0cff4b4",
+      "bytes": 359354
+    },
+    "cA2": {
+      "path": "Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+      "sha": "76df6b474aff133b2ac9d96bf2466cb6fd865c72",
+      "bytes": 2336738
+    },
+    "cB3": {
+      "path": "Strings/Cello Section/susvib/susvib_B3_v1_1.wav",
+      "sha": "16d846690d7c4d385f3cfc8f1fe25873d6bd5b01",
+      "bytes": 1690082
+    },
+    "cC1": {
+      "path": "Strings/Cello Section/susvib/susvib_C1_v1_1.wav",
+      "sha": "ff87d1ae488d87189f33a0d18550d3bcde012f3d",
+      "bytes": 2347376
+    },
+    "cC3": {
+      "path": "Strings/Cello Section/susvib/susvib_C3_v1_1.wav",
+      "sha": "73ccb5dc2cc2a07926a1c41aa3c5621b19f420bf",
+      "bytes": 2444174
+    },
+    "cD2": {
+      "path": "Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+      "sha": "8076f809d4f6a8057f3835e12d22751a25e39252",
+      "bytes": 2550956
+    },
+    "cD4": {
+      "path": "Strings/Cello Section/susvib/susvib_D4_v1_1.wav",
+      "sha": "e1125afc13def9b43e4612cdcebd11b99fce20cc",
+      "bytes": 2153228
+    },
+    "cE1": {
+      "path": "Strings/Cello Section/susvib/susvib_E1_v1_1.wav",
+      "sha": "fcd27d29a8c0d520539cef6aad659bf9006ae730",
+      "bytes": 2468348
+    },
+    "cE3": {
+      "path": "Strings/Cello Section/susvib/susvib_E3_v1_1.wav",
+      "sha": "63f4d6df3a25fb95f417b5d45b5f8bf6a11107bf",
+      "bytes": 2456672
+    },
+    "cF2": {
+      "path": "Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+      "sha": "78f52c49ddc8a357657d92b05cd89f15beb6c717",
+      "bytes": 2186012
+    },
+    "cG1": {
+      "path": "Strings/Cello Section/susvib/susvib_G1_v1_1.wav",
+      "sha": "42a2731d11a4749c3026f0618e21a8c9370c2024",
+      "bytes": 2161700
+    },
+    "cG3": {
+      "path": "Strings/Cello Section/susvib/susvib_G3_v1_1.wav",
+      "sha": "7880157fbb8e57fb0b7a694b8569701bc0d942ea",
+      "bytes": 2431598
+    },
+    "vA3": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A3_p.wav",
+      "sha": "7122b440f4dbd148a81319fca1d04a550710cef3",
+      "bytes": 2911130
+    },
+    "vA4": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A4_p.wav",
+      "sha": "e8667671328e1cfcd769a7624c26fac133ad7b0f",
+      "bytes": 2612122
+    },
+    "vC4": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C4_p.wav",
+      "sha": "9f876cafa572a8719e2e93fc994c5303992b8e62",
+      "bytes": 3096650
+    },
+    "vC5": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C5_p.wav",
+      "sha": "71f0671d77cf8b79ce1a18ba20d9661e24f086fc",
+      "bytes": 2498790
+    },
+    "vE4": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E4_p.wav",
+      "sha": "99279ebc21258ab48aae6eb63d1eb7538f28d306",
+      "bytes": 2600174
+    },
+    "vE5": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E5_p.wav",
+      "sha": "670865e19772aceab538850ea7a0d1a86024d955",
+      "bytes": 2517094
+    },
+    "vG3": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G3_p.wav",
+      "sha": "bc5f7d33610abbc3000f432562f36063f1d3d725",
+      "bytes": 2788822
+    },
+    "vG4": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G4_p.wav",
+      "sha": "7324564c663bf239802020287c217b27c76b8142",
+      "bytes": 2594066
+    },
+    "vG5": {
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G5_p.wav",
+      "sha": "a0ac97ce56dcbfb7b622abd2aa3c61678053f791",
+      "bytes": 2596714
+    },
+    "aA3": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav",
+      "sha": "a57d0e5e328257ef14a3dd09b1debea045671527",
+      "bytes": 2491352
+    },
+    "aB2": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav",
+      "sha": "86e2428bca77c49d795e5e3d5be7dd9b022fce65",
+      "bytes": 2861510
+    },
+    "aC2": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_C2_v1_1.wav",
+      "sha": "b1cfb66c1ab03bdb9adac7e347b427bc61524b94",
+      "bytes": 2642360
+    },
+    "aC4": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav",
+      "sha": "a88aa6006bbc4ad1b25e4f08eb2d8ac974a7097f",
+      "bytes": 2289656
+    },
+    "aD3": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav",
+      "sha": "9a3a65b93d871964a666d6a86deec4d29425d828",
+      "bytes": 2789648
+    },
+    "aE4": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_E4_v1_1.wav",
+      "sha": "c97e8f4eeffe3fd94afeb8a3d32099105ab270d2",
+      "bytes": 2044358
+    },
+    "aF3": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav",
+      "sha": "f9e0fa27802046cf9ed1e6b5625b6a815b3c09e8",
+      "bytes": 2487818
+    },
+    "aG2": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav",
+      "sha": "7c6dbafbe1f5de539b5861515f1bf39987e354cb",
+      "bytes": 2001644
+    },
+    "aG4": {
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_G4_v1_1.wav",
+      "sha": "2f34fb8b8826e09cf0427d1710b650a5c3dd3010",
+      "bytes": 2542586
+    },
+    "tB2": {
+      "path": "Strings/Viola Section/trem/Violas_trem_B2_v1_rr1.wav",
+      "sha": "3fe73c927a2a963ba0da6666b937548e5981ace5",
+      "bytes": 2177152
+    },
+    "tC2": {
+      "path": "Strings/Viola Section/trem/Violas_trem_C2_v1_rr1.wav",
+      "sha": "076adb9742483a5e5af080678c7650b15ec1432b",
+      "bytes": 1856136
+    },
+    "tC4": {
+      "path": "Strings/Viola Section/trem/Violas_trem_C4_v1_rr1.wav",
+      "sha": "77ea4c48c76d4baa2fafc933efdf7fc275fd1dc8",
+      "bytes": 2539680
+    },
+    "tF3": {
+      "path": "Strings/Viola Section/trem/Violas_trem_F3_v1_rr1.wav",
+      "sha": "78de378e709c31d44df0a9f5ec635ad0e6dc1018",
+      "bytes": 2746992
+    },
+    "tG2": {
+      "path": "Strings/Viola Section/trem/Violas_trem_G2_v1_rr1.wav",
+      "sha": "755e30e9eda3d4be101a1f8af2f09a352bfb54cb",
+      "bytes": 1934756
+    },
+    "tG4": {
+      "path": "Strings/Viola Section/trem/Violas_trem_G4_v1_rr1.wav",
+      "sha": "63471997b9184ce8e1446570e1b00c97b84ed826",
+      "bytes": 1919520
+    }
+  }
+}

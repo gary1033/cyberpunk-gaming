@@ -1,0 +1,14 @@
+Diary, office and ending excerpts agree with 35 dialogue entries
+1280x994 navigation, search, three endings, budget, restore and layout OK
+854x480 navigation, search, three endings, budget, restore and layout OK
+768x1024 navigation, search, three endings, budget, restore and layout OK
+390x844 navigation, search, three endings, budget, restore and layout OK
+320x568 navigation, search, three endings, budget, restore and layout OK
+Standalone HTML: embedded images, direct ending link, eight readings and restore OK
+Simulated 390x844 touch on the standalone file: paired pictures, return, plan and comparison OK
+Planner-only combinations, not game playthroughs {'plans': 65536, 'counts': [1, 17, 136, 680, 2380, 6188, 12376, 19448, 24310], 'variations': 810}
+PDF pages OK. Footer clearance in pixels [42, 22, 14, 61, 68, 107, 12, 26]
+ROUTE_GUIDE_PASS
+  [OK] Chapter one guide matches 23 items, 15 optional cards, 2 field scans and 15 pairs
+  [OK] Offline guide identical to source with 30 self-contained PNG references
+  [OK] 35 scene excerpts match source, actual speakers and choice gates

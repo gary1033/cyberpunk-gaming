@@ -1,0 +1,11 @@
+extends "replay.gd"
+## Take the affordability picture on the page with the decision buttons.
+func _capture_audit(kind: String) -> void:
+	if gm.current_chapter != 2 or kind not in ["choice", "dialogue"]:
+		return
+	var dialogue := get_first_node_in_group("dialogue_system")
+	var entry: Dictionary = dialogue._current_dialogue[dialogue._current_index]
+	if entry.has("show_handoff_cost"):
+		if kind == "choice":
+			await super._capture_audit(kind)
+		return
