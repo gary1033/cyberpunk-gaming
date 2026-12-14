@@ -118,5 +118,148 @@
     "bytes": 4180465,
     "modifications": "Encoded to Ogg Vorbis q5",
     "retrieved": "2026-12-10"
+  },
+  {
+    "file": "bitstorm_after_hours.ogg",
+    "title": "網咖・零點以後",
+    "bpm": 84,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "0cf34f0b7b56c9b2611ec3ba2a23e238e1ca78a8f3edac2acb0187ba6ce16088",
+    "bytes": 814795
+  },
+  {
+    "file": "pipe_current.ogg",
+    "title": "下水道・回水",
+    "bpm": 68,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "210a386ba62c15dacc11c92a18607b05923c859031b98b8a4ec165e124067e92",
+    "bytes": 725312
+  },
+  {
+    "file": "last_crate.ogg",
+    "title": "廢棄倉庫・末班送修",
+    "bpm": 72,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "de4d6fffe7a1396f988fa1ff7dc8adb3041c88ef8c94a0e28f53e511970f8971",
+    "bytes": 687351
+  },
+  {
+    "file": "rear_gate.ogg",
+    "title": "正和後門・刷卡聲",
+    "bpm": 92,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "6a769feb84b8a1768e3c6963a6cf54c8f880abb5cd99500756beb9be6217a0f7",
+    "bytes": 737590
+  },
+  {
+    "file": "waiting_room.ogg",
+    "title": "轉介站・空椅上的雨衣",
+    "bpm": 63,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "1cd06916a4b9a562b0e0a3b27b1738784ff98d4573b41e02f2e4a22cd38f8303",
+    "bytes": 832975
+  },
+  {
+    "file": "carbon_room.ogg",
+    "title": "市政檔案室・複寫聯",
+    "bpm": 82,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "03c36234d018c517bc4a40f69f8d00448cec41e9c765cf009666b7e78aa9b850",
+    "bytes": 827995
+  },
+  {
+    "file": "auction_lock.ogg",
+    "title": "交割後室・封櫃",
+    "bpm": 100,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "894d2d2280124d43a0e0b38b83b9504f2046c22a7a35502e4ae2b2edc2dd34c3",
+    "bytes": 336265
+  },
+  {
+    "file": "line_open.ogg",
+    "title": "美玲・聽筒的另一邊",
+    "bpm": 58,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "c74cec9358c4bc484cb42c040c047525de53962ee31ac77088ad75aab26c5bf8",
+    "bytes": 690528
+  },
+  {
+    "file": "desk_margin.ogg",
+    "title": "浩然・明天我不做了",
+    "bpm": 56,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "e703f197d0d34ef61b6dcb31bf3ad20ecdf390aa1ff80eb3a3668bdf01ea25e3",
+    "bytes": 673243
+  },
+  {
+    "file": "private_channel.ogg",
+    "title": "幽靈・管壁兩聲",
+    "bpm": 74,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "d6967b05a4ee27bc83676243d49a8cba64cf8b672df6f15158e6af515c316f2c",
+    "bytes": 629355
+  },
+  {
+    "file": "under_seal.ogg",
+    "title": "趙明・簽章交還以前",
+    "bpm": 76,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "ebedfdd997b09bc3f12e78db794d281b0ab9744f05ae54190d82d1db27f3d68e",
+    "bytes": 685786
+  },
+  {
+    "file": "asking_price.ogg",
+    "title": "面具商人・標價",
+    "bpm": 96,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "62f8720785892586d6cd34e736ff8979d16887d7cc1b6ec461d04b7ea4fe07cd",
+    "bytes": 506741
+  },
+  {
+    "file": "down_ten.ogg",
+    "title": "章末・地下十層",
+    "bpm": 70,
+    "author": "Codex (project arrangement)",
+    "sample_license": "CC0-1.0",
+    "sample_library": "VSCO 2 Community Edition",
+    "source": "tools/compose_chapter_two.py",
+    "sha256": "96346b191e7df2650a422b611306a563d6e7bcb62d18370d850a2016bb84e135",
+    "bytes": 724525
   }
 ]

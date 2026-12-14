@@ -60,6 +60,15 @@
       "usage": "original_download_also_used_at_runtime"
     },
     {
+      "runtime": "assets/sprites/cg/cg_ch1_booth_record.png",
+      "source": "assets/generated/cg/cg_ch1_booth_record.png",
+      "raw": "assets/generated/cg/raw/cg_ch1_booth_record.png",
+      "raw_sha256": "e99e26e32f4a820b82fb5bd0e5c774d955ab2ba727f6d8a7445c41fb35cf962d",
+      "prompt_record": "assets/generated/prompts/cg_ch1_booth_record.txt",
+      "sha256": "e99e26e32f4a820b82fb5bd0e5c774d955ab2ba727f6d8a7445c41fb35cf962d",
+      "bytes": 2178983
+    },
+    {
       "runtime": "assets/sprites/cg/cg_ch1_dr_chen_warning.png",
       "source": "assets/generated/cg/cg_ch1_dr_chen_warning.png",
       "sha256": "1c8553caf3ad0e377814384617d935c52506323f72d20f7d551c9b81127a0507",
@@ -787,6 +796,15 @@
       "raw_sha256": "ee8347d15d6fb29d460fc30678fcf9bdf1af1d169eb922d154fce00743cee8c4"
     },
     {
+      "runtime": "assets/sprites/items/hao_ran_encrypted_message.png",
+      "source": "assets/generated/items/hao_ran_encrypted_message.png",
+      "raw": "assets/generated/items/raw/hao_ran_encrypted_message.png",
+      "raw_sha256": "668de1caf407817d67c695b7b454a53eda771387f1b7757942c829e2b27e87d8",
+      "prompt_record": "assets/generated/prompts/hao_ran_encrypted_message.txt",
+      "sha256": "668de1caf407817d67c695b7b454a53eda771387f1b7757942c829e2b27e87d8",
+      "bytes": 2107283
+    },
+    {
       "runtime": "assets/sprites/items/id_chip.png",
       "source": "assets/generated/items/ch1_id_chip.png",
       "sha256": "e31ab482c6cc228a3b45bcca6508bc8aecbbe0d949f6f7a4b328c35baeb8b1ed",
@@ -1488,6 +1506,239 @@
       "bytes": 4180465,
       "license_record": "assets/audio/bgm/LICENSE.md",
       "usage": "Encoded to Ogg Vorbis q5"
+    },
+    {
+      "runtime": "assets/sprites/items/unsent_cache_cartridge.png",
+      "source": "assets/generated/items/unsent_cache_cartridge.png",
+      "raw": "assets/generated/items/raw/unsent_cache_cartridge.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_scans.json",
+      "sha256": "811bebc96c2e648271f0dc84d083aedc99258eab68db94cf7e5859d10ec9b561",
+      "bytes": 291501,
+      "width": 512,
+      "height": 512,
+      "raw_sha256": "faf51ca63ddbb7da1ffff2b2b11a578be9ca594fcb5799d7d1bc80d9462ff732"
+    },
+    {
+      "runtime": "assets/sprites/items/market_quote_docket.png",
+      "source": "assets/generated/items/market_quote_docket.png",
+      "raw": "assets/generated/items/raw/market_quote_docket.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_scans.json",
+      "sha256": "620f18223937d4d19534b78c34743bf2d0bb796bf4a7cc8a24e8f69b54cad4ff",
+      "bytes": 360923,
+      "width": 512,
+      "height": 512,
+      "raw_sha256": "6a243375615c30d368de79bd0d5d4ab178cedcb7f3d8f64029dedd99c8c5edb9"
+    },
+    {
+      "runtime": "assets/sprites/items/warehouse_service_plate.png",
+      "source": "assets/generated/items/warehouse_service_plate.png",
+      "raw": "assets/generated/items/raw/warehouse_service_plate.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_scans.json",
+      "sha256": "7e19eb3065c59c81096319a2a643926e252a6086292391328b27cbaf10f4ada5",
+      "bytes": 260929,
+      "width": 512,
+      "height": 512,
+      "raw_sha256": "27e23af41dd9b2ef1d6c4b68dde63cca09da7ee343e84ced2fda517647b53cd6"
+    },
+    {
+      "runtime": "assets/sprites/items/dispatch_time_roller.png",
+      "source": "assets/generated/items/dispatch_time_roller.png",
+      "raw": "assets/generated/items/raw/dispatch_time_roller.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_scans.json",
+      "sha256": "e8d79f0e92d48d135ddb2d7388879232921fab376f45ca04620aef6577011c5c",
+      "bytes": 329759,
+      "width": 512,
+      "height": 512,
+      "raw_sha256": "661c12f643d725b714c27286de8e4c7795e620b580229c5a962344d0d66ae599"
+    },
+    {
+      "runtime": "assets/sprites/items/withdrawal_carbon_copy.png",
+      "source": "assets/generated/items/withdrawal_carbon_copy.png",
+      "raw": "assets/generated/items/raw/withdrawal_carbon_copy.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_scans.json",
+      "sha256": "6bfd14830983615e1013282715094f2ad011aef05d91c027388ba727e90f1476",
+      "bytes": 245837,
+      "width": 512,
+      "height": 512,
+      "raw_sha256": "219e3af4d07a0fa25fd50a2628392751a2d86c328db5f2a907c847c43e3f3e47"
+    },
+    {
+      "source": "assets/generated/cg/cg_ch2_referral_paper.png",
+      "runtime": "assets/sprites/cg/cg_ch2_referral_paper.png",
+      "raw": "assets/generated/cg/raw/cg_ch2_referral_paper.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_handoffs.json",
+      "sha256": "625decc1ba352477eb9f73b28e103ce13c6cd2487e4731fcfd46537909636cb8",
+      "raw_sha256": "55c7e0226c64453c18d4d2d18cd27ec8cb45e38bd9d27ab36b9f671c45ea2386",
+      "width": 1280,
+      "height": 720,
+      "bytes": 1311993
+    },
+    {
+      "source": "assets/generated/cg/cg_ch2_referral_call.png",
+      "runtime": "assets/sprites/cg/cg_ch2_referral_call.png",
+      "raw": "assets/generated/cg/raw/cg_ch2_referral_call.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_handoffs.json",
+      "sha256": "51ad6762f1ec4e7bb407ceadc0d4d9e3f75489c8ea7f35ad99fa32b57a061b3b",
+      "raw_sha256": "1baa0d5b956abc5c404c5f9d61710862586d4243c6e48dfc2ad4c3e7e44cb366",
+      "width": 1280,
+      "height": 720,
+      "bytes": 1316558
+    },
+    {
+      "source": "assets/generated/cg/cg_ch2_referral_batch.png",
+      "runtime": "assets/sprites/cg/cg_ch2_referral_batch.png",
+      "raw": "assets/generated/cg/raw/cg_ch2_referral_batch.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_handoffs.json",
+      "sha256": "40e9b70634ba7aa8b6395944740369727bfdd3a102a05629108c0ef69d309d0f",
+      "raw_sha256": "b955a632a8904d4c1844852c8af5c25bbd84f7dcac6932866efe91707f60a81b",
+      "width": 1280,
+      "height": 720,
+      "bytes": 1301180
+    },
+    {
+      "source": "assets/generated/cg/cg_ch2_market_stub.png",
+      "runtime": "assets/sprites/cg/cg_ch2_market_stub.png",
+      "raw": "assets/generated/cg/raw/cg_ch2_market_stub.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_handoffs.json",
+      "sha256": "22e9fc2331bf3b0fe8f12606db4496092e2e665ef2de37933d8a874e071cf886",
+      "raw_sha256": "71df988e42c881416ece59819445b7f932e96d657f73e34900d19bb19eb40e0b",
+      "width": 1280,
+      "height": 720,
+      "bytes": 1275485
+    },
+    {
+      "source": "assets/generated/cg/cg_ch2_market_pages.png",
+      "runtime": "assets/sprites/cg/cg_ch2_market_pages.png",
+      "raw": "assets/generated/cg/raw/cg_ch2_market_pages.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_handoffs.json",
+      "sha256": "4eaafd9d796df0f60ae3b3afa2ce66e97ac9dd0a1ec8cdf70e1d07a8068b4044",
+      "raw_sha256": "54b3c55367ac5529bbc3639409acddcd214b1daf21f9012b5a226c512f3002d6",
+      "width": 1280,
+      "height": 720,
+      "bytes": 1419366
+    },
+    {
+      "source": "assets/generated/cg/cg_ch2_market_departure.png",
+      "runtime": "assets/sprites/cg/cg_ch2_market_departure.png",
+      "raw": "assets/generated/cg/raw/cg_ch2_market_departure.png",
+      "prompt_record": "assets/generated/prompts/image_gen_chapter_two_handoffs.json",
+      "sha256": "94a53837efad88c7fab91abb26d634a5949a21da94e24af0ce9b45ff90dd49ac",
+      "raw_sha256": "dbc0ae7a3aefd4a3ef8b9d52702cc990c9ad26a33bb53c87f685186a15caf93c",
+      "width": 1280,
+      "height": 720,
+      "bytes": 1521253
+    },
+    {
+      "runtime": "assets/audio/bgm/bitstorm_after_hours.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "0cf34f0b7b56c9b2611ec3ba2a23e238e1ca78a8f3edac2acb0187ba6ce16088",
+      "bytes": 814795,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/pipe_current.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "210a386ba62c15dacc11c92a18607b05923c859031b98b8a4ec165e124067e92",
+      "bytes": 725312,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/last_crate.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "de4d6fffe7a1396f988fa1ff7dc8adb3041c88ef8c94a0e28f53e511970f8971",
+      "bytes": 687351,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/rear_gate.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "6a769feb84b8a1768e3c6963a6cf54c8f880abb5cd99500756beb9be6217a0f7",
+      "bytes": 737590,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/waiting_room.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "1cd06916a4b9a562b0e0a3b27b1738784ff98d4573b41e02f2e4a22cd38f8303",
+      "bytes": 832975,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/carbon_room.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "03c36234d018c517bc4a40f69f8d00448cec41e9c765cf009666b7e78aa9b850",
+      "bytes": 827995,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/auction_lock.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "894d2d2280124d43a0e0b38b83b9504f2046c22a7a35502e4ae2b2edc2dd34c3",
+      "bytes": 336265,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/line_open.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "c74cec9358c4bc484cb42c040c047525de53962ee31ac77088ad75aab26c5bf8",
+      "bytes": 690528,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/desk_margin.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "e703f197d0d34ef61b6dcb31bf3ad20ecdf390aa1ff80eb3a3668bdf01ea25e3",
+      "bytes": 673243,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/private_channel.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "d6967b05a4ee27bc83676243d49a8cba64cf8b672df6f15158e6af515c316f2c",
+      "bytes": 629355,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/under_seal.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "ebedfdd997b09bc3f12e78db794d281b0ab9744f05ae54190d82d1db27f3d68e",
+      "bytes": 685786,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/asking_price.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "62f8720785892586d6cd34e736ff8979d16887d7cc1b6ec461d04b7ea4fe07cd",
+      "bytes": 506741,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/bgm/down_ten.ogg",
+      "source": "tools/compose_chapter_two.py",
+      "source_sha256": "75ed6e7159f3a962f2a208529f8bf65e6b3bdc3ddb769b9876c5b43c662f0d5e",
+      "sha256": "96346b191e7df2650a422b611306a563d6e7bcb62d18370d850a2016bb84e135",
+      "bytes": 724525,
+      "license_record": "assets/audio/bgm/LICENSE.md"
+    },
+    {
+      "runtime": "assets/audio/sfx/market_sample_preview.ogg",
+      "source": "docs/audio/V0.28/market_sample_preview.wav",
+      "sha256": "0e2ff8d5fe025b74f8a926d43d921f2ef2f40bc45c69e666602d729cb4711a46",
+      "source_sha256": "a30d956e19ea6bff509e11f8786fd27dd1b1cb49cef10c8acfcb140806131e6f",
+      "bytes": 21559,
+      "license_record": "assets/audio/sfx/LICENSE.md"
     }
   ],
   "optional_audio": []
