@@ -1,0 +1,82 @@
+[
+ {
+  "id": "A_paper",
+  "market": false,
+  "steps": [
+   "go sewer_passage",
+   "go abandoned_warehouse",
+   "go sewer_passage",
+   "go zhengtek_exterior zhao_trust zhao_trusted",
+   "verify_zhengtek_memo verify_public",
+   "go bitstorm_cafe",
+   "go referral_waiting_station",
+   "manual_referral file_copy",
+   "go bitstorm_cafe",
+   "conclude_investigation ch2_confirmed",
+   "save",
+   "next"
+  ],
+  "left": 0,
+  "full": false
+ },
+ {
+  "id": "B_paper",
+  "market": true,
+  "steps": [
+   "go sewer_passage",
+   "go abandoned_warehouse",
+   "go sewer_passage",
+   "go auction_handover_room",
+   "manual_market file_copy",
+   "go sewer_passage",
+   "go zhengtek_exterior zhao_trust zhao_trusted",
+   "verify_zhengtek_memo verify_private",
+   "go bitstorm_cafe",
+   "conclude_investigation ch2_confirmed",
+   "save",
+   "next"
+  ],
+  "left": 0,
+  "full": false
+ },
+ {
+  "id": "A_paper_paid",
+  "market": false,
+  "steps": [
+   "go sewer_passage",
+   "go abandoned_warehouse",
+   "go sewer_passage",
+   "go zhengtek_exterior zhao_trust zhao_trusted",
+   "verify_zhengtek_memo verify_public",
+   "go bitstorm_cafe",
+   "go referral_waiting_station",
+   "manual_referral file_copy",
+   "go bitstorm_cafe",
+   "conclude_investigation ch2_confirmed",
+   "save",
+   "next"
+  ],
+  "left": 8,
+  "full": false
+ },
+ {
+  "id": "B_paper_paid",
+  "market": true,
+  "steps": [
+   "go sewer_passage",
+   "go abandoned_warehouse",
+   "go sewer_passage",
+   "go auction_handover_room",
+   "manual_market file_copy",
+   "go sewer_passage",
+   "go zhengtek_exterior zhao_trust zhao_trusted",
+   "verify_zhengtek_memo verify_private",
+   "go bitstorm_cafe",
+   "conclude_investigation ch2_confirmed",
+   "save",
+   "next"
+  ],
+  "left": 8,
+  "full": false
+ }
+]

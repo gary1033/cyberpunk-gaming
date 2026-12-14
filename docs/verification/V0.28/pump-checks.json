@@ -1,0 +1,15 @@
+{
+  "file": "market_sample_preview.ogg",
+  "seconds": 1.96,
+  "peak_dbfs": -4.13,
+  "starts_ms": [
+    90,
+    450,
+    840
+  ],
+  "durations_ms": [
+    210,
+    210,
+    790
+  ]
+}

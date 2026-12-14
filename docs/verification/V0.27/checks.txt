@@ -1,0 +1,82 @@
+V0.27 — Godot 4.6.1 / Dummy
+
+Initial full suite (before the loop-test fix)
+  [OK] Seven real new-game paths, both chapter-two routes, A1/A2, three entrances and save/load passed
+  [OK] 18 new-game freedom routes: earned entrances, both objective orders, all endings and retained consequences
+BGM_FAIL: checks=59 failures=["Playback wraps at track end"]
+  [OK] Eight complete routes cover signature choices, notebook rewrites, changes of route and family answers
+  [OK] Four interviews, notebook and free chapter-one archive review in chapters two and three
+Results: 1028 passed, 1 failed, 0 warnings
+
+Loop test with stopped-stream control, three separate launches
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+BGM_NO_LOOP_CONTROL_PASS
+BGM_PASS: checks=60 failures=[]
+
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+BGM_NO_LOOP_CONTROL_PASS
+BGM_PASS: checks=60 failures=[]
+
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+BGM_NO_LOOP_CONTROL_PASS
+BGM_PASS: checks=60 failures=[]
+
+
+Targeted source checks
+  [OK] 23 distinct evidence pictures including the encrypted message
+  [OK] Chapter one guide matches 23 items, 15 optional cards, 2 field scans and 16 pairs
+  [OK] Asset storage: 176 files, source hashes, original archives and preview links
+  [OK] Sixteen pairs, legacy saves, four investigations and optional ending conditions
+4 0 0
+
+
+Reverse chip routes
+CH1_CONSEQUENCE clinic_early ending_a_justice named dinner copy=true remaining=3
+CH1_CONSEQUENCE clinic_late ending_a_justice private wake copy=true remaining=2
+CH1_CONSEQUENCE market_late ending_b_grey_deal named message copy=false remaining=2
+CH1_CONSEQUENCE market_early ending_b_grey_deal private payer copy=false remaining=1
+CH1_CONSEQUENCE memory_named ending_c_memory_rebirth named wake copy=true remaining=5
+CH1_CONSEQUENCE memory_private ending_c_memory_rebirth private message copy=true remaining=6
+CH1_CONSEQUENCE read_only ending_b_grey_deal none none copy=false remaining=2
+CH1_CONSEQUENCE missed_reply ending_a_justice named none copy=true remaining=3
+CH1_CONSEQUENCES_PASS
+
+Windows PCK
+TRAILS_ROUTE ending_a_justice scans_left=0
+TRAILS_ROUTE ending_b_grey_deal scans_left=1
+TRAILS_ROUTE ending_c_memory_rebirth scans_left=2
+TRAILS_PASS
+CH1_REVISITS_PASS
+CH1_FULL items=23 pairs=16 scans=0
+CH1_AUDIT 1 count=23 remaining=0
+CH1_AUDIT 2 count=23 remaining=0
+CH1_CALLBACK listen black_market scans=0
+CH1_CALLBACK press clinic scans=1
+CH1_CALLBACK clients black_market scans=3
+CH1_CALLBACK silent clinic scans=6
+CH1_FREE black_market
+CH1_FREE clinic
+CH1_LATE_READING_PASS
+CH1_LEGACY album affinity=2 letter=none
+CH1_STORY_PASS
+
+Unzipped release, normal close
+{
+  "exeExitCode": 0,
+  "fileCount": 10,
+  "zip": "FFC40F9D1ADA3C3B64DB21B96ADA794533039B0795BD1835497C5BA0F08EC008",
+  "pck": "35F2A13A5F7C7998348944283B1347638BB28DB6FEC51238E244DB893986AB1D",
+  "size": 213102450
+}
+
+
+Forced quit after 100 frames
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

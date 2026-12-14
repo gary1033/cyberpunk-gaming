@@ -1,0 +1,10 @@
+viewport 1390 checked
+viewport 1024 checked
+viewport 768 checked
+viewport 390 checked
+viewport 320 checked
+36 budget and switch combinations
+12 items + filters + zoom
+8 places + full repair list
+38 routes + timeline with 462 chapter two button selections, errors []
+QA OK

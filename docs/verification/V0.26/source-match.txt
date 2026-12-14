@@ -1,0 +1,6 @@
+Windows export | matched 253 source files including project, export settings, scripts, scenes, assets and manifest
+Clean import and suite | matched 253 source files including project, export settings, scripts, scenes, assets and manifest
+SHA-256 | original, raw archive, generated source and runtime
+E99E26E32F4A820B82FB5BD0E5C774D955AB2BA727F6D8A7445C41FB35CF962D  assets/generated/cg/raw/cg_ch1_booth_record.png
+E99E26E32F4A820B82FB5BD0E5C774D955AB2BA727F6D8A7445C41FB35CF962D  assets/generated/cg/cg_ch1_booth_record.png
+E99E26E32F4A820B82FB5BD0E5C774D955AB2BA727F6D8A7445C41FB35CF962D  assets/sprites/cg/cg_ch1_booth_record.png

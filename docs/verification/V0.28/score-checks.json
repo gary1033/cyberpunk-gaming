@@ -1,0 +1,93 @@
+[
+  {
+    "file": "bitstorm_after_hours.ogg",
+    "seconds": 45.714,
+    "rms_dbfs": -19.07,
+    "peak_dbfs": -4.17,
+    "seam_delta": 5e-05
+  },
+  {
+    "file": "pipe_current.ogg",
+    "seconds": 42.353,
+    "rms_dbfs": -19.21,
+    "peak_dbfs": -3.81,
+    "seam_delta": 4e-05
+  },
+  {
+    "file": "last_crate.ogg",
+    "seconds": 40.0,
+    "rms_dbfs": -19.18,
+    "peak_dbfs": -3.19,
+    "seam_delta": 0.00012
+  },
+  {
+    "file": "rear_gate.ogg",
+    "seconds": 41.739,
+    "rms_dbfs": -19.07,
+    "peak_dbfs": -4.74,
+    "seam_delta": 2e-05
+  },
+  {
+    "file": "waiting_room.ogg",
+    "seconds": 45.714,
+    "rms_dbfs": -19.07,
+    "peak_dbfs": -4.76,
+    "seam_delta": 0.00013
+  },
+  {
+    "file": "carbon_room.ogg",
+    "seconds": 46.829,
+    "rms_dbfs": -19.09,
+    "peak_dbfs": -4.1,
+    "seam_delta": 4e-05
+  },
+  {
+    "file": "auction_lock.ogg",
+    "seconds": 28.8,
+    "rms_dbfs": -19.25,
+    "peak_dbfs": -2.84,
+    "seam_delta": 0.00042
+  },
+  {
+    "file": "line_open.ogg",
+    "seconds": 37.241,
+    "rms_dbfs": -19.11,
+    "peak_dbfs": -4.13,
+    "seam_delta": 0.00035
+  },
+  {
+    "file": "desk_margin.ogg",
+    "seconds": 38.571,
+    "rms_dbfs": -19.08,
+    "peak_dbfs": -4.06,
+    "seam_delta": 0.00186
+  },
+  {
+    "file": "private_channel.ogg",
+    "seconds": 38.919,
+    "rms_dbfs": -19.13,
+    "peak_dbfs": -4.12,
+    "seam_delta": 5e-05
+  },
+  {
+    "file": "under_seal.ogg",
+    "seconds": 37.895,
+    "rms_dbfs": -19.08,
+    "peak_dbfs": -4.17,
+    "seam_delta": 6e-05
+  },
+  {
+    "file": "asking_price.ogg",
+    "seconds": 30.0,
+    "rms_dbfs": -19.1,
+    "peak_dbfs": -3.85,
+    "seam_delta": 2e-05
+  },
+  {
+    "file": "down_ten.ogg",
+    "seconds": 41.143,
+    "rms_dbfs": -19.05,
+    "peak_dbfs": -4.45,
+    "seam_delta": 0.00072
+  }
+]

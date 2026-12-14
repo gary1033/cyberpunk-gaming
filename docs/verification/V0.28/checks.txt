@@ -1,0 +1,172 @@
+NEON MEMORIES V0.28 | Selected console output
+Godot 4.6.1 --audio-driver Dummy | separate test profiles
+Full suite, final version
+  [OK] Booth record uses the full unmodified wide CG at runtime
+  [OK] Chapter-one navigation, time sources, lens, illustration resume, card confirmation and paired archive
+  [OK] Eight complete routes cover signature choices, notebook rewrites, changes of route and family answers
+  [OK] Four interviews, notebook and free chapter-one archive review in chapters two and three
+  [OK] Sixteen pairs, legacy saves, four investigations and optional ending conditions
+  [OK] 23 distinct evidence pictures including the encrypted message
+  [OK] Chapter one guide matches 23 items, 15 optional cards, 2 field scans and 16 pairs
+  [OK] Chapter two handoff, remaining scans, trust, aftercare, sources, save/load and CG cues
+  [OK] Preview, sealed duplicate, signature and identity trace agree across scenes
+  [OK] Every chapter two item has a source including the key in the drawer
+  [OK] All recorded routes and inherited cards are resolvable in the guide
+  [OK] 12 unique chapter two items images
+  [OK] 7 unique chapter two items images
+  [OK] 6 unique chapter two cg images
+  [OK] Chapter two guide follows actual choices and eleven distinct evidence trails
+  [OK] Visits before the warehouse and anonymous stubs respect the current investigation
+
+============================================================
+Results: 1053 passed, 0 failed, 0 warnings
+============================================================
+
+ALL TESTS PASSED
+
+Chapter two standalone
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+CHAPTER_TWO_PASS: checks=159
+DIALOGUE_LAYOUT_PASS: checks=1488 failures=[]
+PROGRESS_SCORE=1180
+
+Windows game pack, first run
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+REVIEW discard true steps 41 chapter 3 left 4
+REVIEW pairs_only true steps 42 chapter 3 left 8
+REVIEW reads_only true steps 42 chapter 3 left 2
+REVIEW no_badge true steps 35 chapter 3 left 7
+REVIEW named_only true steps 35 chapter 3 left 7
+REVIEW clinic_cancel true steps 40 chapter 3 left 0
+REVIEW sold_early true steps 37 chapter 3 left 8
+REVIEW leads_c true steps 49 chapter 3 left 1
+REVIEW clinic_fast true steps 18 chapter 3 left 8
+REVIEW market_fast true steps 14 chapter 3 left 8
+REVIEW clinic_zero true steps 15 chapter 3 left 0
+REVIEW market_zero true steps 15 chapter 3 left 0
+REVIEW clinic_last true steps 22 chapter 3 left 0
+REVIEW market_last true steps 19 chapter 3 left 0
+REVIEW clinic_one true steps 19 chapter 3 left 0
+REVIEW switch_nopass true steps 18 chapter 3 left 7
+REVIEW ghost_first true steps 25 chapter 3 left 8
+REVIEW named_return true steps 30 chapter 3 left 5
+REVIEW visual_clinic true steps 32 chapter 3 left 6
+REVIEW visual_market true steps 24 chapter 3 left 6
+REVIEW A_paper true steps 32 chapter 3 left 0
+REVIEW B_paper true steps 29 chapter 3 left 0
+REVIEW C_patient true steps 40 chapter 3 left 0
+REVIEW A_ledger true steps 44 chapter 3 left 7
+REVIEW B_batch true steps 44 chapter 3 left 6
+REVIEW C_dispatch true steps 41 chapter 3 left 7
+REVIEW leads_named true steps 47 chapter 3 left 1
+REVIEW leads_private true steps 45 chapter 3 left 0
+REVIEW field_scans true steps 54 chapter 3 left 1
+REVIEW card_reads true steps 43 chapter 3 left 2
+REVIEW card_control true steps 41 chapter 3 left 8
+REVIEW paper_over_full true steps 42 chapter 3 left 0
+REVIEW paper_auction true steps 36 chapter 3 left 0
+REVIEW all_cancels true steps 66 chapter 3 left 2
+REVIEW taps true steps 41 chapter 3 left 0
+REVIEW kitchen true steps 16 chapter 3 left 0
+REVIEW hangup true steps 14 chapter 3 left 0
+REVIEW pledge true steps 44 chapter 3 left 3
+REVIEW all_trails true steps 62 chapter 3 left 2
+REVIEW trails_cancel true steps 80 chapter 3 left 1
+REVIEW threatened true steps 24 chapter 3 left 8
+REVIEW before_verified true steps 18 chapter 3 left 8
+REVIEW exposed_late true steps 18 chapter 3 left 8
+REVIEW repaired_late true steps 20 chapter 3 left 8
+REVIEW protected_waiting true steps 19 chapter 3 left 8
+REVIEW call_late true steps 18 chapter 3 left 8
+REVIEW trace_late true steps 18 chapter 3 left 8
+REVIEW no_market_id true steps 30 chapter 3 left 0
+REVIEW zhao_before_0 true steps 34 chapter 3 left 0
+REVIEW zhao_before_1 true steps 15 chapter 3 left 0
+REVIEW zhao_before_2 true steps 15 chapter 3 left 0
+REVIEW zhao_before_3 true steps 15 chapter 3 left 0
+REVIEW warehouse_before_trade_buy true steps 20 chapter 3 left 8
+REVIEW warehouse_before_trade_intrude true steps 20 chapter 3 left 8
+REVIEW warehouse_before_trade_refuse true steps 20 chapter 3 left 8
+REVIEW archive_first true steps 24 chapter 3 left 0
+
+Normal menu shutdown on extracted release
+WM_CLOSE to [NEON MEMORIES] with exit code 0
+MAIN_MENU_PASS
+WM_CLOSE to [NEON MEMORIES] with exit code 0
+MAIN_MENU_PASS
+
+Windows game pack after extraction, all 56 summarized routes
+SHA256 routes.json 86DCDD818CCF136A2F14FC887E80AB71F897E309DA88180D4E93D4D5566D7A7B
+SHA256 routes.json (first run) 86DCDD818CCF136A2F14FC887E80AB71F897E309DA88180D4E93D4D5566D7A7B
+Matched 56 completed runs
+SHA256 full raw run-results.json (both runs) C73A7F5B07169A971F7F1BD3186A16C90527D41506FD73C060BB3A19C4507641
+Extraction test subset
+REVIEW named_only true steps 35 chapter 3 left 7
+REVIEW C_patient true steps 40 chapter 3 left 0
+REVIEW B_batch true steps 44 chapter 3 left 6
+REVIEW all_trails true steps 62 chapter 3 left 2
+REVIEW zhao_before_0 true steps 34 chapter 3 left 0
+REVIEW archive_first true steps 24 chapter 3 left 0
+
+Old saves from V0.27
+COMPAT SAVED clinic_last referral_waiting_station scans=0 cards=17
+COMPAT SAVED market_last auction_handover_room scans=0 cards=16
+COMPAT SAVED card_reads zhengtek_exterior scans=2 cards=24
+COMPAT SAVED A_paper referral_waiting_station scans=0 cards=17
+COMPAT SAVED B_paper bitstorm_cafe scans=0 cards=18
+COMPAT_PASS
+Restored on V0.28, including follow-up actions
+COMPAT RESTORED clinic_last echo_network_hq scans=0 cards=17
+COMPAT RESTORED market_last echo_network_hq scans=0 cards=18
+COMPAT RESTORED card_reads echo_network_hq scans=2 cards=25
+COMPAT RESTORED A_paper echo_network_hq scans=0 cards=17
+COMPAT RESTORED B_paper echo_network_hq scans=0 cards=18
+COMPAT_PASS
+
+Windowed screenshots
+REVIEW market_last true steps 19 chapter 3 left 0
+REVIEW visual_clinic true steps 32 chapter 3 left 6
+REVIEW visual_market true steps 24 chapter 3 left 6
+REVIEW A_paper true steps 13 chapter 3 left 0
+REVIEW B_paper true steps 13 chapter 3 left 0
+REVIEW B_batch true steps 28 chapter 3 left 6
+Confirmations with and without remaining energy
+REVIEW A_paper true steps 13 chapter 3 left 0
+REVIEW B_paper true steps 13 chapter 3 left 0
+REVIEW A_paper_paid true steps 13 chapter 3 left 8
+REVIEW B_paper_paid true steps 13 chapter 3 left 8
+
+Chapter one guide
+35 character lines and six evidence outcomes agree with the game script
+16 optional evidence outcome combinations OK
+1280x994 navigation, search, three endings, budget, restore and layout OK
+854x480 navigation, search, three endings, budget, restore and layout OK
+768x1024 navigation, search, three endings, budget, restore and layout OK
+390x844 navigation, search, three endings, budget, restore and layout OK
+320x568 navigation, search, three endings, budget, restore and layout OK
+Standalone HTML: embedded images, direct ending link, eight readings and restore OK
+Simulated 390x844 touch on the standalone file: paired pictures, return, plan and comparison OK
+Planner-only combinations, not game playthroughs {'plans': 65536, 'counts': [1, 17, 136, 680, 2380, 6188, 12376, 19448, 24310], 'variations': 810}
+PDF pages OK. Footer clearance in pixels [42, 47, 14, 61, 68, 71, 12, 26, 246]
+ROUTE_GUIDE_PASS
+
+Chapter two guide
+Planner simulations {'tries': 3168, 'affordable': 2976}
+(1440, 960) all six handoffs, items, locations, prompts and muted track choices OK
+(854, 480) all six handoffs, items, locations, prompts and muted track choices OK
+(768, 1024) all six handoffs, items, locations, prompts and muted track choices OK
+(390, 844) all six handoffs, items, locations, prompts and muted track choices OK
+(320, 568) all six handoffs, items, locations, prompts and muted track choices OK
+chapter-one-routes.html two-way handoff at zero OK
+chapter-one-offline.html two-way handoff at zero OK
+Touch and offline embedded artwork / audio OK
+CHAPTER_TWO_GUIDE_PASS
+
+Audio file checks
+PASS score-checks.json
+PASS pump-checks.json
+Data and manifests
+Chapter two guide in sync: {'places': 8, 'items': 12, 'scans': 7, 'findings': 11, 'music': 13, 'endings': 7, 'speakers': 9, 'choices': 54, 'labels': 53, 'runs': 56, 'earlier': 1}
+Assets: 201; errors: 0; known audio gaps: 0; images without separate raw record: 32
