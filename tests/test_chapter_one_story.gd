@@ -17,6 +17,7 @@ func _run() -> void:
 	saves = root.get_node("SaveManager")
 	saves.save_directory = "user://test_chapter_one_story/"
 	Engine.time_scale = 20.0
+	await _apartment_returns()
 	for response in LETTER_REPLIES:
 		ending_under_test = response
 		await _route(response)
@@ -37,12 +38,26 @@ func _run() -> void:
 func _spoken() -> String:
 	return "\n".join(last_dialogue_text)
 
+func _map_text() -> String:
+	current_scene._show_map()
+	var panel := current_scene.get_node("LocationMap")
+	var lines := PackedStringArray()
+	for label in panel.find_children("*", "Label", true, false):
+		lines.append(label.text)
+	panel.queue_free()
+	await process_frame
+	return "\n".join(lines)
+
 func _begin() -> void:
 	gm.new_game()
 	sm.change_scene("detective_office")
 	await _settle()
 	await _dialogue(["mei_ling_found_kai", "mei_ling_workshop"])
 	_check("每天十一點" in _spoken() and "備份" not in _spoken(), "The shortest opener establishes the routine without guessing the backup")
+	var summary: String = gm.get_case_summary()
+	for hidden in ["損壞的記憶播放器", "十一點的來電紀錄", "配電箱", "列印時間", "核對照片"]:
+		_check(hidden not in summary, "Undiscovered evidence should not appear in the notebook: " + hidden)
+	_check("浩然的房間" in summary and "吧台附近" in summary, "Search areas remain discoverable")
 	current_scene._open_evidence_board()
 	var board = current_scene.get_node("EvidenceBoardLayer").get_child(0)
 	var booking = board._cards.abyss_receipt.find_child("ReadEvidence", true, false)
@@ -61,6 +76,63 @@ func _once(id: String, line: String) -> void:
 	await _action(id)
 	_check(line in _spoken() and left == gm.remaining_scans(), "Earned follow-up: " + id)
 	_locked_action(id)
+
+func _apartment_returns() -> void:
+	ending_under_test = "apartment returns"
+	await _begin()
+	await _action("ch1_family_memory_clip")
+	_check("跟著輕輕哼" in _spoken() and "白光" not in _spoken(), "Replaying the birthday cannot reveal the unread frame")
+	await _action("ch1_hao_ran_drawer_search")
+	await _action("ch1_hao_ran_drawer_search")
+	_check("膠痕" in _spoken() and "揭出" not in _spoken(), "The note cannot be found twice")
+	await _action("ch1_eleven_pm_call_log")
+	await _action("ch1_eleven_pm_call_log")
+	_check("警署" not in _spoken() and last_dialogue_text.size() == 1, "A call alone has no location")
+	await _read_board_cards(["family_memory_clip", "eleven_pm_call_log"])
+	await _action("ch1_eleven_pm_call_log")
+	_check("公共節點" in _spoken() and "四分鐘" not in _spoken(), "Reading one card does not imply comparing both")
+	await _action("ch1_family_memory_clip")
+	_check("白光" in _spoken() and "等歌唱完" in _spoken(), "White light becomes a question before Mei answers")
+	await _move("east_district_street")
+	var prompts := await _map_text()
+	_check("可追問　問美玲生日影像裡的白光" in prompts and "核對來電和監控" not in prompts, "One call card is not enough for the police")
+	_check("凱的鷹眼異常紀錄" not in prompts, "Locked destinations must not identify hidden objects")
+	await _move("old_city_police_outpost")
+	await _action("ch1_old_city_police_outpost")
+	await _move("east_district_street")
+	await _action("ch1_street_camera_gap")
+	await _read_board_cards(["street_camera_gap"])
+	prompts = await _map_text()
+	_check("可追問　核對來電和監控的先後" in prompts and "核對來電和監控的先後" in gm.get_case_summary(), "Both readings enable the same ordinary map and notebook hint")
+	await _move("old_city_police_outpost")
+	await _once("ch1_compare_call_and_camera", "四分鐘")
+	await _move("east_district_street")
+	await _move("mei_ling_apartment")
+	await _once("ch1_birthday_light", "黃的")
+	await _action("ch1_kai_eye_glitch_scan")
+	_check("先呼叫了" in _spoken(), "First contact still triggers the anomaly")
+	await _action("ch1_kai_eye_glitch_scan")
+	_check("手動喚醒" not in _spoken() and "陳醫師" not in _spoken() and "先呼叫了" not in _spoken(), "No unearned medical conclusions")
+	await _read_board_cards(["kai_eye_glitch_log"])
+	await _move("east_district_street")
+	await _move("dr_chen_clinic", ["chen_details"])
+	await _action("ch1_dr_chen_clinic_followup")
+	await _move("east_district_street")
+	prompts = await _map_text()
+	_check("核對來電和監控" not in prompts and "問美玲生日影像" not in prompts, "Completed leads clear from the ordinary map")
+	_check("核對來電和監控" not in gm.get_case_summary() and "問美玲生日影像" not in gm.get_case_summary(), "The notebook also clears both leads")
+	await _move("mei_ling_apartment")
+	_save_roundtrip()
+	var origins: Dictionary = gm.evidence_origins.duplicate(true)
+	await _action("ch1_eleven_pm_call_log")
+	_check("警署附近" in _spoken() and "四分鐘" in _spoken() and "查它的位置" not in _spoken(), "The police comparison survives a return")
+	await _action("ch1_family_memory_clip")
+	_check("手一直沒放下來" in _spoken() and "等歌唱完" not in _spoken(), "Mei remembers answering the question")
+	await _action("ch1_kai_eye_glitch_scan")
+	_check("陳醫師" in _spoken() and "手動喚醒" in _spoken() and "先呼叫了" not in _spoken(), "Revisiting recalls both independent facts")
+	_check(gm.evidence_origins == origins and gm.remaining_scans() == 4 and gm.get_eye_erosion() == 12, "Revisits do not spend or replace provenance")
+	if not failed:
+		print("CH1_REVISITS_PASS")
 
 func _route(response: String) -> void:
 	var full := response == "listen"
@@ -184,7 +256,7 @@ func _route(response: String) -> void:
 	await _action("ch1_three_evidence_inference", ["route_black_market" if market else "route_clinic"])
 	_check(("另有其人" in _spoken()) == full and ("臨時身分" in _spoken()) == full and ("這一批" in _spoken()) == full, "Only earned chapter-end deductions")
 	if full:
-		_check(gm.collected_evidence.size() == 23 and gm.evidence_connections.size() == 15 and gm.decisions.correct_deductions == 15, "Full evidence inventory and connections")
+		_check(gm.collected_evidence.size() == 23 and gm.evidence_connections.size() == 16 and gm.decisions.correct_deductions == 16, "Full evidence inventory and connections")
 		_check(gm.remaining_scans() == 0, "All eight readings used")
 		print("CH1_FULL items=", gm.collected_evidence.size(), " pairs=", gm.evidence_connections.size(), " scans=", gm.remaining_scans())
 	_save_roundtrip()
@@ -231,7 +303,8 @@ func _free_paths() -> void:
 		await _move("hao_ran_workshop")
 		await _move("east_district_street")
 		await _move("abyss_bar", ["ajie_ask", "ajie_receipt"])
-		await _action("ch1_snake_data_chip_choice", ["snake_trade_accept" if market else "snake_trade_reject"])
+		if market:
+			await _action("ch1_snake_data_chip_choice", ["snake_trade_accept"])
 		await _move("abyss_bar_backroom")
 		await _action("ch1_abyss_backroom_investigation")
 		current_scene._open_evidence_board()
@@ -243,11 +316,23 @@ func _free_paths() -> void:
 		await _move("abyss_bar")
 		await _move("east_district_street")
 		await _move("hao_ran_workshop")
+		if not market:
+			await _action("ch1_three_evidence_inference", ["route_unresolved"])
+			_check("酒吧" in await _map_text() and not gm.can_advance_chapter(), "Unresolved synthesis points back to the bar")
+			await _move("east_district_street")
+			await _move("abyss_bar")
+			await _action("ch1_snake_data_chip_choice", ["snake_trade_reject"])
+			_check("回浩然的工作室" in await _map_text() and "回浩然的工作室" in gm.get_case_summary(), "Trade after synthesis points back to the workshop")
+			await _move("east_district_street")
+			await _move("hao_ran_workshop")
 		await _action("ch1_three_evidence_inference", ["route_black_market" if market else "route_clinic"])
 		_check("圈起付款人欄裡那串臨時代碼" in _spoken() and "空白的付款人" not in _spoken(), "Payer has a code even before reading")
 		_check("浩然知道這件事嗎" in _spoken() and "手動喚醒" not in _spoken(), "Basic inference")
 		_check(gm.evidence_connections.size() == 1 and gm.remaining_scans() == 8, "Only the required pairing and no charge")
+		var handoff := await _map_text()
+		_check("離開後無法回來追問" in handoff and "的追問在第二章" in handoff and gm.get_chapter_branch_hint().is_empty(), "The handoff explains the deadline and exception")
 		await _next_chapter(2)
+		_check("可在酒吧" not in gm.get_case_summary() and "回酒吧" not in gm.get_case_summary(), "No closed bar in chapter two directions")
 		_check(gm.get_chapter_2_route() == ("black_market" if market else "clinic") and gm.remaining_scans() == 8, "Free path crosses chapters")
 		print("CH1_FREE ", gm.get_chapter_2_route())
 		# First optional reading is in chapter two. Switch before following up.
@@ -258,3 +343,33 @@ func _free_paths() -> void:
 		await _once("ch2_missing_recipient", "簽收用兩張紙" if market else "交割原簿")
 		_check(("交割原簿" if market else "簽收用兩張紙") not in _spoken(), "No answer from the other contact")
 		print("CH2_SWITCH ", gm.decisions.chapter_1_route_chosen, " -> ", target, " scans=", gm.remaining_scans())
+		if not market:
+			await _late_reading()
+
+func _late_reading() -> void:
+	current_scene._open_evidence_board()
+	var board = current_scene.get_node("EvidenceBoardLayer").get_child(0)
+	var read: Button = board._cards.commission_letter.find_child("ReadEvidence", true, false)
+	var before: Dictionary = gm.get_save_data().duplicate(true)
+	_check("僅補讀內容" in read.text and "20 能量" in read.text and not gm.read_evidence_card("commission_letter"), "No silent charge after the local conversation closes")
+	read.pressed.emit()
+	var prompt := board.get_node_or_null("LateReading") as ConfirmationDialog
+	if not _check(prompt != null, "Late reading prompts before spending"):
+		board.close()
+		return
+	_check("第一章調查已結束" in prompt.dialog_text and "剩 6 次" in prompt.dialog_text, "Show deadline and balance")
+	prompt.get_cancel_button().pressed.emit()
+	await process_frame
+	_check(gm.get_save_data() == before and not board.has_node("LateReading"), "Cancel leaves the case unchanged")
+	read.pressed.emit()
+	prompt = board.get_node("LateReading")
+	prompt.get_ok_button().pressed.emit()
+	await process_frame
+	_check(gm.remaining_scans() == 6 and gm.get_eye_erosion() == 6 and gm.get_dialogue_flag("card_read_commission_letter"), "Confirm spends one charge only")
+	_check(gm.decisions.letter_response == "none" and not gm.get_dialogue_flag("letter_pressure_done"), "Supplemental text cannot create a conversation")
+	var review: Button = board._cards.commission_letter.find_child("ReadEvidence", true, false)
+	review.pressed.emit()
+	_check("免費" in review.text and not board.has_node("LateReading") and gm.remaining_scans() == 6 and gm.get_eye_erosion() == 6, "Rereading needs no fee or confirmation")
+	board.close()
+	if not failed:
+		print("CH1_LATE_READING_PASS")

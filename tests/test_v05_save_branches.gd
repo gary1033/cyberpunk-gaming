@@ -44,7 +44,9 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		RenderingServer.force_draw(false)
-		root.get_texture().get_image().save_png("res://docs/verification/V0.5/save_slots.png")
+		var folder := "res://docs/verification/local/save_branches"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+		root.get_texture().get_image().save_png(folder.path_join("save_slots.png"))
 	panel.queue_free()
 	await process_frame
 	_check(gm.current_state == gm.GameState.PLAYING, "Closing panel restores play state")

@@ -95,7 +95,7 @@ func _run() -> void:
 		view.queue_free()
 		await process_frame
 	_check(forced.is_empty(), "All shipped dialogue pages end at sentence or clause boundaries")
-	var folder := "res://docs/verification/V0.3/layout"
+	var folder := "res://docs/verification/local/dialogue_pagination"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var file := FileAccess.open(folder + "/audit.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify({"dialogues": all_data.size(), "entry_checks": entries, "choice_checks": choice_count, "pages": page_count, "forced_splits": forced, "failures": failures}, "  "))

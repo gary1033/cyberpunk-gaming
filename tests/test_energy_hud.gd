@@ -6,7 +6,7 @@ extends SceneTree
 
 const WIDGET_PATH := "res://scripts/ui/segmented_energy_bar.gd"
 const FRAME_PATH := "res://assets/sprites/ui/energy_hud_frame.png"
-const OUTPUT_DIR := "res://docs/verification/energy_hud_2026_09_08"
+const OUTPUT_DIR := "res://docs/verification/local/energy_hud"
 const FRAME_SIZE := Vector2i(512, 96)
 const AP_SEGMENTS := [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10]
 

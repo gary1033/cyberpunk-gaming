@@ -158,12 +158,16 @@ func _check_hypotheses() -> void:
 	for topic in ["terminal", "witness", "monitor", "none"]:
 		await _start_opening(["mei_ling_workshop"])
 		await _move("abyss_bar", ["end"])
+		if topic == "witness":
+			await _action("ch1_ajie_followup", [], ["stranger_photo"])
 		await _action("ch1_eye_ajie_statement", ["end" if topic == "none" else "hypothesis_" + topic])
 		_check(gm.decisions.ajie_hypothesis == topic and gm.decisions.ajie_hypothesis_status == "pending", "Selected hypothesis stays pending before verification")
 		_check(gm.decisions.ajie_statement == "none", "Private speculation never becomes witness testimony")
 		var affinity: Dictionary = gm.character_affinity.duplicate()
 		await _action("ch1_ajie_terminal_check", ["end"])
 		_check(not gm.get_dialogue_flag("ajie_terminal_verified"), "Verification can be postponed")
+		if not gm.has_evidence("stranger_photo"):
+			await _action("ch1_ajie_followup", [], ["stranger_photo"])
 		await _action("ch1_ajie_terminal_check", ["terminal_overreach"])
 		_check(not gm.get_dialogue_flag("ajie_terminal_verified") and gm.character_affinity == affinity and gm.decisions.ajie_statement == "none", "Unsupported private inference is revisable, never a coerced statement")
 		saves.save_game(TEST_SAVE_SLOT)
@@ -295,7 +299,7 @@ func _check_board() -> void:
 
 func _render_boards() -> void:
 	gm = root.get_node("GameManager")
-	var folder := "res://docs/verification/V0.3/board"
+	var folder := "res://docs/verification/local/investigation_flow"
 	DirAccess.make_dir_recursive_absolute(folder)
 	var geometry: Array = []
 	for dimensions in [Vector2i(1280, 720), Vector2i(854, 480), Vector2i(390, 844)]:

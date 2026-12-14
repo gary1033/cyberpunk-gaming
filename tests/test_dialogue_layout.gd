@@ -16,6 +16,10 @@ func _check(value: bool, message: String) -> void:
 		push_error(message)
 
 func _run() -> void:
+	var folder := "res://docs/verification/local/dialogue_layout"
+	var render_check := "--render-check" in OS.get_cmdline_user_args()
+	if render_check:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var gm = root.get_node("GameManager")
 	var data = load("res://scripts/data/dialogue_data.gd")
 	for config in [[false, Vector2i(1280, 720), "desktop"], [true, Vector2i(1280, 720), "mobile"], [true, Vector2i(854, 480), "small_mobile"]]:
@@ -44,7 +48,7 @@ func _run() -> void:
 			_check(not ds.character_name_label.text.is_empty(), "Character name fallback: " + character_id)
 			_check(ds.portrait_left.texture is AtlasTexture, "Character uses a headshot: " + character_id)
 			ds.end_dialogue()
-		for dialogue_id in ["ch3_device_report", "ch3_ghost_support", "ch3_core_custody", "ch3_prepare_exit", "ch3_disable_corporate", "ch3_dr_xiao_confrontation", "ch2_ghost_identity_reveal", "ch3_hao_ran_aftercare", "ch2_branch_direction", "ch2_referral_number", "ch2_referral_reassigned", "ch2_referral_priority", "ch2_auction_batch", "ch2_auction_access", "ch2_auction_priority", "ch2_family_update", "ch2_memory_trade_choice", "ch2_ghost_trace", "ch2_ghost_followup", "ch3_hq_entry", "ch3_verify_public_sources", "ch3_review_public_record", "ch1_eye_ajie_statement", "ch1_ajie_retraction", "ch2_eye_market_claim", "ch2_eye_unsent_backup", "ch3_backup_permission", "ch3_grey_care_terms", "ch1_scan_grid", "ch2_scan_warehouse_batch", "ch2_scan_withdrawal_queue", "ch2_scan_dispatch_clock", "ch3_xiao_record_challenge", "ch3_scan_recovery_route", "ch3_scan_memory_anchor", "ch3_recovery_quiet", "ch2_archive_returned_index"]:
+		for dialogue_id in ["ch2_manual_referral", "ch2_manual_market", "ch2_warehouse_explore", "ch2_verify_zhengtek_memo", "ch2_conclude_investigation", "ch3_device_report", "ch3_ghost_support", "ch3_core_custody", "ch3_prepare_exit", "ch3_disable_corporate", "ch3_dr_xiao_confrontation", "ch2_ghost_identity_reveal", "ch3_hao_ran_aftercare", "ch2_branch_direction", "ch2_referral_number", "ch2_referral_reassigned", "ch2_referral_priority", "ch2_auction_batch", "ch2_auction_access", "ch2_auction_priority", "ch2_family_update", "ch2_memory_trade_choice", "ch2_ghost_trace", "ch2_ghost_followup", "ch3_hq_entry", "ch3_verify_public_sources", "ch3_review_public_record", "ch1_eye_ajie_statement", "ch1_ajie_retraction", "ch2_eye_market_claim", "ch2_eye_unsent_backup", "ch3_backup_permission", "ch3_grey_care_terms", "ch1_scan_grid", "ch2_scan_warehouse_batch", "ch2_scan_withdrawal_queue", "ch2_scan_dispatch_clock", "ch3_xiao_record_challenge", "ch3_scan_recovery_route", "ch3_scan_memory_anchor", "ch3_recovery_quiet", "ch2_archive_returned_index"]:
 			gm.set_decision("market_claim_resolution", "bounded")
 			gm.set_decision("backup_handling", "sealed")
 			gm.set_decision("ghost_identity_choice", "expose")
@@ -78,20 +82,18 @@ func _run() -> void:
 				await process_frame
 				await process_frame
 				_check(ds.choices_scroll.get_global_rect().grow(0.5).encloses(buttons[-1].get_global_rect()), "Fourth choice reachable by scrolling")
-			if "--render-check" in OS.get_cmdline_user_args():
+			if render_check:
 				RenderingServer.force_draw(false)
-				var folder := "res://docs/verification/V0.3/layout"
-				DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
-				_check(view.get_texture().get_image().save_png(folder + "/" + config[2] + "_" + dialogue_id + ".png") == OK, "Screenshot saved")
+				_check(view.get_texture().get_image().save_png(folder.path_join(config[2] + "_" + dialogue_id + ".png")) == OK, "Screenshot saved")
 			ds.end_dialogue()
 		ds.start_dialogue(data.get_dialogue("ending_a_justice"))
 		ds._finish_typing()
 		await process_frame
 		_check(ds._story_cg_overlay.size.is_equal_approx(Vector2(config[1])), "CG fits viewport instead of its native pixel dimensions")
 		_check(ds._story_cg_overlay.visible and ds._story_cg_overlay.texture != null, "Ending uses the generated CG")
-		if "--render-check" in OS.get_cmdline_user_args():
+		if render_check:
 			RenderingServer.force_draw(false)
-			_check(view.get_texture().get_image().save_png("res://docs/verification/V0.3/layout/" + config[2] + "_public_cg.png") == OK, "Public CG screenshot saved")
+			_check(view.get_texture().get_image().save_png(folder.path_join(config[2] + "_public_cg.png")) == OK, "Public CG screenshot saved")
 		ds.end_dialogue()
 		scene._show_map()
 		await process_frame
@@ -104,9 +106,9 @@ func _run() -> void:
 		scroll.scroll_vertical = 10000
 		await process_frame
 		_check(scroll.get_global_rect().grow(1).encloses(scroll.get_child(0).get_children()[-1].get_global_rect()), "Map cancel remains reachable")
-		if "--render-check" in OS.get_cmdline_user_args():
+		if render_check:
 			RenderingServer.force_draw(false)
-			view.get_texture().get_image().save_png("res://docs/verification/V0.3/layout/" + config[2] + "_map.png")
+			view.get_texture().get_image().save_png(folder.path_join(config[2] + "_map.png"))
 		view.queue_free()
 		await process_frame
 		for sample in [[2, "referral_waiting_station"], [2, "auction_handover_room"], [1, "abyss_bar"], [1, "east_district_street"], [2, "bitstorm_cafe"], [2, "memory_black_market"], [2, "abandoned_warehouse"], [2, "zhengtek_exterior"], [2, "civic_archive"], [3, "secret_lab"], [3, "memory_space"], [3, "recovery_annex"]]:
@@ -132,6 +134,20 @@ func _run() -> void:
 			var map_scene = load(root.get_node("SceneManager").scene_paths[sample[1]]).instantiate()
 			map_view.add_child(map_scene)
 			await process_frame
+			if sample[0] == 2:
+				# Keep the clue registered to the same point on both images after a narrow resize.
+				for layout in [Vector2i(412, 780), config[1]]:
+					map_view.size = layout
+					await process_frame
+					var crop: Rect2 = map_scene._background_texture_rect.get_rect()
+					var pos: Array = map_scene._scan_markers[0].get_meta("action").scan_position
+					var size: Vector2 = map_scene._base_background_texture.get_size()
+					size *= maxf(crop.size.x / size.x, crop.size.y / size.y)
+					var target := crop.get_center() + (Vector2(pos[0], pos[1]) - Vector2(0.5, 0.5)) * size
+					_check(crop.grow(0.1).encloses(Rect2(Vector2.ZERO, layout)), "Clue crop covers viewport")
+					_check(Rect2(Vector2.ZERO, layout).grow(-55).has_point(target), "Clue point remains in safe area")
+					if map_scene._lens_background:
+						_check(crop.is_equal_approx(map_scene._lens_background.get_rect()), "Lens crop matches scene")
 			map_scene._toggle_eagle_eye()
 			await create_timer(0.4).timeout
 			var marker: Button = map_scene._scan_markers[0]
@@ -140,9 +156,9 @@ func _run() -> void:
 			_check(marker.size.x >= 48 and marker.size.y >= 48, "Scan marker remains a usable touch target")
 			_check(marker.get_parent() == map_scene._augmented_vision.lens_mask and marker.get_index() > map_scene._augmented_vision.overlay.get_index(), "Scan label stays above the visual filter")
 			_check(not marker.get_global_rect().intersects(map_scene._augmented_vision.energy_bar.get_global_rect()), "Scan marker avoids energy HUD: " + str(sample[1]) + " " + str(config[2]))
-			if "--render-check" in OS.get_cmdline_user_args():
+			if render_check:
 				RenderingServer.force_draw(false)
-				_check(map_view.get_texture().get_image().save_png("res://docs/verification/V0.3/layout/" + config[2] + "_" + sample[1] + ".png") == OK, "New location screenshot saved")
+				_check(map_view.get_texture().get_image().save_png(folder.path_join(config[2] + "_" + sample[1] + ".png")) == OK, "New location screenshot saved")
 			if sample[1] == "civic_archive":
 				for chapter in [1, 2, 3]:
 					for place in CaseData.get_chapter_data(chapter).locations.values():
@@ -159,9 +175,9 @@ func _run() -> void:
 				journal_scroll.scroll_vertical = 10000
 				await process_frame
 				_check(journal_scroll.get_global_rect().grow(1).encloses(journal_scroll.get_child(0).get_children()[-1].get_global_rect()), "Journal return button remains reachable")
-				if "--render-check" in OS.get_cmdline_user_args():
+				if render_check:
 					RenderingServer.force_draw(false)
-					_check(map_view.get_texture().get_image().save_png("res://docs/verification/V0.3/layout/" + config[2] + "_scan_journal.png") == OK, "Journal screenshot saved")
+					_check(map_view.get_texture().get_image().save_png(folder.path_join(config[2] + "_scan_journal.png")) == OK, "Journal screenshot saved")
 			if sample[1] == "secret_lab":
 				gm.set_dialogue_flag("hao_ran_rescued", false)
 				gm.set_dialogue_flag("xiao_confronted", false)
@@ -177,9 +193,9 @@ func _run() -> void:
 				investigation_scroll.scroll_vertical = 10000
 				await process_frame
 				_check(investigation_scroll.get_global_rect().grow(1).encloses(investigation_scroll.get_child(0).get_children()[-1].get_global_rect()), "Freedom menu cancel is reachable below the objectives")
-				if "--render-check" in OS.get_cmdline_user_args():
+				if render_check:
 					RenderingServer.force_draw(false)
-					_check(map_view.get_texture().get_image().save_png("res://docs/verification/V0.3/layout/" + config[2] + "_freedom_menu.png") == OK, "Freedom menu screenshot saved")
+					_check(map_view.get_texture().get_image().save_png(folder.path_join(config[2] + "_freedom_menu.png")) == OK, "Freedom menu screenshot saved")
 			map_view.queue_free()
 			await process_frame
 	root.get_node("AudioManager").release_playback()

@@ -2,7 +2,7 @@ extends "res://tests/test_playthrough.gd"
 ## UI regression: use --render-check with a real renderer for screenshots.
 
 var assertions := 0
-const OUTPUT := "res://docs/verification/V0.9"
+const OUTPUT := "res://docs/verification/local/onboarding"
 
 func _initialize() -> void:
 	if DisplayServer.get_name() != "headless":
@@ -104,8 +104,10 @@ func _run() -> void:
 	_check(gm.eagle_eye_energy == energy_before and gm.get_eye_erosion() == 0 and not gm.get_dialogue_flag("guide_seen_scan_cost"), "Apartment anomaly remains a free special investigation")
 	current_scene._augmented_vision.toggle()
 	current_scene._process(0.0)
+	current_scene._augmented_vision._set_reticle_target(Vector2(40, 40))
+	_check(current_scene._scan_status.text.contains("鏡片") and not current_scene._scan_markers[0].visible, "Away from the player the lens still teaches search")
 	current_scene._augmented_vision._set_reticle_target(current_scene._scan_markers[0].get_global_rect().get_center())
-	_check(current_scene._scan_status.text.contains("鏡片") and current_scene._scan_markers[0].visible, "The free apartment investigation has a physical entry")
+	_check(current_scene._scan_status.text.contains("已對準") and current_scene._scan_status.text.contains("免費") and current_scene._scan_markers[0].visible, "Focus offers the free physical entry")
 	current_scene._augmented_vision.toggle()
 	await _move("east_district_street")
 	current_scene._augmented_vision.set_process(false)

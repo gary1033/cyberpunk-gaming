@@ -53,6 +53,14 @@ func _run() -> void:
 	await _key(KEY_TAB)
 	_check(not current_scene.has_node("EvidenceBoardLayer"), "Tab does not stack board over inventory")
 	await _key(KEY_ESCAPE)
+	var before_photo: Dictionary = gm.get_save_data().duplicate(true)
+	await _action("ch1_eye_ajie_statement", ["hypothesis_terminal"])
+	await _action("ch1_deep_receipt", ["read"])
+	await _action("ch1_receipt_paper", ["verified"])
+	_check(gm.decisions.ajie_verification_source == "paper" and "記不記得浩然" in "".join(last_dialogue_text), "Paper-first verification mentions no unseen photo")
+	_locked_action("ch1_ajie_statement_check")
+	gm.load_save_data(before_photo)
+	await _action("ch1_ajie_followup", [], ["stranger_photo"])
 	await _action("ch1_eye_ajie_statement", ["hypothesis_witness"])
 	var baseline: Dictionary = gm.get_save_data().duplicate(true)
 	for topic in ["witness", "monitor", "terminal", "none"]:
@@ -109,6 +117,7 @@ func _run() -> void:
 	var location_flag := "located_" + str(marker.get_meta("action").id)
 	_check(marker.visible and not scene._augmented_vision.is_aiming_at(marker_bounds), "The rim can reveal a slice before the clue is focused")
 	_check(marker.mouse_filter == Control.MOUSE_FILTER_IGNORE and marker._caption.modulate.a == 0.0 and not gm.get_dialogue_flag(location_flag), "The first slice has no caption, click target or discovery flag")
+	_check("檢查損壞的記憶播放器" not in gm.get_case_summary(), "Partial contact cannot leak a title into the notebook")
 	await _capture_stage("apartment-rim")
 	if not failed:
 		print("CH1_RIM_REVEAL_PASS")
@@ -116,6 +125,7 @@ func _run() -> void:
 	root.push_input(motion, true)
 	await create_timer(0.4).timeout
 	_check(marker.visible and marker.text.is_empty() and marker._caption.modulate.a == 1.0 and gm.get_dialogue_flag(location_flag), "Focused player has a caption and a saved location")
+	_check("檢查損壞的記憶播放器" in gm.get_case_summary() and not gm.has_evidence("broken_memory_player"), "Full focus reveals only the name")
 	var lens: Control = scene._augmented_vision.lens_mask
 	_check(lens.clip_children == CanvasItem.CLIP_CHILDREN_ONLY and lens.is_ancestor_of(marker) and lens.is_ancestor_of(scene._augmented_vision.glitch_noise) and scene._background_texture_rect.texture == scene._base_background_texture, "Clue and pulse share the lens stencil while the original scene stays in place")
 	var energy_before: float = gm.eagle_eye_energy
@@ -236,6 +246,7 @@ func _check_archive_handoff() -> void:
 	for label in current_scene.get_node("LocationMap").find_children("*", "Label", true, false):
 		handoff_text += label.text
 	_check(handoff_text.contains("4 件證據、2 筆現場掃描") and handoff_text.contains("生日影像裡的白光") and not handoff_text.contains("核對來電和監控的先後"), "Handoff counts owned records and only suggests earned follow-ups")
+	_check(handoff_text.count("生日影像裡的白光") == 1 and "換章後不會補充" in handoff_text and "可花費能量補讀" not in handoff_text, "Zero-energy handoff shows each open lead once and promises no refill")
 	current_scene.get_node("LocationMap").queue_free()
 	await process_frame
 	gm.set_dialogue_flag("card_read_family_memory_clip", false)
@@ -262,6 +273,10 @@ func _check_archive_handoff() -> void:
 	var notebook = get_first_node_in_group("reading_panel")
 	var archive = notebook._tabs.get_current_tab_control()
 	_check(archive._content.get_child_count() == 6, "Four held items and two earned scans appear")
+	archive._content.get_node("commission_letter").pressed.emit()
+	var letter_text: String = archive._content.get_child(-1).text
+	_check("第一章調查已結束" in letter_text and "非法客戶" not in letter_text, "An unread carried card shows its deadline, not its hidden information")
+	archive._back.pressed.emit()
 	archive._chapter.select(2)
 	archive._chapter.item_selected.emit(2)
 	_check(not archive._content.has_node("abyss_receipt"), "Chapter filter excludes earlier records")

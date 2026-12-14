@@ -1,6 +1,6 @@
 extends "res://tests/test_playthrough.gd"
 
-const OUTPUT := "res://docs/verification/V0.11"
+const OUTPUT := "res://docs/verification/local/player_feedback"
 var assertions := 0
 
 func _initialize() -> void:

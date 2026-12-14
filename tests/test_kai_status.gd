@@ -1,7 +1,7 @@
 extends "res://tests/test_playthrough.gd"
 ## Isolated saves; runtime branches, pause semantics and rendered status layouts.
 
-const OUTPUT := "res://docs/verification/V0.11"
+const OUTPUT := "res://docs/verification/local/kai_status"
 var assertions := 0
 
 func _initialize() -> void:

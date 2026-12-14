@@ -1,6 +1,8 @@
 extends "res://tests/test_playthrough.gd"
 ## Optional memory inquiries, read-only notebook, preferences and sound/pacing.
 
+const OUTPUT_DIR := "res://docs/verification/local/notebook_and_endings"
+
 func _run() -> void:
 	gm = root.get_node("GameManager")
 	sm = root.get_node("SceneManager")
@@ -73,8 +75,9 @@ func _run() -> void:
 	gm.eagle_eye_energy = story_before.eagle_eye_energy
 	_check(gm.get_save_data() == story_before, "Notebook causes no saved story effects")
 	if "--render-check" in OS.get_cmdline_user_args():
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT_DIR))
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://docs/verification/V0.4/notebook.png")
+		root.get_texture().get_image().save_png(OUTPUT_DIR.path_join("notebook.png"))
 	notebook.queue_free()
 	await process_frame
 	_check(gm.current_state == gm.GameState.DIALOGUE, "Closing returns to same dialogue")
@@ -173,7 +176,7 @@ func _render_views() -> void:
 			await process_frame
 			_check(tabs.get_global_rect().end.y <= config[1].y, "Notebook tabs stay in viewport")
 			RenderingServer.force_draw(false)
-			viewport.get_texture().get_image().save_png("res://docs/verification/V0.4/%s_notebook_%d.png" % [config[2], index])
+			viewport.get_texture().get_image().save_png(OUTPUT_DIR.path_join("%s_notebook_%d.png" % [config[2], index]))
 		notebook.queue_free()
 		await process_frame
 		dialogue.end_dialogue()
@@ -185,7 +188,7 @@ func _render_views() -> void:
 			_check(dialogue._story_cg_overlay.visible and dialogue._story_cg_overlay.texture != null, "Ending CG rendered")
 			_check(dialogue._dialogue_text_fits(dialogue._full_text, false), "Large font fits measured page")
 			RenderingServer.force_draw(false)
-			viewport.get_texture().get_image().save_png("res://docs/verification/V0.4/%s_%s.png" % [config[2], cg])
+			viewport.get_texture().get_image().save_png(OUTPUT_DIR.path_join("%s_%s.png" % [config[2], cg]))
 			dialogue.end_dialogue()
 		viewport.queue_free()
 		await process_frame

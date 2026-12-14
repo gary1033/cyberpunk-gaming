@@ -94,6 +94,13 @@ func _run() -> void:
 	gm.eagle_eye_energy = 20.0
 	location._run_story_action(action)
 	_check(gm.eagle_eye_energy == 0.0 and not gm.eagle_eye_active and ds.visible, "One-shot scan charges exactly 20 and returns to normal mode")
+	var old_scan: Dictionary = ds.get_snapshot()
+	var hypotheses: Array = old_scan.entries[1].choices
+	_check(not ds._is_choice_available(hypotheses[1]) and ds._is_choice_available(hypotheses[0]), "An unseen meeting cannot be challenged")
+	hypotheses[1].erase("requires_evidence")
+	ds.end_dialogue()
+	ds.restore_snapshot(old_scan)
+	_check(not ds._is_choice_available(ds._current_dialogue[1].choices[1]), "An old mid-scan save also hides the unearned witness hypothesis")
 	await _finish_dialogue("end")
 	_check(gm.get_dialogue_flag("eye_ajie_receipt_scanned") and not gm.get_dialogue_flag("ajie_statement_resolved"), "Cancel preserves scan but not an unchosen decision")
 	var saved: Dictionary = gm.get_save_data().duplicate(true)
@@ -107,13 +114,23 @@ func _run() -> void:
 		if candidate.get("id", "") == "verify_ajie_terminal":
 			terminal_action = candidate
 	location._run_story_action(terminal_action)
-	await _finish_dialogue("terminal_confirm")
+	_check(not ds._is_choice_available(ds._current_dialogue[2].choices[1]), "No identity claim before hearing about the customer")
+	var checked := await _finish_dialogue("terminal_confirm")
+	_check("記不記得浩然" in checked and gm.get_dialogue_flag("ajie_terminal_verified"), "Checking the register first still leads to Ajie")
+	_check(not location._get_available_story_actions().any(func(row): return row.id == "ask_ajie_statement"), "Verification alone cannot trigger testimony")
+	for candidate in location._get_available_story_actions():
+		if candidate.id == "ask_ajie_again":
+			location._run_story_action(candidate)
+			await _finish_dialogue("end")
+			break
+	_check(gm.has_evidence("stranger_photo") and gm.remaining_scans() == 0, "Obtain the photo for free after verification")
 	var statement_action: Dictionary = {}
 	for candidate in location._get_available_story_actions():
 		if candidate.get("id", "") == "ask_ajie_statement":
 			statement_action = candidate
 	location._run_story_action(statement_action)
 	await _finish_dialogue("statement_coerced")
+	_check(gm.decisions.ajie_statement == "coerced" and not gm.get_public_record_facts().is_empty(), "Earned pressure still carries consequences")
 	var finished: Dictionary = gm.get_save_data().duplicate(true)
 	location._run_story_action(action)
 	_check(gm.get_save_data() == finished, "Resolved scan cannot apply a second choice")
@@ -153,6 +170,8 @@ func _run() -> void:
 	]:
 		gm.new_game()
 		gm.collect_evidence("victim_list")
+		if sample[0] == "ch1_ajie_statement_check":
+			gm.collect_evidence("stranger_photo")
 		gm.set_dialogue_flag("ajie_terminal_verified")
 		gm.set_decision("memory_trade_method", "buy")
 		ds.start_dialogue(DialogueData.get_dialogue(sample[0]))
@@ -200,6 +219,9 @@ func _run() -> void:
 	gm.activate_eagle_eye()
 	_check(not card.tooltip_text.begins_with("鷹眼讀取："), "Observation never reveals all card readings")
 	card.find_child("ReadEvidence", true, false).pressed.emit()
+	_check(gm.remaining_scans() == 1, "Preview cannot spend the final reading")
+	board.get_node("FirstReading").get_ok_button().pressed.emit()
+	await process_frame
 	_check(gm.eagle_eye_energy == 0 and board._cards.commission_letter.tooltip_text.begins_with("鷹眼讀取："), "An explicit card read spends the same final charge as a scene scan")
 	board._cards.commission_letter.find_child("ReadEvidence", true, false).pressed.emit()
 	_check(gm.eagle_eye_energy == 0 and gm.get_dialogue_flag("card_read_commission_letter"), "Review is free at zero")
@@ -247,6 +269,8 @@ func _check_card_pair_story() -> void:
 		current_scene._open_evidence_board()
 		var board = current_scene.get_node("EvidenceBoardLayer").get_child(0)
 		board._cards[id].find_child("ReadEvidence", true, false).pressed.emit()
+		board.get_node("FirstReading").get_ok_button().pressed.emit()
+		await process_frame
 		board.close()
 		await process_frame
 	current_scene._request_story_action(pair_action)
@@ -396,7 +420,7 @@ func _write_inventory() -> void:
 					result.scan_actions.append({"chapter": chapter, "location": id, "name": locations[id].name, "action": action})
 	_check(result.scan_actions.size() == 12 and result.runtime_scan_markers == 13 and result.location_count == 22, "Twelve paid scans and the apartment prop have scene markers across twenty-two maps")
 	_check(result.readings.size() == 29, "All chapters have evidence readings: 15 existing plus 14 added")
-	var folder := "res://docs/verification/V0.3/branches"
+	var folder := "res://docs/verification/local/eagle_eye_branches"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var file := FileAccess.open(folder + "/inventory.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(result, "\t"))

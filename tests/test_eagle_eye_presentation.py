@@ -115,7 +115,15 @@ def score_runtime(details):
         ("Observation has no time-based energy cost", "consume_eagle_eye_energy(delta)" not in augmented and "_drain_timer" not in augmented, 6),
         ("Energy widget renders identical cells including true zero", fixed_frame_ready and "range(SEGMENT_COUNT)" in energy_widget and "ceili(" in energy_widget and "return 0" in energy_widget, 6),
         ("AugmentedVision moves scanner reticle", "_set_reticle_target(event.position)" in augmented and "_apply_reticle_position" in augmented, 8),
-        ("AugmentedVision scans hotspots under reticle", "_scan_hotspots_under_reticle" in augmented and "get_nodes_in_group(\"hotspots\")" in augmented, 8),
+        (
+            "Reticle reveals and focuses scan markers",
+            "_augmented_vision.aim_changed.connect(_refresh_scan_markers)" in location_base
+            and "_augmented_vision.lens_overlaps(artwork)" in location_base
+            and "_augmented_vision.is_aiming_at(bounds)" in location_base
+            and "func lens_overlaps(" in augmented
+            and "func is_aiming_at(" in augmented,
+            8,
+        ),
         ("AugmentedVision has shader fallback", "scanline.gdshader" in augmented and "_setup_shader_fallback" in augmented, 8),
         ("LocationBase installs AugmentedVision", "_setup_augmented_vision" in location_base and "augmented_vision.gd" in location_base, 12),
         ("LocationBase uses the shared fixed-frame AP widget", "segmented_energy_bar.gd" in location_base and "HUD_ENERGY_BAR_RECT := Rect2(-536.0, 20.0, 512.0, 96.0)" in location_base and "_update_ap_status_bar" in location_base and "APStatusBar" in location_base, 8),

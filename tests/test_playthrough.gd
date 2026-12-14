@@ -8,7 +8,7 @@ const DialogueDataScript = preload("res://scripts/data/dialogue_data.gd")
 const ENDINGS := ["ending_a_justice", "ending_b_grey_deal", "ending_c_memory_rebirth"]
 const TEST_SAVE_SLOT := 8675309
 const OPERATION_TIMEOUT_MS := 30000
-const AUDIT_OUTPUT_DIR := "res://docs/verification/V0.3/playthrough"
+const AUDIT_OUTPUT_DIR := "res://docs/verification/local/playthrough"
 
 var gm: Node
 var sm: Node
@@ -28,6 +28,7 @@ var last_dialogue_text: Array[String] = []
 var visual_audit := false
 var audit_captures: Dictionary = {}
 var freedom_matrix := false
+var reverse_chip_deal := false
 var hq_route_override := ""
 var hq_rescue_first := false
 
@@ -43,7 +44,7 @@ func _run() -> void:
 	visual_audit = "--visual-audit" in OS.get_cmdline_user_args()
 	freedom_matrix = "--freedom-matrix" in OS.get_cmdline_user_args()
 	if visual_audit:
-		DirAccess.make_dir_recursive_absolute(AUDIT_OUTPUT_DIR)
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(AUDIT_OUTPUT_DIR))
 	# Accelerate presentation timers; no game-state or dialogue effects are skipped.
 	Engine.time_scale = 20.0
 	var save_path: String = saves._get_save_path(TEST_SAVE_SLOT)
@@ -116,9 +117,7 @@ func _capture_audit(kind: String) -> void:
 	await process_frame
 	await process_frame
 	RenderingServer.force_draw(false)
-	var folder := AUDIT_OUTPUT_DIR
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
-	_check(root.get_texture().get_image().save_png(folder + "/" + key + ".png") == OK, "Audit screenshot saved")
+	_check(root.get_texture().get_image().save_png(AUDIT_OUTPUT_DIR.path_join(key + ".png")) == OK, "Audit screenshot saved")
 
 
 func _settle() -> bool:
@@ -149,7 +148,8 @@ func _dialogue(preferred_next: Array = []) -> bool:
 		return false
 	var steps := 0
 	while is_instance_valid(ds) and ds.visible:
-		var shown_text: String = ds._current_dialogue[ds._current_index].get("text", "")
+		# Include earned details that the dialogue system adds before pagination.
+		var shown_text := "".join(ds._current_entry_pages)
 		if shown_text not in last_dialogue_text:
 			last_dialogue_text.append(shown_text)
 		steps += 1
@@ -319,7 +319,15 @@ func _read_board_cards(ids: Array, spend_all := false) -> bool:
 		var button = board._cards[id].find_child("ReadEvidence", true, false)
 		if button == null or button.disabled or gm.get_dialogue_flag("card_read_" + str(id)):
 			continue
+		var balance: int = gm.remaining_scans()
 		button.pressed.emit()
+		var confirmation := board.get_node_or_null("FirstReading") as ConfirmationDialog
+		if confirmation == null:
+			confirmation = board.get_node_or_null("LateReading") as ConfirmationDialog
+		if not _check(confirmation != null and gm.remaining_scans() == balance, "Card cost requires confirmation: " + str(id)):
+			return false
+		confirmation.get_ok_button().pressed.emit()
+		await process_frame
 		if not _check(gm.get_dialogue_flag("card_read_" + str(id)), "Selected card persists: " + str(id)):
 			return false
 		if gm.remaining_scans() == 0:
@@ -374,7 +382,8 @@ func _chapter_one(ending_id: String) -> bool:
 			return false
 		if p1_accountable and not await _action("ch1_ajie_retraction", ["statement_retracted"]):
 			return false
-	var snake_choice := "snake_trade_accept" if ending_id == "ending_b_grey_deal" else "snake_trade_reject"
+	var sell_copy := (ending_id == "ending_b_grey_deal") != reverse_chip_deal
+	var snake_choice := "snake_trade_accept" if sell_copy else "snake_trade_reject"
 	if not await _action("ch1_snake_data_chip_choice", [snake_choice]):
 		return false
 	if not _check(gm.get_dialogue_flag("accepted_snake_deal") != gm.get_dialogue_flag("rejected_snake_deal"), "Snake mutually exclusive branches both applied"):
@@ -388,7 +397,7 @@ func _chapter_one(ending_id: String) -> bool:
 		return false
 	if not await _move("abyss_bar") or not await _move("east_district_street") or not await _move("hao_ran_workshop"):
 		return false
-	var route_choice := "route_black_market" if ending_id == "ending_b_grey_deal" else "route_clinic"
+	var route_choice := "route_black_market" if sell_copy else "route_clinic"
 	if not await _action("ch1_three_evidence_inference", [route_choice]):
 		return false
 	if not _check(gm.decisions.chapter_1_route_chosen == route_choice.trim_prefix("route_"), "Chapter-one route must not fall through into the other route"):
@@ -431,12 +440,15 @@ func _chapter_two(ending_id: String) -> bool:
 		return false
 	if not _locked_action("ch2_family_update"):
 		return false
-	if ending_id != "ending_b_grey_deal":
+	if gm.decisions.rejected_snake_deal:
 		if not await _action("ch2_kid_encounter", ["kid_echo_info"], ["echo_symbol"]):
 			return false
 		if not await _action("ch2_kid_encounter", ["kid_market_info", "kid_price", "kid_deal"], ["fake_id_chip"]):
 			return false
 	if not _check(gm.has_evidence("fake_id_chip") and gm.get_dialogue_flag("has_fake_id"), "Chosen chapter 1 route failed to provide a playable market entrance"):
+		return false
+	var origin := "小鬼的離線義眼掃描交易" if gm.decisions.rejected_snake_deal else "蛇女安排的網咖取件"
+	if not _check(gm.evidence_origins.fake_id_chip.source == origin, "Actual chip transaction must determine the source of admission"):
 		return false
 	if not await _move("memory_black_market", ["market_special", "market_supplier"]):
 		return false
@@ -451,8 +463,11 @@ func _chapter_two(ending_id: String) -> bool:
 	if not _check(gm.decisions.memory_trade_method == trade_methods[trade_choice]
 			and gm.decisions.black_market_compromise_count == expected_compromises, "Trade choice applied another branch or did not accumulate its cost"):
 		return false
-	if ending_id == "ending_b_grey_deal":
+	# The broker's ticket bypasses Kid, so Kai has no symbol to present to Ghost.
+	if gm.decisions.accepted_snake_deal:
 		if not await _action("ch2_ghost_encounter", ["ghost_deal"]):
+			return false
+		if not _check(not gm.has_evidence("echo_symbol") and gm.get_dialogue_flag("ghost_willing_to_talk"), "No unearned symbol on the broker route"):
 			return false
 	elif not await _action("ch2_ghost_encounter", ["ghost_confront"], ["comm_frequency"]):
 		return false
@@ -820,7 +835,7 @@ func _chapter_three(ending_id: String) -> bool:
 		if not _check(memory_text.contains("生活紀錄") == (scan_expansion and not alternate_scans) and memory_text.contains("密封信") == (scan_expansion and alternate_scans), "C must show only the chosen continuity outcome"):
 			return false
 	if ending_id == "ending_a_justice":
-		var accountable := p1_accountable or expected_route == "corporate" or intrusive_trade
+		var accountable := p1_accountable or expected_route == "corporate" or intrusive_trade or reverse_chip_deal
 		var variant := "accountable" if accountable else "joint"
 		if not _check(gm.decisions.public_ending_variant == variant, "Public ending variant was not saved"):
 			return false
@@ -834,11 +849,15 @@ func _chapter_three(ending_id: String) -> bool:
 	if not await _move("office_epilogue"):
 		return false
 	var expected_epilogues := {
-		"ending_a_justice": ["記者", "那通電話之後", "那段錄音我聽過了"],
-		"ending_b_grey_deal": ["照護費已經到了", "那時候你可以告訴我", "我睡了一整天"],
-		"ending_c_memory_rebirth": ["我叫林美玲", "每隔十分鐘", "那晚太亂了"]
+		"ending_a_justice": ["記者", "那段錄音我聽過了"],
+		"ending_b_grey_deal": ["照護費已經到了", "我睡了一整天"],
+		"ending_c_memory_rebirth": ["我叫林美玲", "那晚太亂了"]
 	}
 	var family_text := "\n".join(last_dialogue_text)
+	var call_lines := {"candid": "那通電話之後", "guarded": "那時候你可以告訴我", "none": "每隔十分鐘"}
+	for call in call_lines:
+		if not _check((call_lines[call] in family_text) == (gm.decisions.family_update_choice == call), "Only the actual family call can be recalled: " + call):
+			return false
 	if not _check(("那格白光" in family_text) == gm.get_dialogue_flag("birthday_light_discussed"), "Family only recalls the conversation the player had"):
 		return false
 	for expected_line in expected_epilogues[ending_id]:

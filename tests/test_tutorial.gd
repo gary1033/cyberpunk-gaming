@@ -19,14 +19,18 @@ func _run() -> void:
 	_check(gm.current_state == gm.GameState.PAUSED, "Guide pauses world")
 	current_scene._augmented_vision.toggle()
 	_check(not gm.eagle_eye_active, "Guide blocks eagle-eye input")
+	var folder := "res://docs/verification/local/tutorial"
+	var render_check := "--render-check" in OS.get_cmdline_user_args()
+	if render_check:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	for index in range(5):
 		_check(guide.page == index, "Page navigation")
-		if "--render-check" in OS.get_cmdline_user_args():
+		if render_check:
 			root.size = Vector2i(854, 480)
 			await process_frame
 			await process_frame
 			RenderingServer.force_draw(false)
-			root.get_texture().get_image().save_png("res://docs/verification/V0.6/tutorial_%d.png" % index)
+			root.get_texture().get_image().save_png(folder.path_join("tutorial_%d.png" % index))
 		if index < 4:
 			guide._choose("下一頁")
 	guide._choose("完成教學")

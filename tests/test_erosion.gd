@@ -100,7 +100,9 @@ func _action(dialogue_id: String, choices: Array = [], expected_evidence: Array 
 			await process_frame
 			await process_frame
 			RenderingServer.force_draw(false)
-			root.get_texture().get_image().save_png("res://docs/verification/V0.7/erosion-journal.png")
+			var folder := "res://docs/verification/local/erosion"
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+			root.get_texture().get_image().save_png(folder.path_join("erosion-journal.png"))
 			current_scene.get_node("ScanJournal").queue_free()
 			await process_frame
 		return await super._action("ch3_erosion_contact", ["allow" if allow_contact else "refuse"])
