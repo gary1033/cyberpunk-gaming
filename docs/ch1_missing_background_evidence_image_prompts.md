@@ -1,42 +1,22 @@
 ---
-title: NEON MEMORIES 第一章缺乏背景、證據與畫面圖片生成提示詞
+title: NEON MEMORIES 第一章背景、證據與演出重製提示詞
 created: 2026-04-28
-updated: 2026-04-28
+updated: 2026-12-14
 tags:
   - project/NEON-MEMORIES
   - chapter/1
   - asset-prompts
   - image-generation
-status: prompt-ready
+status: reference
 ---
 
-# NEON MEMORIES 第一章缺乏背景、證據與畫面圖片生成提示詞
+# NEON MEMORIES 第一章背景、證據與演出重製提示詞
 
-## 使用原則
+## 使用範圍
 
-- 本檔只整理第一章目前缺乏或仍使用通用 placeholder 的背景圖、證據 icon、劇情 CG 與 UI/畫面變體。
-- 目前第一章擴章已可玩，但 `old_city_police_outpost`、`dr_chen_clinic`、`abyss_bar_backroom` 仍是 story action，不是獨立地圖；若要升級為可切換場景，需要先生成背景，再新增 scene 與 SceneManager 路徑。
-- 新增圖片時保留原始生成圖於 `assets/generated/...`，再複製到 runtime target path。
-- 所有場景與 CG 為不透明 PNG；證據 icon 為透明 PNG。
-- 視覺風格統一：寫實心理驚悚、賽博龐克黑色偵探、雨夜霓虹、低飽和暗部、青色/洋紅 UI 光、避免卡通感與過度乾淨的科幻棚拍。
+原先列為優先補齊的 13 張圖都已有檔案。舊城警署前哨、陳醫師診所與深淵酒吧後室也已在[場景管理器](../scripts/core/scene_manager.gd)註冊為獨立地點。下方保留製作時的提示詞，實際檔名與來源請核對[素材清單](../assets/asset_manifest.json)。
 
-## P0 缺口總覽
-
-| 類型 | ID / 檔名 | 目前狀態 | 用途 |
-|---|---|---|---|
-| 場景背景 | `old_city_police_outpost.png` | 缺圖，現在掛在東區街道 action | 舊城警署前哨、警方拒絕立案 |
-| 場景背景 | `dr_chen_clinic.png` | 缺圖，現在掛在東區街道 action | Dr. 陳診所、義眼後門警告 |
-| 場景背景 | `abyss_bar_backroom.png` | 缺圖，現在掛在深淵酒吧 action | 包廂紀錄、遮罩客戶 |
-| 場景變體 | `east_district_street_camera_gap_variant.png` | 缺圖 | 東區監控空窗、街道系統壓迫 |
-| 場景變體 | `hao_ran_workshop_three_evidence_variant.png` | 缺圖 | 第一章三證據終局推理 |
-| 證據 icon | `eleven_pm_call_log.png` | 使用 `recording.png` | 十一點未接來電紀錄 |
-| 證據 icon | `rejected_missing_person_report.png` | 使用 `report.png` | 被退回的失蹤通報 |
-| 證據 icon | `street_camera_gap.png` | 使用 `log.png` | 東區監控空窗 |
-| 證據 icon | `masked_client_receipt.png` | 使用 `receipt.png` | 遮罩客戶包廂紀錄 |
-| 證據 icon | `clinic_eye_warning_log.png` | 使用 `schedule.png` | Dr. 陳義眼警告紀錄 |
-| 證據 icon | `black_market_entry_hint.png` | 使用 `symbol.png` | 第二章雙線入口提示 |
-| 劇情 CG | `cg_ch1_snake_trade_choice.png` | 缺圖 | 蛇女資料晶片交易選擇 |
-| 劇情 CG | `cg_ch1_three_evidence_inference.png` | 缺圖 | 家庭備份、義眼握手、黑市入口交會 |
+場景變體即使有檔案，也需要確認程式會在何時載入。重製時保留原稿和正式來源，物證圖示要有透明背景。
 
 ## 場景背景 Prompts
 
@@ -385,42 +365,6 @@ no graphic surgery, no detached eyeball, no cartoon, no bright clean hospital, n
 
 - 驗收標準：重點是「義眼既是鑰匙也是後門」；Dr. 陳可不入鏡，但診所與警告必須清楚。
 
-## 接入建議
+## 核對方式
 
-1. 先生成 P0 證據 icon，替換 `EvidenceData` 目前使用的通用 icon：
-   - `eleven_pm_call_log`
-   - `rejected_missing_person_report`
-   - `street_camera_gap`
-   - `masked_client_receipt`
-   - `clinic_eye_warning_log`
-   - `black_market_entry_hint`
-2. 再生成三個可升級成獨立地圖的背景：
-   - `old_city_police_outpost`
-   - `dr_chen_clinic`
-   - `abyss_bar_backroom`
-3. 最後生成章節演出 CG：
-   - 蛇女交易
-   - 三證據推論
-   - 警署退案
-   - 監控空窗
-   - Dr. 陳警告
-4. 若新增獨立地圖，需同步：
-   - `scripts/core/scene_manager.gd`
-   - `scripts/data/case_data.gd`
-   - `scenes/locations/chapter1/*.tscn`
-   - `tests/test_data_integrity.py`
-   - Obsidian 進度檔
-
-## 驗收命令
-
-```powershell
-python tests\test_data_integrity.py
-python tests\test_story_progression.py --score --details
-python tests\test_eagle_eye_presentation.py --score
-```
-
-Godot CLI 若可用，再補：
-
-```powershell
-godot --headless --path . --quit
-```
+重製前查[素材索引](generated_asset_prompt_status.md)，再依[第一章路線圖](chapter-one-routes.html)確認實際使用地點和條件。

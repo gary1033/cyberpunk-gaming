@@ -36,7 +36,7 @@
 - 七條新遊戲通關包含 A1／A2、B 兩種照護、C 三種記憶處理；實際覆蓋醫療／市場兩線與雙向換路，保留原件、救援與結局門檻。這不是未來規劃的 12 組第三章交叉矩陣窮舉。
 - 鷹眼與分流執行期檢查：83 項；涵蓋新舊存檔、取消、完成後禁止換路、掃描費用與重試。
 - 素材稽核：147 項、0 路徑或雜湊錯誤。既有四個可選音效缺檔仍列為已知缺口，不影響本批路線。
-- 桌面與兩種手機尺寸 GPU 版面：1,248 項通過，無引擎錯誤；實際 GPU A2 通關 239 步，走過兩張新地圖與雙向換路。見 layout.log、visual_playthrough.log 與 playthrough/route.json；截圖保存在同資料夾。
+- 桌面與兩種手機尺寸 GPU 版面：1,248 項通過，無引擎錯誤；實際 GPU A2 通關 239 步，走過兩張新地圖與雙向換路。保留了[版面日誌](verification/chapter_branches_2026_09_09/layout.log)、[通關日誌](verification/chapter_branches_2026_09_09/visual_playthrough.log)及[操作步驟](verification/chapter_branches_2026_09_09/playthrough/route.json)，舊截圖已移除。
 
 ## 下一批
 
