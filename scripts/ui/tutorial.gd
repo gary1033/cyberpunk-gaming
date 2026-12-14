@@ -31,6 +31,7 @@ static func add_context_hint(parent: VBoxContainer, topic: String, message: Stri
 	box.add_child(label)
 	var dismiss := Button.new()
 	dismiss.text = "知道了"
+	dismiss.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dismiss.custom_minimum_size.y = 44
 	dismiss.pressed.connect(box.queue_free)
 	box.add_child(dismiss)
@@ -111,6 +112,12 @@ func _draw_page() -> void:
 	scroll.add_child(column)
 	var label := Label.new()
 	label.text = "新手教學 %d / %d｜%s\n\n%s" % [page + 1, PAGES.size(), PAGES[page][0], PAGES[page][1]] if scan_action.is_empty() else "掃描會留下代價\n\n%s\n\n本次消耗 %d 能量，侵蝕增加 3。這是本周目剩下 %d 次中的一次，休整只補行動力。掃描結果仍需其他來源核對。\n\n確認前可以返回，保留額度。" % [scan_action.title, int(scan_action.get("scan_cost", 20)), GameManager.remaining_scans()]
+	if scan_action.has("scan_preview"):
+		var preview := preload("res://scripts/ui/clue_marker.gd").make_preview(scan_action.scan_visual, clampf(get_viewport().get_visible_rect().size.y * 0.28, 90, 240))
+		column.add_child(preview)
+		var left := GameManager.remaining_scans()
+		var cost := "首次讀取用 1 次（20 能量），侵蝕 +3。全案還剩 %d 次。回看免費。" % left if left > 0 else "鷹眼次數已用完。觀察免費，仍能進行一般調查和紙本交接。"
+		label.text = "%s\n%s\n\n%s" % [scan_action.title, scan_action.scan_preview, cost]
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", 24 + int(SaveManager.reading_settings.font_step) * 2)
 	column.add_child(label)
@@ -120,7 +127,7 @@ func _draw_page() -> void:
 		button.text = caption
 		button.custom_minimum_size.y = 48
 		button.add_theme_font_size_override("font_size", 22)
-		button.disabled = caption == "上一頁" and page == 0
+		button.disabled = (caption == "上一頁" and page == 0) or (caption == "開始掃描" and GameManager.remaining_scans() == 0)
 		button.pressed.connect(_choose.bind(caption))
 		layout.add_child(button)
 

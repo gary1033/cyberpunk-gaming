@@ -202,22 +202,10 @@ func _on_scene_transition_failed(_scene_name: String) -> void:
 	subtitle_label.text = "無法開啟場景，請重試。"
 
 func _on_controls() -> void:
-	var popup_layer := CanvasLayer.new()
+	var popup_layer := _create_popup_layer()
 	popup_layer.name = "ControlsPopup"
-	popup_layer.layer = 95
-	_configure_dismissible_popup(popup_layer)
-	var dimmer := ColorRect.new()
-	dimmer.color = Color(0, 0, 0, 0.7)
-	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	popup_layer.add_child(dimmer)
-	var panel := PanelContainer.new()
+	var panel := _create_popup_panel(0.98)
 	panel.name = "ControlsPanel"
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.05, 0.15, 0.98)
-	style.border_color = Color(0.0, 0.7, 0.7)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	panel.add_theme_stylebox_override("panel", style)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 20)
@@ -329,8 +317,25 @@ func _add_control_row(parent: VBoxContainer, action: String, key: String) -> voi
 	row.vertical = parent.size.x < 500.0
 	parent.resized.connect(func(): row.vertical = parent.size.x < 500.0)
 
-func _configure_dismissible_popup(popup_layer: CanvasLayer) -> void:
+func _create_popup_layer() -> CanvasLayer:
+	var popup_layer := CanvasLayer.new()
+	popup_layer.layer = 95
 	popup_layer.add_to_group("dismissible_popup")
+	var dimmer := ColorRect.new()
+	dimmer.color = Color(0, 0, 0, 0.7)
+	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	popup_layer.add_child(dimmer)
+	return popup_layer
+
+func _create_popup_panel(opacity: float) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.05, 0.15, opacity)
+	style.border_color = Color(0.0, 0.7, 0.7)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
 
 func _add_centered_popup_panel(popup_layer: CanvasLayer, panel: Control) -> void:
 	var center := CenterContainer.new()
@@ -339,22 +344,8 @@ func _add_centered_popup_panel(popup_layer: CanvasLayer, panel: Control) -> void
 	popup_layer.add_child(center)
 
 func _on_settings() -> void:
-	var popup_layer := CanvasLayer.new()
-	popup_layer.layer = 95
-	_configure_dismissible_popup(popup_layer)
-
-	var dimmer := ColorRect.new()
-	dimmer.color = Color(0, 0, 0, 0.7)
-	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	popup_layer.add_child(dimmer)
-
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.05, 0.15, 0.95)
-	style.border_color = Color(0.0, 0.7, 0.7)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	panel.add_theme_stylebox_override("panel", style)
+	var popup_layer := _create_popup_layer()
+	var panel := _create_popup_panel(0.95)
 	var viewport_size := get_viewport().get_visible_rect().size
 	panel.custom_minimum_size = Vector2(minf(660.0, viewport_size.x * 0.9), 0)
 

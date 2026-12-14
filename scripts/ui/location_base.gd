@@ -20,7 +20,6 @@ const MEI_LING_EAGLE_EYE_VARIANT := "res://assets/sprites/locations/mei_ling_apa
 const MEI_LING_FAMILY_MEMORY_VARIANT := "res://assets/sprites/locations/mei_ling_apartment_family_memory_variant.png"
 const FAMILY_MEMORY_FRAGMENT_SFX := "res://assets/audio/sfx/family_memory_fragment.ogg"
 const BROKEN_PLAYER_SCAN_SFX := "res://assets/audio/sfx/broken_player_scan.ogg"
-const STORY_CG_DIR := "res://assets/sprites/cg"
 const EAGLE_EYE_ANOMALY_ACTIONS := {
 	"review_family_memory_clip": true,
 	"inspect_original_backup_album": true,
@@ -58,12 +57,18 @@ func _ready() -> void:
 	_setup_background()
 	_setup_ui()
 	_setup_augmented_vision()
+	get_viewport().size_changed.connect(_fit_hud)
+	_fit_hud()
 	_setup_scan_markers()
 	_trigger_initial_dialogue()
 	if location_id == "detective_office" and GameManager.current_chapter == 1 and GameManager.get_dialogue_flag("onboarding_v09") and not GameManager.get_dialogue_flag("tutorial_dismissed"):
 		add_child(load("res://scripts/ui/tutorial.gd").new())
 
+var _chapter_two_search_hint := ""
+
 func _setup_scan_markers() -> void:
+	if GameManager.current_chapter == 2:
+		_chapter_two_search_hint = CaseDataScript.get_chapter_data(2).locations.get(location_id, {}).get("search_hint", "")
 	if _base_background_texture == null:
 		set_process(false)
 		return
@@ -107,6 +112,34 @@ func _setup_scan_markers() -> void:
 		_scan_markers.append(marker)
 	add_child(layer)
 	_augmented_vision.aim_changed.connect(_refresh_scan_markers)
+	if _scan_markers.size() == 1 and _scan_markers[0] is ClueMarker:
+		get_viewport().size_changed.connect(_frame_physical_clue)
+		_frame_physical_clue()
+
+func _covered_background_size(view_size: Vector2) -> Vector2:
+	var source_size := _base_background_texture.get_size()
+	return source_size * maxf(view_size.x / source_size.x, view_size.y / source_size.y)
+
+func _frame_physical_clue() -> void:
+	# On narrow screens shift the whole crop, never the prop alone.
+	var viewport_size := get_viewport_rect().size
+	var covered := _covered_background_size(viewport_size)
+	var point: Array = _scan_markers[0].get_meta("action").scan_position
+	var target := Vector2(point[0], point[1]) * covered
+	var margin := Vector2(112, 100).min(viewport_size * 0.25)
+	var centered := (viewport_size - covered) * 0.5
+	var offset := (target + centered).clamp(margin, viewport_size - margin) - target
+	offset = offset.clamp(viewport_size - covered, Vector2.ZERO)
+	for background in [_background_texture_rect, _lens_background]:
+		if not background:
+			continue
+		if offset.is_equal_approx(centered):
+			# Let KEEP_ASPECT_COVERED handle fractional overscan at e.g. 854 × 480.
+			background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		else:
+			background.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			background.size = covered
+			background.position = offset
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(_status_button):
@@ -120,19 +153,25 @@ func _process(_delta: float) -> void:
 	_refresh_scan_markers()
 
 func _refresh_scan_markers() -> void:
-	var available := _get_available_story_actions()
 	var viewport_size := get_viewport_rect().size
 	var scan_count := 0
-	for action in available:
-		if action.has("scan_position"):
+	var search_hint := ""
+	for marker in _scan_markers:
+		if GameManager.is_story_action_available(marker.get_meta("action")):
 			scan_count += 1
+			if GameManager.current_chapter == 2:
+				search_hint = _chapter_two_search_hint
 	var unobstructed := GameManager.current_state == GameManager.GameState.PLAYING and not SceneManager.is_transitioning() and get_tree().get_first_node_in_group("reading_panel") == null and get_node_or_null("StoryActions") == null and get_node_or_null("LocationMap") == null and get_node_or_null("PauseMenu") == null
 	if is_instance_valid(_scan_status):
 		_scan_status.size.x = minf(600.0, viewport_size.x - 48.0)
 		_scan_status.position.y = 184 if viewport_size.x < 900 else 124
 		_scan_status.visible = unobstructed and (GameManager.eagle_eye_active or (scan_count > 0 and TutorialScript.needs_hint("scan_controls")))
 		if GameManager.eagle_eye_active:
-			_scan_status.text = "移動滑鼠或拖曳鏡片，掃過可疑物件。觀察免費。" if scan_count > 0 else "這裡目前沒有可掃描的物件。"
+			_scan_status.text = "移動滑鼠或拖曳鏡片，讓中央小圈掃過可疑物件。觀察免費。" if scan_count > 0 else "這裡目前沒有可掃描的物件。"
+			if not search_hint.is_empty():
+				_scan_status.text = search_hint + "。中央小圈掃過時外框會變色。"
+			if location_id == "mei_ling_apartment" and not GameManager.get_dialogue_flag("located_scan_broken_memory_player"):
+				_scan_status.text = "往右邊的臥室找。中央小圈掃到線索時，外框會變色。"
 			if scan_count > 0 and location_id != "mei_ling_apartment":
 				GameManager.set_dialogue_flag("guide_seen_scan_controls")
 		else:
@@ -142,14 +181,13 @@ func _refresh_scan_markers() -> void:
 	var aperture_contact := false
 	for marker in _scan_markers:
 		var action: Dictionary = marker.get_meta("action")
-		if not GameManager.eagle_eye_active or not unobstructed or action not in available:
+		if not GameManager.eagle_eye_active or not unobstructed or not GameManager.is_story_action_available(action):
 			marker.hide()
 			continue
 		var point := Vector2(action.scan_position[0], action.scan_position[1])
-		# Match the background's aspect-cover transform, including narrow windows.
-		var source_size := _base_background_texture.get_size()
-		var scale_factor := maxf(viewport_size.x / source_size.x, viewport_size.y / source_size.y)
-		marker.position = point * source_size * scale_factor + (viewport_size - source_size * scale_factor) * 0.5 - marker.size * 0.5
+		var frame := _background_texture_rect.get_rect()
+		var covered := _covered_background_size(frame.size)
+		marker.position = frame.get_center() + (point - Vector2(0.5, 0.5)) * covered - marker.size * 0.5
 		if not marker is ClueMarker:
 			marker.text = "檢視訊號"
 		marker.position.x = clampf(marker.position.x, 12.0, maxf(12.0, viewport_size.x - marker.size.x - 12.0))
@@ -167,6 +205,15 @@ func _refresh_scan_markers() -> void:
 			marker.set_caption_focus(1.0 - smoothstep(20.0, _augmented_vision.APERTURE_RADIUS, distance))
 		if focused:
 			has_visible_clue = true
+			if marker is ClueMarker:
+				if not action.has("scan_flag"):
+					_scan_status.text = "已對準。點一下檢查實物，免費。"
+				elif GameManager.get_dialogue_flag(action.scan_flag):
+					_scan_status.text = "已讀取。點一下免費回看。"
+				elif GameManager.remaining_scans() > 0:
+					_scan_status.text = "首次讀取會用掉 1 次，侵蝕 +3。還剩 %d 次。" % GameManager.remaining_scans()
+				else:
+					_scan_status.text = "本周目已無讀取次數。一般調查仍可繼續。"
 			var seen_flag := "located_" + str(action.id)
 			if not GameManager.get_dialogue_flag(seen_flag):
 				GameManager.set_dialogue_flag(seen_flag)
@@ -384,11 +431,7 @@ func _setup_toolbar(ui_layer: CanvasLayer) -> void:
 	toolbar.add_child(board_btn)
 
 	if InputManager.is_mobile:
-		var HotspotScript: GDScript = load("res://scripts/gameplay/hotspot.gd")
-		var hint_btn := _create_toolbar_button("提示", Color(0.5, 0.9, 0.5), func():
-			HotspotScript.pulse_all_hotspots(get_tree())
-			_hint_scan_markers()
-		)
+		var hint_btn := _create_toolbar_button("提示", Color(0.5, 0.9, 0.5), Callable(self, "_hint_scan_markers"))
 		toolbar.add_child(hint_btn)
 
 	var menu_btn := _create_toolbar_button("選單", Color(0.5, 0.5, 0.5), Callable(self, "_show_pause_menu"))
@@ -402,6 +445,63 @@ func _setup_toolbar(ui_layer: CanvasLayer) -> void:
 	toolbar.add_child(menu_btn)
 
 	ui_layer.add_child(toolbar)
+
+func _fit_hud() -> void:
+	var width := get_viewport_rect().size.x
+	var compact := width < 730
+	var toolbar: HBoxContainer = get_node("UILayer/Toolbar")
+	toolbar.add_theme_constant_override("separation", 3 if compact else 20)
+	for child in toolbar.get_children():
+		child.custom_minimum_size.x = 52 if compact else 80
+		child.add_theme_font_size_override("font_size", 15 if compact else 16)
+		child.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact and not get_node("UILayer/DialogueSystem").visible else Control.SIZE_FILL
+	if compact:
+		_ap_widget.custom_minimum_size = Vector2.ZERO
+		_ap_widget.offset_left = -width + 12
+		_ap_widget.offset_right = -12
+		_ap_widget.offset_top = 50
+		_ap_widget.offset_bottom = 124
+		_ap_label.offset_top = -6
+		_ap_label.add_theme_font_size_override("font_size", 15)
+		_augmented_vision.energy_bar.offset_left = -width + 12
+		_augmented_vision.energy_bar.offset_right = -12
+		_augmented_vision.energy_bar.offset_top = 84
+		_augmented_vision.energy_bar.offset_bottom = 138
+		_augmented_vision.scan_label.offset_right = width - 12
+		_augmented_vision.scan_label.offset_top = 52
+		_augmented_vision.scan_label.offset_bottom = 80
+		_status_notice.offset_top = 130
+	else:
+		_ap_widget.custom_minimum_size = HUD_ENERGY_BAR_RECT.size
+		for widget in [_ap_widget, _augmented_vision.energy_bar]:
+			widget.offset_left = HUD_ENERGY_BAR_RECT.position.x
+			widget.offset_right = HUD_ENERGY_BAR_RECT.end.x
+			widget.offset_top = HUD_ENERGY_BAR_RECT.position.y
+			widget.offset_bottom = HUD_ENERGY_BAR_RECT.end.y
+		_ap_label.offset_top = 8
+		_ap_label.add_theme_font_size_override("font_size", 18)
+		_augmented_vision.scan_label.offset_right = minf(420, width - 542)
+		_augmented_vision.scan_label.offset_top = 58
+		_augmented_vision.scan_label.offset_bottom = 88
+		_status_notice.offset_top = 52
+	_status_button.text = "凱的狀態" if InputManager.is_mobile else "凱的狀態（C）"
+	_status_button.offset_left = -140 if compact else -190
+	_status_button.offset_top = 138 if compact else 130
+	_status_button.offset_bottom = _status_button.offset_top + 44
+
+func _fit_dialogue_toolbar() -> void:
+	if not is_inside_tree() or not is_node_ready():
+		return
+	var toolbar: HBoxContainer = get_node("UILayer/Toolbar")
+	var reading: bool = get_node("UILayer/DialogueSystem").visible
+	toolbar.set_anchors_preset(Control.PRESET_TOP_WIDE if reading else Control.PRESET_BOTTOM_WIDE)
+	toolbar.offset_top = 12 if reading else -56
+	toolbar.offset_bottom = 60 if reading else 0
+	toolbar.offset_right = -16 if reading else 0
+	toolbar.alignment = BoxContainer.ALIGNMENT_END if reading else BoxContainer.ALIGNMENT_CENTER
+	for child in toolbar.get_children():
+		child.visible = not reading or child.name == "PauseButton"
+	_fit_hud()
 
 func _create_toolbar_button(text: String, color: Color, callback: Callable) -> Button:
 	var button := Button.new()
@@ -451,17 +551,6 @@ func _setup_dialogue_system(ui_layer: CanvasLayer) -> void:
 	portrait_left.z_index = 2
 	portrait_left.visible = false
 	dialogue_frame_root.add_child(portrait_left)
-
-	var portrait_right := TextureRect.new()
-	portrait_right.name = "PortraitRight"
-	_apply_source_rect(portrait_right, DIALOGUE_PORTRAIT_RECT, dialogue_frame_scale)
-	portrait_right.custom_minimum_size = DIALOGUE_PORTRAIT_RECT.size * dialogue_frame_scale
-	portrait_right.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait_right.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait_right.clip_contents = true
-	portrait_right.z_index = 2
-	portrait_right.visible = false
-	dialogue_frame_root.add_child(portrait_right)
 
 	var name_label := Label.new()
 	name_label.name = "NameLabel"
@@ -533,6 +622,8 @@ func _setup_dialogue_system(ui_layer: CanvasLayer) -> void:
 	dialogue_frame_root.add_child(dialogue_panel)
 
 	ui_layer.add_child(dialogue_system)
+	ui_layer.move_child(ui_layer.get_node("Toolbar"), -1)
+	dialogue_system.visibility_changed.connect(_fit_dialogue_toolbar)
 	dialogue_system.player_signal_returned.connect(func(): _trigger_eagle_eye_anomaly({"id": "scan_broken_memory_player"}))
 
 func _update_ap_label(remaining: int) -> void:
@@ -598,23 +689,14 @@ func _trigger_initial_dialogue() -> void:
 func _get_location_story_actions() -> Array:
 	var chapter_data: Dictionary = CaseDataScript.get_chapter_data(GameManager.current_chapter)
 	var loc_data: Dictionary = chapter_data.get("locations", {}).get(location_id, {})
-	return loc_data.get("story_actions", [])
+	var actions: Array = loc_data.get("story_actions", [])
+	for action in actions:
+		if action.has("review_title") and GameManager.is_investigation_review(action):
+			action.title = action.review_title
+	return actions
 
 func _get_available_story_actions() -> Array:
-	var available: Array = []
-	for action in _get_location_story_actions():
-		var action_data: Dictionary = action
-		var hide_after_flag: String = action_data.get("hide_after_flag", "")
-		if hide_after_flag != "" and GameManager.get_dialogue_flag(hide_after_flag):
-			continue
-
-		if not GameManager.meets_story_conditions(action_data):
-			continue
-		if action_data.get("use_calculated_ending", false) and GameManager.calculate_ending() == "":
-			continue
-
-		available.append(action_data)
-	return available
+	return _get_location_story_actions().filter(GameManager.is_story_action_available)
 
 func _create_popup_layer(dim_alpha: float) -> CanvasLayer:
 	var popup_layer := CanvasLayer.new()
@@ -629,33 +711,33 @@ func _create_popup_layer(dim_alpha: float) -> CanvasLayer:
 
 func _create_popup_content(popup_layer: CanvasLayer, min_width: float, border_color: Color, title_text: String, title_color: Color, native_panel := false) -> VBoxContainer:
 	var panel := PanelContainer.new()
+	var navigation := popup_layer.name in ["LocationMap", "StoryActions"]
 	if native_panel:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color("101c2b")
+		style.bg_color = Color("0b1523fa")
 		style.border_color = border_color
 		style.set_border_width_all(1)
+		style.border_width_top = 3
 		style.set_corner_radius_all(10)
+		style.shadow_color = Color(0, 0, 0, 0.42)
+		style.shadow_size = 12
 		panel.add_theme_stylebox_override("panel", style)
 	else:
 		panel.add_theme_stylebox_override("panel", _create_generated_panel_style("popup_panel", Color(0.05, 0.05, 0.15, 0.95), border_color, 20))
-	var viewport_size := get_viewport_rect().size
-	panel.custom_minimum_size = Vector2(minf(maxf(min_width, 480.0), viewport_size.x - 48.0), 0)
-
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 24 if native_panel else 40)
 	margin.add_theme_constant_override("margin_right", 24 if native_panel else 40)
-	margin.add_theme_constant_override("margin_top", 24 if native_panel else 40)
+	margin.add_theme_constant_override("margin_top", 68 if navigation else (24 if native_panel else 40))
 	margin.add_theme_constant_override("margin_bottom", 24 if native_panel else 40)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
+	vbox.add_theme_constant_override("separation", 8 if navigation else 12)
 
 	var title := Label.new()
 	title.text = title_text
 	title.add_theme_color_override("font_color", title_color)
 	title.add_theme_font_size_override("font_size", 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(title)
 
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -664,31 +746,74 @@ func _create_popup_content(popup_layer: CanvasLayer, min_width: float, border_co
 	scroll.add_child(vbox)
 	margin.add_child(scroll)
 	panel.add_child(margin)
+	if navigation:
+		# The close control stays reachable even on the longest handoff.
+		var header := HBoxContainer.new()
+		header.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		header.add_theme_constant_override("separation", 18)
+		header.add_child(Control.new())
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		title.clip_text = true
+		header.add_child(title)
+		var dismiss := _create_popup_button("返回", Color("b8cbd7"), popup_layer.queue_free)
+		dismiss.custom_minimum_size = Vector2(80, 50)
+		header.add_child(dismiss)
+		header.add_child(Control.new())
+		panel.add_child(header)
+	else:
+		vbox.add_child(title)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.add_child(panel)
 	popup_layer.add_child(center)
-	vbox.minimum_size_changed.connect(func():
-		panel.custom_minimum_size.y = minf(vbox.get_combined_minimum_size().y + 120.0, viewport_size.y - 48.0)
-	)
+	var fit := func():
+		var bounds := center.size - Vector2(40, 36)
+		var chrome := 98.0 if navigation else (56.0 if native_panel else 120.0)
+		panel.custom_minimum_size = Vector2(minf(maxf(min_width, 480), bounds.x), minf(vbox.get_combined_minimum_size().y + chrome, bounds.y))
+	vbox.minimum_size_changed.connect(fit)
+	center.resized.connect(fit)
+	fit.call()
 
 	return vbox
 
 func _create_popup_button(text: String, color: Color, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.custom_minimum_size = Vector2(0, 48)
 	button.add_theme_color_override("font_color", color)
+	button.add_theme_color_override("font_hover_color", Color("f6fffb"))
+	button.add_theme_font_size_override("font_size", 18)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("142538")
+	style.set_corner_radius_all(5)
+	style.set_content_margin_all(8)
+	button.add_theme_stylebox_override("normal", style)
+	var highlighted: StyleBoxFlat = style.duplicate()
+	highlighted.bg_color = Color("1d3d50")
+	highlighted.border_color = color
+	highlighted.set_border_width_all(1)
+	button.add_theme_stylebox_override("hover", highlighted)
+	button.add_theme_stylebox_override("focus", highlighted)
 	button.pressed.connect(callback)
 	return button
 
-func _can_list_investigation(action: Dictionary) -> bool:
-	if not action.has("scan_position") or GameManager.get_dialogue_flag("located_" + str(action.id)):
-		return true
-	# Older saves recorded completed readings but did not track finding the object.
-	if action.has("scan_flag"):
-		return GameManager.get_dialogue_flag(action.scan_flag)
-	return action.id == "scan_broken_memory_player" and GameManager.has_evidence("broken_memory_player")
+func _section(vbox: VBoxContainer, heading: String, color := Color("8dc4d0")) -> void:
+	var label := Label.new()
+	label.text = heading
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", color)
+	vbox.add_child(label)
+
+func _chapter_two_section(action: Dictionary) -> String:
+	match action.get("dialogue", ""):
+		"ch2_branch_direction", "ch2_verify_zhengtek_memo", "ch2_conclude_investigation", "ch2_referral_priority", "ch2_referral_reassigned", "ch2_manual_referral", "ch2_auction_access", "ch2_auction_priority", "ch2_manual_market":
+			return "交接與主線"
+		"ch2_snake_reply", "ch2_custody_contact", "ch2_family_update", "ch2_ajie_shift", "ch2_chen_offer", "ch2_offline_test", "ch2_ghost_followup":
+			return "來電與口信"
+	return "物證追問" if action.get("follow_up", false) else "現場調查"
 
 func _show_story_actions(message: String = "") -> void:
 	if SceneManager.is_transitioning() or GameManager.current_state != GameManager.GameState.PLAYING:
@@ -696,11 +821,12 @@ func _show_story_actions(message: String = "") -> void:
 	var existing := get_node_or_null("StoryActions")
 	if existing != null and not existing.is_queued_for_deletion():
 		return
-	var actions := _get_available_story_actions().filter(_can_list_investigation)
+	var available := _get_available_story_actions()
+	var actions := available.filter(GameManager.can_list_investigation)
 
 	var popup_layer := _create_popup_layer(0.6)
 	popup_layer.name = "StoryActions"
-	var vbox := _create_popup_content(popup_layer, 320.0, Color(1.0, 0.0, 0.6), "調查", Color(1.0, 0.0, 0.6))
+	var vbox := _create_popup_content(popup_layer, 606, Color("ce568b"), "調查　" + location_name, Color("ff96b9"), true)
 	var branch_hint := GameManager.get_chapter_branch_hint()
 	if not branch_hint.is_empty():
 		var route_label := Label.new()
@@ -714,24 +840,54 @@ func _show_story_actions(message: String = "") -> void:
 		notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(notice)
 
-	if actions.is_empty():
+	if available.size() > actions.size():
+		var search := _create_popup_button("返回現場，用鷹眼搜尋   ·   觀察免費", Color("8af5e0"), func():
+			popup_layer.queue_free()
+			if not GameManager.eagle_eye_active:
+				_toggle_eagle_eye()
+		)
+		vbox.add_child(search)
+	if GameManager.current_chapter == 1 and GameManager.has_evidence("clinic_eye_warning_log") and GameManager.has_evidence("masked_client_receipt") and not GameManager.get_dialogue_flag("deduced_ch1_three_evidence_gate"):
+		vbox.add_child(_create_popup_button("開啟證據板   ·   配對免費", Color("8af5e0"), func():
+			popup_layer.queue_free()
+			_open_evidence_board()
+		))
+	if available.is_empty():
 		var empty_label := Label.new()
 		empty_label.text = "目前沒有新的調查行動"
 		empty_label.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
 		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vbox.add_child(empty_label)
 	else:
+		var groups := {"可追問": [], "現場調查": [], "鷹眼選讀": [], "免費回看": []}
+		if GameManager.current_chapter == 2:
+			groups = {"交接與主線": [], "現場調查": [], "來電與口信": [], "物證追問": [], "鷹眼選讀": [], "免費回看": []}
 		for action in actions:
-			var action_data: Dictionary = action
-			var title := str(action_data.get("title", "調查"))
-			if action_data.has("scan_flag"):
-				title += "（查看紀錄，不另收掃描成本）" if GameManager.get_dialogue_flag(action_data.scan_flag) else "（能量 %d／侵蝕 +3）" % int(action_data.scan_cost)
-			var btn := _create_popup_button(title, Color(0.0, 0.9, 0.9), func():
-				popup_layer.queue_free()
-				_request_story_action(action_data)
-			)
-			btn.add_theme_color_override("font_hover_color", Color(1.0, 0.0, 0.6))
-			vbox.add_child(btn)
+			if GameManager.is_investigation_review(action):
+				groups["免費回看"].append(action)
+			elif action.has("scan_flag"):
+				groups["鷹眼選讀"].append(action)
+			elif GameManager.current_chapter == 2:
+				groups[_chapter_two_section(action)].append(action)
+			elif action.get("follow_up", false):
+				groups["可追問"].append(action)
+			else:
+				groups["現場調查"].append(action)
+		for heading in groups:
+			if groups[heading].is_empty():
+				continue
+			var color := Color("f4cb83") if heading in ["可追問", "鷹眼選讀", "交接與主線", "物證追問"] else Color("8af5e0")
+			if heading == "免費回看":
+				color = Color("bacbdb")
+			_section(vbox, "%s   ·   %d" % [heading, groups[heading].size()], color)
+			for action_data: Dictionary in groups[heading]:
+				var title := str(action_data.get("title", "調查"))
+				if action_data.has("scan_flag") and not GameManager.get_dialogue_flag(action_data.scan_flag):
+					title += "（能量 %d／侵蝕 +3）" % int(action_data.scan_cost)
+				vbox.add_child(_create_popup_button(title, color, func():
+					popup_layer.queue_free()
+					_request_story_action(action_data)
+				))
 
 	var journal_btn := _create_popup_button("查看已保存的鷹眼紀錄", Color("edc66c"), func():
 		popup_layer.queue_free()
@@ -773,6 +929,8 @@ func _show_scan_journal() -> void:
 	var records := GameManager.get_saved_scene_scans()
 	for record in records:
 		var action: Dictionary = record.action
+		if action.has("scan_preview"):
+			content.add_child(ClueMarker.make_preview(action.scan_visual, 96))
 		var reading := Label.new()
 		reading.text = "第%d章・%s\n%s\n%s" % [record.chapter, record.location, action.get("record_title", action.title), action.scan_summary]
 		reading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -859,11 +1017,10 @@ func _finish_story_action(action_data: Dictionary) -> void:
 		return
 
 	# The player has stopped sweeping the scene to examine the object.
-	if GameManager.eagle_eye_active and action_data.get("scan_visual") in ["broken_memory_player", "east_grid_cabinet"]:
+	if GameManager.eagle_eye_active and ClueMarker.VISUALS.has(action_data.get("scan_visual", "")):
 		_augmented_vision._deactivate()
 	if action_data.get("id") != "scan_broken_memory_player":
 		_trigger_eagle_eye_anomaly(action_data)
-	_show_story_cg(action_data.get("story_cg", ""))
 
 	var dialogue_entries: Array = DialogueDataScript.get_dialogue(dialogue_id)
 	if dialogue_entries.is_empty():
@@ -874,7 +1031,10 @@ func _finish_story_action(action_data: Dictionary) -> void:
 		for ending_id in ending_titles:
 			var missing := GameManager.get_ending_requirements(ending_id)
 			var status_text: String = ending_titles[ending_id] + "："
-			status_text += "已準備就緒。" if missing.is_empty() else "尚需" + "、".join(missing) + "。"
+			if ending_id == "ending_a_justice" and GameManager.is_public_ending_closed():
+				status_text += missing[0] + "。"
+			else:
+				status_text += "已準備就緒。" if missing.is_empty() else "尚需" + "、".join(missing) + "。"
 			status_entries.append({"speaker": "narrator", "text": status_text})
 		status_entries.append_array(dialogue_entries)
 		dialogue_entries = status_entries
@@ -883,11 +1043,14 @@ func _finish_story_action(action_data: Dictionary) -> void:
 	if ds and ds.has_method("start_dialogue"):
 		if action_data.get("use_calculated_ending", false):
 			AudioManager.play_ending_music(dialogue_id)
-		ds.start_dialogue(dialogue_entries, dialogue_id if action_data.get("use_calculated_ending", false) else "")
+		var ending_id := dialogue_id if action_data.get("use_calculated_ending", false) else ""
+		ds.start_dialogue(dialogue_entries, ending_id, action_data.get("story_cg", ""))
 
 func _trigger_eagle_eye_anomaly(action_data: Dictionary) -> void:
 	var action_id: String = action_data.get("id", "")
 	if not EAGLE_EYE_ANOMALY_ACTIONS.has(action_id):
+		return
+	if action_data.has("review_after_flag") and GameManager.is_investigation_review(action_data):
 		return
 	if action_id == "review_family_memory_clip":
 		_show_family_memory_variant()
@@ -900,28 +1063,6 @@ func _trigger_eagle_eye_anomaly(action_data: Dictionary) -> void:
 func _play_optional_sfx(path: String) -> void:
 	if AudioManager and AudioManager.has_method("play_optional_sfx"):
 		AudioManager.play_optional_sfx(path)
-
-func _show_story_cg(cg_id: String) -> void:
-	if cg_id == "":
-		return
-	var texture := RuntimeAssetsScript.load_texture("%s/%s.png" % [STORY_CG_DIR, cg_id])
-	if texture == null:
-		return
-	var cg_layer := CanvasLayer.new()
-	cg_layer.layer = 5
-	cg_layer.name = "StoryCG_%s" % cg_id
-	var cg_view := TextureRect.new()
-	cg_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	cg_view.texture = texture
-	cg_view.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cg_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	cg_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cg_view.modulate = Color(1, 1, 1, 0.88)
-	cg_layer.add_child(cg_view)
-	add_child(cg_layer)
-	var tween := cg_layer.create_tween()
-	tween.tween_interval(4.0)
-	tween.tween_callback(cg_layer.queue_free)
 
 func _show_family_memory_variant() -> void:
 	if not _background_texture_rect or not _family_memory_background_texture:
@@ -938,9 +1079,7 @@ func _show_family_memory_variant() -> void:
 func _pending_follow_ups(location: Dictionary) -> PackedStringArray:
 	var titles := PackedStringArray()
 	for action in location.get("story_actions", []):
-		if not action.get("follow_up", false) or GameManager.get_dialogue_flag(action.hide_after_flag):
-			continue
-		if GameManager.meets_story_conditions(action):
+		if action.get("follow_up", false) and GameManager.is_story_action_available(action) and GameManager.can_list_investigation(action):
 			titles.append(action.title)
 	return titles
 
@@ -955,12 +1094,16 @@ func _show_map(message: String = "") -> void:
 
 	var popup_layer := _create_popup_layer(0.6)
 	popup_layer.name = "LocationMap"
-	var vbox := _create_popup_content(popup_layer, 380.0, Color(0.0, 0.7, 0.7), "前往目的地", Color(0.0, 0.9, 0.9))
+	var vbox := _create_popup_content(popup_layer, 606, Color("379795"), "地圖　" + location_name, Color("8af5e0"), true)
 	TutorialScript.add_context_hint(vbox, "map", "選擇自己想查的地點；每次移動消耗 1 行動力。行動力不足可以休整。先去哪裡由你決定。")
 	var ap_label := Label.new()
 	ap_label.text = "行動力 %d / %d｜移動消耗 1 點\n休整只補行動力。本周目還可掃描 %d 次。" % [GameManager.action_points, GameManager.max_action_points, GameManager.remaining_scans()]
+	if GameManager.current_chapter in [1, 2]:
+		var hint := GameManager.get_chapter_branch_hint()
+		if not hint.is_empty():
+			ap_label.text += "\n" + hint
 	if GameManager.current_chapter == 2 and GameManager.get_dialogue_flag("ghost_identity_resolved") and not GameManager.get_dialogue_flag("ghost_followup_resolved"):
-		ap_label.text += "\n幽靈的離線約定尚未處理；離開本章後無法回訪。"
+		ap_label.text += "\n回下水道處理幽靈的離線約定。" if GameManager.get_dialogue_flag("ghost_trace_verified") else "\n幽靈的約定還沒處理。到下水道比對兩筆時間，再回撥。"
 	ap_label.add_theme_font_size_override("font_size", 16)
 	ap_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(ap_label)
@@ -970,6 +1113,7 @@ func _show_map(message: String = "") -> void:
 		status_label.add_theme_color_override("font_color", Color(1.0, 0.6, 0.3))
 		vbox.add_child(status_label)
 
+	var first_destination := vbox.get_child_count()
 	for conn_id in connections:
 		var target_location_id := str(conn_id)
 		var loc: Dictionary = chapter_data.get("locations", {}).get(target_location_id, {})
@@ -978,7 +1122,11 @@ func _show_map(message: String = "") -> void:
 		if not GameManager.meets_story_conditions(loc):
 			var locked := Label.new()
 			var reason := "先完成相關調查"
-			if loc.has("requires_evidence"):
+			if loc.has("requires_chapter_route") and GameManager.current_chapter == 2:
+				reason = "另一窗口已交接，今晚停止收件" if GameManager.get_dialogue_flag("ch2_branch_complete") else "回比特風暴網咖換方向"
+			elif loc.has("locked_hint"):
+				reason = loc.locked_hint
+			elif loc.has("requires_evidence"):
 				reason = "先取得「%s」" % str(EvidenceData.get_evidence(loc.requires_evidence).get("name", "相關證據"))
 			elif loc.get("requires_flag", "") == "hao_ran_rescued":
 				reason = "先救出浩然"
@@ -1001,7 +1149,7 @@ func _show_map(message: String = "") -> void:
 			vbox.add_child(follow_up)
 		var scan_count := 0
 		for action in loc.get("story_actions", []):
-			if action.has("scan_flag") and not GameManager.get_dialogue_flag(action.scan_flag):
+			if action.has("scan_flag") and GameManager.is_story_action_available(action) and not GameManager.get_dialogue_flag(action.scan_flag):
 				scan_count += 1
 		if scan_count > 0:
 			var scan_note := Label.new()
@@ -1019,20 +1167,37 @@ func _show_map(message: String = "") -> void:
 		var chapter_btn := _create_popup_button("前往下一章：%s" % str(next_chapter.get("title", "")), Color(1.0, 0.8, 0.3), _advance_chapter_from_map.bind(popup_layer))
 		var handoff := Label.new()
 		handoff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		handoff.text = "隨案帶入下一章：%d 件證據、%d 筆現場掃描。可在證據庫免費回看。" % [GameManager.collected_evidence.size(), GameManager.get_saved_scene_scans().size()]
+		handoff.text = "隨案帶入下一章：%d 件證據、%d 筆現場掃描。已讀內容可免費回看。" % [GameManager.collected_evidence.size(), GameManager.get_saved_scene_scans().size()]
 		if GameManager.current_chapter == 1:
-			if GameManager.get_dialogue_flag("card_read_family_memory_clip") and not GameManager.get_dialogue_flag("birthday_light_discussed"):
-				handoff.text += "\n換章前仍可回公寓，問美玲生日影像裡的白光。"
-			if GameManager.get_dialogue_flag("card_read_eleven_pm_call_log") and GameManager.get_dialogue_flag("card_read_street_camera_gap") and not GameManager.get_dialogue_flag("call_nodes_compared"):
-				handoff.text += "\n換章前仍可到舊城警署，核對來電和監控的先後。"
-		for location in chapter_data.locations.values():
-			if not GameManager.meets_story_conditions(location):
+			handoff.text += "\n離開後無法回來追問或重做本章推理。"
+			if GameManager.remaining_scans() > 0:
+				handoff.text += "未讀卡仍可花費能量補讀。"
+			else:
+				handoff.text += "鷹眼額度已用完，換章後不會補充。"
+			if GameManager.has_evidence("black_market_entry_hint") and (GameManager.remaining_scans() > 0 or GameManager.get_dialogue_flag("card_read_black_market_entry_hint")):
+				handoff.text += "\n「記憶黑市入口提示」的追問在第二章。"
+			if GameManager.get_first_question().is_empty():
+				handoff.text += "\n筆記最後一行還空著。可在工作室留一句想問浩然的話。"
+			else:
+				handoff.text += "\n留給浩然「%s」可在工作室改寫。" % GameManager.get_first_question()
+		elif GameManager.current_chapter == 2:
+			handoff.text += "\n進入總部後，無法再回來追問。鷹眼剩 %d 次，換章不補充。" % GameManager.remaining_scans()
+			if GameManager.decisions.ch2_evidence_channel == "independent":
+				handoff.text += "\n文件由你保管，沒有趙明署名，公開舉報已關閉。"
+		for target in chapter_data.locations:
+			var location: Dictionary = chapter_data.locations[target]
+			# Direct destinations already show their open leads under the travel button.
+			if target in connections or not GameManager.meets_story_conditions(location):
 				continue
 			var pending := _pending_follow_ups(location)
 			if not pending.is_empty():
-				handoff.text += "\n換章前可回%s　%s" % [location.name, "、".join(pending)]
+				var where := "這裡還能" if target == location_id else "換章前可回" + str(location.name)
+				handoff.text += "\n%s　%s" % [where, "、".join(pending)]
 		vbox.add_child(handoff)
 		vbox.add_child(chapter_btn)
+		if GameManager.current_chapter == 2:
+			vbox.move_child(chapter_btn, first_destination)
+			vbox.move_child(handoff, first_destination + 1)
 
 	var close_btn := _create_popup_button("取消", Color(0.5, 0.5, 0.5), Callable(popup_layer, "queue_free"))
 	vbox.add_child(close_btn)
@@ -1101,8 +1266,8 @@ func _open_evidence_board() -> void:
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.offset_left = 16
 	scroll.offset_right = -16
-	scroll.offset_top = 140
-	scroll.offset_bottom = -90
+	scroll.offset_top = 112
+	scroll.offset_bottom = -76
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	var board_container := Control.new()
@@ -1121,21 +1286,31 @@ func _open_evidence_board() -> void:
 	ui_container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var help := Label.new()
-	help.text = "證據板｜選兩份核對，再按同一份取消。配對不限次數、不扣分。\n讀完結論，再決定找誰追問或去哪裡查；滾輪／滑動查看其他證據。"
+	help.text = "證據板｜選兩張卡核對，再按同一張取消。配對不限次數、不扣分。"
 	help.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	help.offset_left = 20
-	help.offset_right = -20
-	help.offset_top = 8
+	help.offset_right = -160
+	help.offset_top = 12
 	help.add_theme_font_size_override("font_size", 16)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ui_container.add_child(help)
+	var pair_hint := Button.new()
+	pair_hint.name = "PairHint"
+	pair_hint.text = "配對提示"
+	pair_hint.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	pair_hint.offset_left = -148
+	pair_hint.offset_right = -20
+	pair_hint.offset_top = 6
+	pair_hint.offset_bottom = 50
+	pair_hint.add_theme_color_override("font_color", Color("ffcf75"))
+	ui_container.add_child(pair_hint)
 	var feedback := RichTextLabel.new()
 	feedback.name = "Feedback"
 	feedback.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	feedback.offset_left = 20
 	feedback.offset_right = -20
-	feedback.offset_top = 68
-	feedback.offset_bottom = 134
+	feedback.offset_top = 54
+	feedback.offset_bottom = 110
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	feedback.add_theme_font_size_override("normal_font_size", 16)
 	feedback.add_theme_color_override("default_color", Color(0.7, 0.95, 0.9))
@@ -1145,8 +1320,8 @@ func _open_evidence_board() -> void:
 	progress_text.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	progress_text.offset_left = 20
 	progress_text.offset_right = -20
-	progress_text.offset_top = -80
-	progress_text.offset_bottom = -54
+	progress_text.offset_top = -70
+	progress_text.offset_bottom = -44
 	ui_container.add_child(progress_text)
 	var progress := ProgressBar.new()
 	progress.name = "ProgressBar"
@@ -1154,8 +1329,8 @@ func _open_evidence_board() -> void:
 	progress.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	progress.offset_left = 20
 	progress.offset_right = -300
-	progress.offset_top = -48
-	progress.offset_bottom = -28
+	progress.offset_top = -38
+	progress.offset_bottom = -20
 	ui_container.add_child(progress)
 
 	var close_btn := Button.new()
@@ -1178,12 +1353,24 @@ func _open_evidence_board() -> void:
 	close_btn.custom_minimum_size = Vector2(150, 44)
 	close_btn.add_theme_color_override("font_color", Color(0.9, 0.3, 0.3))
 	ui_container.add_child(close_btn)
+	var fit_board := func():
+		var compact := board.size.x < 690
+		help.text = "證據板｜免費配對" if compact else "證據板｜選兩張卡核對，再按同一張取消。配對不限次數、不扣分。"
+		var feedback_bottom := 164 if compact else 110
+		feedback.offset_bottom = feedback_bottom
+		scroll.offset_top = feedback_bottom + 2
+		scroll.offset_bottom = -102 if compact else -76
+		progress_text.offset_top = -98 if compact else -70
+		progress_text.offset_bottom = -72 if compact else -44
+		progress.visible = not compact
+	board.resized.connect(fit_board)
 
 	board.add_child(bg)
 	board.add_child(scroll)
 	board.add_child(ui_container)
 	canvas.add_child(board)
 	add_child(canvas)
+	fit_board.call()
 
 	board.board_closed.connect(func(): canvas.queue_free())
 	board.open()

@@ -5,9 +5,6 @@ const RuntimeAssetsScript = preload("res://scripts/core/runtime_assets.gd")
 ## and character portrait management.
 
 signal player_signal_returned
-signal dialogue_started
-signal dialogue_ended
-signal choice_made(choice_index: int)
 
 @export var typewriter_speed: float = 0.03  # Seconds per character
 @export var fast_speed: float = 0.01
@@ -16,7 +13,6 @@ signal choice_made(choice_index: int)
 @onready var character_name_label: Label = find_child("NameLabel", true, false) as Label
 @onready var dialogue_text: RichTextLabel = find_child("DialogueText", true, false) as RichTextLabel
 @onready var portrait_left: TextureRect = find_child("PortraitLeft", true, false) as TextureRect
-@onready var portrait_right: TextureRect = find_child("PortraitRight", true, false) as TextureRect
 @onready var choices_container: VBoxContainer = find_child("ChoicesContainer", true, false) as VBoxContainer
 @onready var choices_scroll: ScrollContainer = find_child("ChoicesScroll", true, false) as ScrollContainer
 @onready var continue_indicator: Label = find_child("ContinueIndicator", true, false) as Label
@@ -54,6 +50,8 @@ var _type_timer: float = 0.0
 var _recorded_chars := 0
 var _reading_hint_active := false
 var _notebook_button: Button
+var _art_button := Button.new()
+var _choice_pager := Button.new()
 var pause_button: Button
 var _story_cg_overlay: TextureRect = null
 var _grid_comparison: Control
@@ -64,7 +62,6 @@ var _grid_comparison: Control
 #   "name": "林美玲",
 #   "text": "My brother has been missing for three days...",
 #   "mood": "worried",
-#   "portrait_side": "left",
 #   "choices": [
 #     {"text": "Tell me more.", "next": "more_info", "flag": null},
 #     {"text": "Where was he last seen?", "next": "last_seen", "requires_evidence": null},
@@ -78,12 +75,29 @@ func _ready() -> void:
 	_notebook_button.name = "NotebookButton"
 	_notebook_button.text = "狀態／紀錄"
 	_notebook_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_notebook_button.offset_left = -170
-	_notebook_button.offset_right = -24
-	_notebook_button.offset_top = 96
-	_notebook_button.offset_bottom = 140
+	_notebook_button.offset_left = -236
+	_notebook_button.offset_right = -104
+	_notebook_button.offset_top = 12
+	_notebook_button.offset_bottom = 60
 	_notebook_button.pressed.connect(_open_notebook)
 	add_child(_notebook_button)
+	_art_button.name = "InspectArt"
+	_art_button.text = "看全圖"
+	_art_button.position = Vector2(16, 12)
+	_art_button.size = Vector2(92, 48)
+	_art_button.hide()
+	_art_button.pressed.connect(_inspect_artwork)
+	add_child(_art_button)
+	if choices_scroll:
+		_choice_pager.name = "MoreChoices"
+		_choice_pager.hide()
+		_choice_pager.custom_minimum_size = Vector2(152, 44)
+		_choice_pager.add_theme_color_override("font_color", Color("9ff3eb"))
+		_choice_pager.pressed.connect(_page_choices)
+		dialogue_panel.get_parent().add_child(_choice_pager)
+		var bar := choices_scroll.get_v_scroll_bar()
+		bar.changed.connect(_update_choice_pager)
+		bar.value_changed.connect(func(_value): _update_choice_pager())
 	_ensure_story_cg_overlay()
 	visible = false
 	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -103,17 +117,20 @@ func _ready() -> void:
 		if child is Container:
 			child.mouse_filter = Control.MOUSE_FILTER_PASS
 
-func start_dialogue(dialogue_data: Array, ending_id := "") -> void:
+func start_dialogue(dialogue_data: Array, ending_id := "", scene_cg := "") -> void:
 	if dialogue_data.is_empty():
 		return
 
 	completion_ending = ending_id
 	_current_dialogue = dialogue_data.duplicate(true)
+	# Keep the action illustration in the dialogue snapshot, even when its first line is conditional.
+	_hide_story_cg()
+	if not scene_cg.is_empty():
+		_show_story_cg(scene_cg)
 	_reading_hint_active = GameManager.get_dialogue_flag("onboarding_v09") and not GameManager.get_dialogue_flag("guide_seen_reading") and dialogue_data[0].get("show_cg", "") == "cg_kai_office_prologue"
 	_current_index = 0
 	visible = true
 	GameManager.set_state(GameManager.GameState.DIALOGUE)
-	dialogue_started.emit()
 	_show_entry(_current_dialogue[_current_index])
 
 func get_snapshot() -> Dictionary:
@@ -130,16 +147,22 @@ func get_snapshot() -> Dictionary:
 	}
 
 func restore_snapshot(snapshot: Dictionary) -> void:
+	_hide_story_cg()
 	_current_dialogue = snapshot.entries.duplicate(true)
 	# Older saves keep a copy of the entries from before the score was added.
 	if not _current_dialogue[0].has("dialogue_bgm") and _current_dialogue.any(func(row): return row.get("set_flag", "") == "found_family_memory_clip"):
 		_current_dialogue[0]["dialogue_bgm"] = "birthday"
+	# V0.23 saves include the old choices. Keep the current page and any decisions already made.
+	for row in _current_dialogue:
+		for choice in row.get("choices", []):
+			if choice.get("next", "") in ["hypothesis_witness", "terminal_overreach", "statement_coerced"]:
+				choice["requires_evidence"] = "stranger_photo"
 	_current_index = snapshot.index
 	completion_ending = snapshot.get("ending", "")
 	_reading_hint_active = snapshot.get("reading_hint", false)
 	visible = true
 	GameManager.set_state(GameManager.GameState.DIALOGUE)
-	dialogue_text.add_theme_font_size_override("normal_font_size", (20 if InputManager.is_mobile else 24) + int(SaveManager.reading_settings.font_step) * 2)
+	_apply_dialogue_font_size()
 	var entry: Dictionary = _current_dialogue[_current_index]
 	var saved_page: String = snapshot.pages[snapshot.page]
 	var remaining := "".join(snapshot.pages.slice(int(snapshot.page)))
@@ -156,6 +179,9 @@ func restore_snapshot(snapshot: Dictionary) -> void:
 		_story_cg_overlay.visible = true
 	_finish_typing()
 
+func _apply_dialogue_font_size() -> void:
+	dialogue_text.add_theme_font_size_override("normal_font_size", (20 if InputManager.is_mobile else 24) + int(SaveManager.reading_settings.font_step) * 2)
+
 func _show_entry(entry: Dictionary) -> void:
 	while not GameManager.meets_story_conditions(entry):
 		_current_index += 1
@@ -163,9 +189,13 @@ func _show_entry(entry: Dictionary) -> void:
 			end_dialogue()
 			return
 		entry = _current_dialogue[_current_index]
-	dialogue_text.add_theme_font_size_override("normal_font_size", (20 if InputManager.is_mobile else 24) + int(SaveManager.reading_settings.font_step) * 2)
+	_apply_dialogue_font_size()
 	typewriter_speed = [0.06, 0.03, 0.012, 0.0][int(SaveManager.reading_settings.speed)]
 	var entry_text: String = entry.get("text", "")
+	if entry.get("show_first_question", false) and not GameManager.get_first_question().is_empty():
+		entry_text = "上次寫下「%s」" % GameManager.get_first_question()
+	if entry.has("show_handoff_cost"):
+		entry_text += "\n" + GameManager.handoff_cost_text(entry.show_handoff_cost)
 	if entry.get("show_public_record", false):
 		var facts := GameManager.get_public_record_facts()
 		entry_text += "\n" + ("\n".join(facts) if not facts.is_empty() else "沒有額外交易或資料外流；仍須對原件與署名負責。")
@@ -175,12 +205,11 @@ func _show_entry(entry: Dictionary) -> void:
 	_show_entry_page(entry, _current_entry_pages[_current_page_index], true)
 
 func _show_entry_page(entry: Dictionary, page_text: String, apply_effects: bool) -> void:
-	if _current_dialogue[0].get("dialogue_bgm", "") == "birthday":
-		AudioManager.set_dialogue_bgm(AudioManager.BIRTHDAY_BGM)
-	elif entry.get("label", "") == "statement_coerced":
-		AudioManager.set_dialogue_bgm(AudioManager.BACKROOM_BGM)
-	else:
-		AudioManager.set_dialogue_bgm("")
+	var theme: String = entry.get("music_cue", _current_dialogue[0].get("dialogue_bgm", ""))
+	var track: String = AudioManager.DIALOGUE_THEMES.get(theme, "")
+	if entry.get("label", "") == "statement_coerced":
+		track = AudioManager.BACKROOM_BGM
+	AudioManager.set_dialogue_bgm(track)
 	_apply_entry_speaker(entry)
 	_show_grid_comparison(entry.get("grid_comparison", false))
 
@@ -214,7 +243,7 @@ func _apply_entry_speaker(entry: Dictionary) -> void:
 	if speaker == "narrator":
 		speaker = "kai"
 		mood = "thoughtful"
-	_update_portrait(speaker, mood, "left")
+	_update_portrait(speaker, mood)
 
 func _apply_entry_effects(entry: Dictionary) -> void:
 	if entry.get("player_returns_signal", false):
@@ -272,6 +301,7 @@ func _start_typewriter_page(page_text: String, will_show_choices: bool) -> void:
 	choices_container.visible = false
 	if choices_scroll:
 		choices_scroll.visible = false
+		_choice_pager.hide()
 	continue_indicator.visible = false
 	if _reading_hint_active:
 		continue_indicator.text = "點一下顯示整句，再點繼續"
@@ -350,6 +380,30 @@ func _show_choices(available_choices: Array, compact_layout: bool) -> void:
 		var choice_index := int(available.get("index", 0))
 		var btn := _create_choice_button(choice, choice_index, button_height, font_size)
 		choices_container.add_child(btn)
+	if choices_scroll:
+		_update_choice_pager.call_deferred()
+
+func _update_choice_pager() -> void:
+	var bar := choices_scroll.get_v_scroll_bar()
+	_choice_pager.visible = choices_scroll.visible and bar.max_value > bar.page + 1.0
+	if not _choice_pager.visible:
+		return
+	_choice_pager.position = dialogue_panel.get_rect().end + Vector2(-_choice_pager.size.x, 4)
+	_choice_pager.text = "更多選項 ↓" if bar.value + bar.page < bar.max_value - 1.0 else "回到上方 ↑"
+
+func _page_choices() -> void:
+	var bar := choices_scroll.get_v_scroll_bar()
+	if bar.value + bar.page >= bar.max_value - 1.0:
+		choices_scroll.scroll_vertical = 0
+		return
+	# Start at the first partly hidden reply, even if it wraps to several lines.
+	for button: Control in choices_container.get_children():
+		if button.get_rect().end.y > bar.value + bar.page + 1.0:
+			var target := button.position.y
+			if target <= bar.value + 1.0:
+				target = bar.value + bar.page * 0.85
+			choices_scroll.scroll_vertical = ceili(target)
+			return
 
 func _clear_choices() -> void:
 	for child in choices_container.get_children():
@@ -358,7 +412,8 @@ func _clear_choices() -> void:
 func _create_choice_button(choice: Dictionary, choice_index: int, button_height: int, font_size: int) -> Button:
 	var btn := Button.new()
 	btn.text = str(choice.get("text", "..."))
-	btn.custom_minimum_size = Vector2(0, button_height if not InputManager.is_mobile else 34)
+	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	btn.custom_minimum_size = Vector2(0, 44 if dialogue_panel.size.x < 420.0 else (34 if InputManager.is_mobile else button_height))
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.pressed.connect(_on_choice_pressed.bind(choice_index))
 	_apply_choice_button_style(btn, font_size)
@@ -464,7 +519,6 @@ func _on_choice_pressed(index: int) -> void:
 			return
 		GameManager.record_dialogue("選擇", str(choice.get("text", "")))
 		_apply_choice_effects(choice)
-		choice_made.emit(index)
 		_follow_choice_next(choice)
 
 func _apply_choice_effects(choice: Dictionary) -> void:
@@ -485,10 +539,16 @@ func _follow_choice_next(choice: Dictionary) -> void:
 		_advance(true)
 
 func _input(event: InputEvent) -> void:
+	if has_node("IllustrationView") and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		get_node("IllustrationView").queue_free()
+		return
 	if not visible or get_tree().get_first_node_in_group("reading_panel") != null:
 		return
 
 	if event is InputEventMouseButton or event is InputEventScreenTouch:
+		if _art_button.visible and _art_button.get_global_rect().has_point(event.position):
+			return
 		if _notebook_button.get_global_rect().has_point(event.position) or (pause_button and pause_button.is_visible_in_tree() and pause_button.get_global_rect().has_point(event.position)):
 			return
 	var is_interact := false
@@ -606,7 +666,6 @@ func end_dialogue() -> void:
 	if not completion_ending.is_empty():
 		GameManager.complete_case(completion_ending)
 		completion_ending = ""
-	dialogue_ended.emit()
 
 func _ensure_story_cg_overlay() -> void:
 	if _story_cg_overlay:
@@ -635,6 +694,7 @@ func _show_story_cg(cg_id: String, is_item: bool = false) -> void:
 	_story_cg_overlay.visible = true
 
 func _position_story_cg(is_item: bool) -> void:
+	_art_button.visible = not is_item
 	_story_cg_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_story_cg_overlay.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if is_item else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	if is_item:
@@ -642,16 +702,51 @@ func _position_story_cg(is_item: bool) -> void:
 		_story_cg_overlay.anchor_right = 0.64
 		_story_cg_overlay.anchor_top = 0.08
 		_story_cg_overlay.anchor_bottom = minf(0.48, (dialogue_panel.get_global_rect().position.y - 12.0) / get_viewport_rect().size.y)
+	elif get_viewport_rect().size.y < 580:
+		# Keep the centre of the artwork in the visible strip above the text.
+		_story_cg_overlay.position.y = -get_viewport_rect().size.y * 0.29
+
+func _inspect_artwork() -> void:
+	if not _story_cg_overlay.visible or get_tree().get_first_node_in_group("reading_panel") != null:
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "IllustrationView"
+	layer.layer = 110
+	layer.add_to_group("reading_panel")
+	var backdrop := ColorRect.new()
+	backdrop.color = Color("060a10")
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(backdrop)
+	var image := TextureRect.new()
+	image.texture = _story_cg_overlay.texture
+	image.set_anchors_preset(Control.PRESET_FULL_RECT)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(image)
+	var resume := Button.new()
+	resume.name = "ResumeDialogue"
+	resume.text = "返回對話"
+	resume.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	resume.offset_left = -140
+	resume.offset_right = -16
+	resume.offset_top = 12
+	resume.offset_bottom = 60
+	resume.pressed.connect(layer.queue_free)
+	layer.add_child(resume)
+	add_child(layer)
+	resume.grab_focus()
 
 func _hide_story_cg() -> void:
+	_art_button.hide()
+	if has_node("IllustrationView"):
+		get_node("IllustrationView").queue_free()
 	if _story_cg_overlay:
 		_story_cg_overlay.visible = false
 		_story_cg_overlay.texture = null
 
-func _update_portrait(speaker: String, mood: String, _side: String) -> void:
-	# Hide both first
+func _update_portrait(speaker: String, mood: String) -> void:
 	portrait_left.visible = false
-	portrait_right.visible = false
 
 	if speaker == "":
 		return

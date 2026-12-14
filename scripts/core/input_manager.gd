@@ -100,19 +100,3 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 			var center: Vector2 = ((points[0] as Vector2) + (points[1] as Vector2)) / 2.0
 			pinch_zoom.emit(zoom_factor, center)
 		_initial_pinch_distance = current_distance
-
-## Returns the minimum touch target size based on platform
-func get_min_touch_target_size() -> Vector2:
-	if is_mobile:
-		return Vector2(48, 48)
-	return Vector2(24, 24)
-
-## Returns appropriate font size based on screen DPI
-func get_adaptive_font_size(base_size: int = 18) -> int:
-	if is_mobile:
-		var screen_dpi := DisplayServer.screen_get_dpi()
-		if screen_dpi > 300:
-			return int(base_size * 1.5)
-		elif screen_dpi > 200:
-			return int(base_size * 1.25)
-	return base_size

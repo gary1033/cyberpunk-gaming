@@ -5,6 +5,7 @@ var _bgm_player: AudioStreamPlayer
 var _bgm_player_2: AudioStreamPlayer  # For crossfade
 var _sfx_players: Array[AudioStreamPlayer] = []
 const MAX_SFX_PLAYERS := 8
+const SAMPLE_PREVIEW := "res://assets/audio/sfx/market_sample_preview.ogg"
 const BGM_DIR := "res://assets/audio/bgm/"
 const THEME_BGM := BGM_DIR + "welcome_mix_110bpm.ogg"
 const CLUB_BGM := BGM_DIR + "night_club_chill_100bpm.ogg"
@@ -16,6 +17,26 @@ const STREET_BGM := BGM_DIR + "empty_city.ogg"
 const MEMORY_BGM := BGM_DIR + "first_light_particles.ogg"
 const RECORDS_BGM := BGM_DIR + "unsolved_investigation.ogg"
 const ECHO_HQ_BGM := BGM_DIR + "pondering_the_cosmos.ogg"
+const CHAPTER_TWO_ROOMS := {
+	"bitstorm_cafe": BGM_DIR + "bitstorm_after_hours.ogg",
+	"sewer_passage": BGM_DIR + "pipe_current.ogg",
+	"abandoned_warehouse": BGM_DIR + "last_crate.ogg",
+	"zhengtek_exterior": BGM_DIR + "rear_gate.ogg",
+	"civic_archive": BGM_DIR + "carbon_room.ogg",
+	"referral_waiting_station": BGM_DIR + "waiting_room.ogg",
+}
+const DIALOGUE_THEMES := {
+	"birthday": BIRTHDAY_BGM,
+	"diary": BGM_DIR + "desk_margin.ogg",
+	"family_call": BGM_DIR + "line_open.ogg",
+	"ghost_line": BGM_DIR + "private_channel.ogg",
+	"signature": BGM_DIR + "under_seal.ogg",
+	"sample_price": BGM_DIR + "asking_price.ogg",
+	"down_ten": BGM_DIR + "down_ten.ogg",
+}
+const AUCTION_LAYER := BGM_DIR + "auction_lock.ogg"
+var _auction_player: AudioStreamPlayer
+var _auction_fade: Tween
 const CLUB_BEHIND_DOOR_BUS := &"ClubBehindDoor"
 var _club_behind_door := false
 var _dialogue_return_bgm := ""
@@ -64,6 +85,9 @@ func _ready() -> void:
 	_bgm_player_2 = AudioStreamPlayer.new()
 	_bgm_player_2.bus = "Music"
 	add_child(_bgm_player_2)
+	_auction_player = AudioStreamPlayer.new()
+	_auction_player.bus = "Music"
+	add_child(_auction_player)
 	for bus_name in ["Effects", "Ambience"]:
 		if AudioServer.get_bus_index(bus_name) == -1:
 			AudioServer.add_bus()
@@ -102,6 +126,9 @@ func play_location_bgm(location: String, resumed_ending: String = "") -> void:
 		play_ending_music(str(GameManager.decisions.get("resolved_ending", "")))
 		return
 	play_ambience(get_location_ambience(location))
+	if CHAPTER_TWO_ROOMS.has(location):
+		play_bgm(CHAPTER_TWO_ROOMS[location])
+		return
 	match location:
 		"main_menu", "rooftop", "office_epilogue", "recovery_annex":
 			play_bgm(THEME_BGM)
@@ -113,14 +140,35 @@ func play_location_bgm(location: String, resumed_ending: String = "") -> void:
 			play_bgm(STREET_BGM)
 		"memory_space":
 			play_bgm(MEMORY_BGM)
-		"old_city_police_outpost", "referral_waiting_station":
+		"old_city_police_outpost":
 			play_bgm(RECORDS_BGM)
 		"echo_network_hq":
 			play_bgm(ECHO_HQ_BGM)
-		"abyss_bar", "memory_black_market", "bitstorm_cafe", "auction_handover_room":
+		"abyss_bar", "memory_black_market", "auction_handover_room":
 			play_bgm(CLUB_BGM)
 		_:
 			play_bgm(INVESTIGATION_BGM)
+
+# The filtered music continues through the door. The lock percussion is
+# local to the auction room, so it must also leave on a dialogue cue or load.
+func _mix_auction_layer(active: bool) -> void:
+	if not active:
+		if _auction_fade:
+			_auction_fade.kill()
+		_auction_player.stop()
+		_auction_player.stream = null
+		return
+	if _auction_player.playing:
+		return
+	var stream := load(AUCTION_LAYER) as AudioStreamOggVorbis
+	if not stream:
+		return
+	stream.loop = true
+	_auction_player.stream = stream
+	_auction_player.volume_db = -38.0
+	_auction_player.play(fmod(_bgm_player.get_playback_position(), stream.get_length()))
+	_auction_fade = create_tween()
+	_auction_fade.tween_property(_auction_player, "volume_db", -3.5, 0.65)
 
 func set_dialogue_bgm(path: String) -> void:
 	if path.is_empty():
@@ -227,6 +275,7 @@ func play_bgm(path: String, crossfade: bool = true) -> void:
 	var bus := CLUB_BEHIND_DOOR_BUS if _club_behind_door and path == CLUB_BGM else &"Music"
 	if path == _current_bgm and _bgm_player.playing:
 		_bgm_player.bus = bus
+		_mix_auction_layer(bus == CLUB_BEHIND_DOOR_BUS)
 		return
 
 	var stream := load(path) as AudioStream
@@ -258,8 +307,10 @@ func play_bgm(path: String, crossfade: bool = true) -> void:
 		_bgm_player.stream = stream
 		_bgm_player.volume_db = 0.0
 		_bgm_player.play()
+	_mix_auction_layer(bus == CLUB_BEHIND_DOOR_BUS)
 
 func stop_bgm(fade: bool = true) -> void:
+	_mix_auction_layer(false)
 	_current_bgm = ""
 	if _bgm_tween:
 		_bgm_tween.kill()
@@ -276,6 +327,11 @@ func play_sfx(path: String) -> void:
 		return
 	if is_zero_approx(sfx_volume):
 		return
+	# Closely spaced replays must not turn the three pump beats into a different signal.
+	if path == SAMPLE_PREVIEW:
+		for active in _sfx_players:
+			if active.playing and active.stream.resource_path == path:
+				return
 	var stream := load(path) as AudioStream
 	if stream == null:
 		return

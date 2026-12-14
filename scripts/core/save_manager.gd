@@ -136,8 +136,13 @@ func _read_save(slot: int) -> Dictionary:
 		var origin: Variant = origins[evidence_id]
 		if not evidence_id is String or not origin is Dictionary:
 			return {}
-		if not origin.get("chapter") is int or origin.chapter not in [1, 2, 3] or not origin.get("location") is String or not origin.get("source") is String:
+		if not origin.get("corroboration", []) is Array:
 			return {}
+		for entry in [origin] + origin.get("corroboration", []):
+			if not entry is Dictionary or not entry.get("chapter") is int or entry.chapter not in [1, 2, 3]:
+				return {}
+			if not entry.get("location") is String or not entry.get("source") is String:
+				return {}
 	for key in ["collected_evidence", "evidence_connections"]:
 		if not data.get(key, []) is Array:
 			return {}

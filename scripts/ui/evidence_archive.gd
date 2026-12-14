@@ -49,22 +49,46 @@ func _build_if_visible() -> void:
 
 func _collect_records() -> void:
 	var items := EvidenceData.get_all_evidence()
+	var findings := GameManager.get_chapter_two_findings()
 	for id in GameManager.collected_evidence:
 		var item: Dictionary = items.get(id, {})
 		var body: String = item.get("description", "")
 		if GameManager.get_dialogue_flag("card_read_" + id) and item.has("eye_reading"):
-			body += "\n\n已解讀的鷹眼紀錄\n" + str(item.eye_reading)
+			body += "\n\n已解讀的鷹眼紀錄（免費回看）\n" + str(item.eye_reading)
+		elif item.has("eye_use"):
+			body += "\n\n鷹眼尚未讀取　" + GameManager.card_reading_hint(item)
+			if not GameManager.card_reading_expired(item):
+				body += "\n在證據板選讀需 %d 能量，侵蝕 +%d。" % [GameManager.SCAN_COST, GameManager.SCAN_EROSION]
 		if id == "abyss_receipt" and GameManager.get_dialogue_flag("eye_ajie_receipt_scanned"):
 			body += "\n\n案件筆記\n" + GameManager.get_receipt_finding()
+		if id == "ghost_relay_token":
+			if GameManager.decisions.hq_entry_route == "ghost":
+				body += "\n\n已用於三號門。交付或救援只能選一次支援。"
+			elif GameManager.get_dialogue_flag("hq_entry_resolved"):
+				body += "\n\n已從別處進入總部，這次接應沒有啟用。"
+			else:
+				body += "\n\n尚未啟用。可在總部前室選擇三號門。"
+		if id == "data_chip":
+			var history := GameManager.get_chip_history()
+			if not history.is_empty():
+				body += "\n\n晶片去向｜深淵酒吧\n" + "\n".join(history)
 		var links: PackedStringArray = []
 		for pair in GameManager.evidence_connections:
 			if not pair.get("correct", false) or (pair.from != id and pair.to != id):
 				continue
 			var other: String = pair.to if pair.from == id else pair.from
-			links.append(items.get(other, {}).get("name", other))
+			var conclusion := EvidenceBoard.get_connection_conclusion(id, other)
+			var lead := EvidenceBoard.get_pair_lead(EvidenceBoard.get_connection_flag(id, other))
+			if not lead.is_empty() and not findings.has(id):
+				conclusion += "\n" + lead
+			links.append("• %s\n%s" % [items.get(other, {}).get("name", other), conclusion])
 		if not links.is_empty():
-			body += "\n\n已核對的證據\n" + "、".join(links)
+			body += "\n\n已核對的證據\n" + "\n\n".join(links)
+		if findings.has(id):
+			body += "\n\n現場追查\n" + "\n".join(findings[id])
 		var origin: Dictionary = GameManager.evidence_origins.get(id, {})
+		for other in origin.get("corroboration", []):
+			body += "\n\n另有來源｜第 %d 章・%s\n%s" % [other.chapter, other.location, other.source]
 		var source := PackedStringArray()
 		for field in ["location", "source"]:
 			if not str(origin.get(field, "")).is_empty():
@@ -112,11 +136,9 @@ func _show_list() -> void:
 		_text("尚無已取得的證據或掃描紀錄。" if _records.is_empty() else "找不到符合條件的紀錄。")
 
 func _record_texture(record: Dictionary) -> Texture2D:
-	match record.get("visual", ""):
-		"bar_receipt":
-			return preload("res://scripts/core/runtime_assets.gd").load_texture("res://assets/sprites/items/abyss_receipt_scan.png")
-		"east_grid_cabinet":
-			return preload("res://scripts/core/runtime_assets.gd").load_texture("res://assets/sprites/items/east_grid_cabinet.png")
+	var visual: String = record.get("visual", "")
+	if not visual.is_empty():
+		return preload("res://scripts/ui/clue_marker.gd").get_clue_texture(visual)
 	return EvidenceData.get_icon_texture(record.item, record.id) if record.has("item") else null
 
 func _open_record(record: Dictionary) -> void:
@@ -143,6 +165,15 @@ func _open_record(record: Dictionary) -> void:
 		picture.custom_minimum_size.y = 130
 		picture.texture = texture
 		_content.add_child(picture)
+	if record.id == "memory_sample":
+		var replay := Button.new()
+		replay.name = "ReplayPump"
+		replay.custom_minimum_size.y = 44
+		replay.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		replay.text = "重聽裝箱環境聲（免費）"
+		replay.pressed.connect(AudioManager.play_optional_sfx.bind(AudioManager.SAMPLE_PREVIEW))
+		_content.add_child(replay)
+		_text("兩聲短響，一聲長響。私人記憶仍然封存。", 18)
 	_text(record.body)
 	_back.grab_focus()
 

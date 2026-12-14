@@ -46,6 +46,12 @@ const DEFAULT_DECISIONS: Dictionary = {
 	"recovery_company": "none",
 	"continuity_record": "none",
 	"letter_response": "none",
+	"family_greeting": "none",
+	"chen_offer": "none",
+	"hao_ran_reply": "none",
+	"ajie_shift": "none",
+	"snake_guarantee": "none",
+	"first_question": "none",
 	"ajie_statement": "none",
 	"ajie_hypothesis": "none",
 	"ajie_hypothesis_status": "pending",
@@ -125,6 +131,7 @@ const KAI_OBSERVATIONS := {
 
 # Eagle eye (augmented vision)
 const SCAN_COST := 20.0
+const SCAN_EROSION := 3
 const eagle_eye_max_energy := 160.0
 var eagle_eye_energy := eagle_eye_max_energy
 var eagle_eye_active: bool = false
@@ -165,13 +172,46 @@ func _reset_affinity() -> void:
 # --- Evidence ---
 
 func collect_evidence(evidence_id: String, source: String = "") -> void:
-	if evidence_id not in collected_evidence:
+	var first := evidence_id not in collected_evidence
+	if not first and (source.is_empty() or evidence_id not in ["comm_frequency", "warehouse_map", "trade_ledger", "memory_sample"]):
+		return
+	var locations: Dictionary = CaseData.get_chapter_data(current_chapter).get("locations", {})
+	var record := {"chapter": current_chapter, "location": locations.get(current_location, {}).get("name", ""), "source": source}
+	if first:
 		collected_evidence.append(evidence_id)
-		var locations: Dictionary = CaseData.get_chapter_data(current_chapter).get("locations", {})
-		evidence_origins[evidence_id] = {"chapter": current_chapter,
-			"location": locations.get(current_location, {}).get("name", ""), "source": source}
+		evidence_origins[evidence_id] = record
 		decisions["total_evidence_collected"] += 1
 		evidence_collected.emit(evidence_id)
+		return
+
+	# A second source corroborates the item. Never replace the first handoff or award a second card.
+	var origin: Dictionary = evidence_origins.get(evidence_id, {"chapter": 2, "location": "", "source": ""})
+	if origin.source == source and origin.location == record.location:
+		return
+	var others: Array = origin.get("corroboration", [])
+	if record not in others:
+		others.append(record)
+		origin.corroboration = others
+		evidence_origins[evidence_id] = origin
+
+func get_chapter_two_findings() -> Dictionary:
+	var entries := {}
+	if current_chapter < 2:
+		return entries
+	for place in CaseData.get_chapter_data(2).locations.values():
+		for action in place.get("story_actions", []):
+			if not action.has("finding") or not meets_story_conditions(action):
+				continue
+			var status: String = "可追問｜%s・%s" % [place.name, action.title]
+			if get_dialogue_flag(action.hide_after_flag):
+				status = "已查證｜%s・%s" % [place.name, action.finding]
+			elif current_chapter > 2:
+				status = "第二章未追問｜" + str(action.title)
+			for id in action.requires_evidences:
+				if not entries.has(id):
+					entries[id] = []
+				entries[id].append(status)
+	return entries
 
 func get_saved_scene_scans() -> Array[Dictionary]:
 	var records: Array[Dictionary] = []
@@ -186,9 +226,17 @@ func get_receipt_finding() -> String:
 	if get_dialogue_flag("ajie_terminal_verified"):
 		var state: String = {"revised": "已修正", "supported": "已支持"}.get(decisions.ajie_hypothesis_status, "已查明")
 		var source: String = {"paper": "收據＋交班紙本", "terminal": "收據＋終端佇列"}.get(decisions.ajie_verification_source, "已核對的收銀紀錄")
-		return state + "｜" + source + "：七分鐘是交易重送，不能指認人影。" + ("後室監控另有三分鐘清場紀錄，兩者不能混用。" if has_evidence("abyss_surveillance_delay_log") else "監控是否被處理，仍需查後室原件。")
-	var topics := {"terminal": "終端是否延遲", "witness": "阿傑是否記錯時間", "monitor": "是否與監控清場有關", "none": "七分鐘時間差的原因"}
-	return "待驗證｜%s。收據只有時間差，可回酒吧核對終端重送紀錄。" % topics.get(decisions.get("ajie_hypothesis", "none"), "七分鐘時間差的原因")
+		var finding := state + "｜" + source + "：斷線重送，收據晚印了七分鐘。紀錄中沒有客人姓名。"
+		if has_evidence("abyss_surveillance_delay_log"):
+			return finding + "後室監控另有三分鐘清場紀錄，兩者不能混用。"
+		if current_chapter == 1:
+			return finding + ("監控另查後室原件。" if has_evidence("stranger_photo") else "拿收據問阿傑那晚的事。")
+		return finding
+	var topics := {"terminal": "終端是否延遲", "witness": "阿傑是否記錯時間", "monitor": "監控是否有異常"}
+	var topic: String = topics.get(decisions.ajie_hypothesis, "七分鐘時間差的原因")
+	if decisions.ajie_hypothesis == "witness" and not has_evidence("stranger_photo"):
+		topic = "七分鐘時間差的原因"
+	return "待驗證｜%s。" % topic + ("可回酒吧核對終端紀錄。" if current_chapter == 1 else "離開酒吧前未核對終端紀錄。")
 
 func has_evidence(evidence_id: String) -> bool:
 	return evidence_id in collected_evidence
@@ -240,7 +288,60 @@ func get_chapter_2_route() -> String:
 func is_chapter_branch_complete() -> bool:
 	return int(decisions.branch_story_version) == 0 or get_dialogue_flag("ch2_branch_complete")
 
+func _chapter_one_hint() -> String:
+	if can_advance_chapter():
+		return ""
+	if get_dialogue_flag("ch1_return_to_snake") or has_evidence("black_market_entry_hint"):
+		if get_dialogue_flag("snake_data_chip_choice_resolved"):
+			return "回浩然的工作室整理線索，確認下一步的調查方向。"
+		if not get_dialogue_flag("snake_broker_met"):
+			return "帶晶片去深淵酒吧，向卡座裡的情報販子打聽拍賣入口。"
+		return "蛇女還在深淵酒吧等你。帶晶片回去，決定是否交出副本。"
+	if not has_evidence("commission_letter") or not has_evidence("work_id") or not has_evidence("abyss_receipt") or not get_dialogue_flag("knows_workshop_location"):
+		return "回偵探辦公室，在「調查」裡整理美玲留下的委託資料。"
+
+	# Suggest work at the current location first. None of these steps costs a reading.
+	var need_room := not has_evidence("kai_eye_glitch_log")
+	var need_film := not has_evidence("family_memory_clip")
+	var need_booth := not has_evidence("masked_client_receipt")
+	var need_clinic := not has_evidence("clinic_eye_warning_log")
+	if current_location == "mei_ling_apartment":
+		if need_room:
+			if get_dialogue_flag("located_scan_broken_memory_player"):
+				return "已找到播放器。在「調查」裡檢查，或用鷹眼對準後點一下。這次免費。"
+			return "開鷹眼，讓中央小圈慢慢掃過浩然的房間。從床邊找起，對準後點一下，這次免費。"
+		if need_film:
+			return "和美玲一起看完家裡的錄影。「調查」裡可以免費回放。"
+	if need_booth and current_location in ["abyss_bar", "abyss_bar_backroom"]:
+		if not has_evidence("stranger_photo"):
+			return "在「調查」裡拿收據問阿傑那晚的事。給他看紙本就行。"
+		if current_location == "abyss_bar":
+			return "阿傑給了照片。從地圖進後室，找那晚包廂的付款紀錄。"
+		return "在「調查」裡查包廂紀錄，看看那晚誰付了錢。"
+	if not need_room and need_clinic:
+		if current_location == "dr_chen_clinic":
+			return "在「調查」裡請陳醫師解讀義眼握手，留下維修紀錄。"
+		if current_location == "east_district_street" or not need_film:
+			return "義眼為什麼會回應？從東區街道去 Dr. 陳診所，請他解讀。"
+	if need_room or need_film:
+		if need_room and need_film and need_booth and not has_evidence("data_chip"):
+			return "可先到公寓看錄影、去酒吧問收據，或經東區街道去工作室。三處都能免費調查。"
+		if need_room:
+			return "去美玲的公寓，用鷹眼搜查浩然的房間。找到的第一件實物可免費檢查。"
+		return "還缺家裡的錄影。回公寓，陪美玲看完那一段。"
+	if need_booth:
+		if has_evidence("stranger_photo"):
+			return "從深淵酒吧進後室，查包廂付款紀錄。"
+		return "去深淵酒吧，拿收據問吧台的人，先查浩然見過誰。"
+	if not get_dialogue_flag("deduced_ch1_three_evidence_gate"):
+		return "診所和包廂各留了一筆紀錄。打開證據板，依序選兩張卡配對。配對免費。"
+	if current_location == "hao_ran_workshop":
+		return "線索已經能串起來了。在「調查」裡整理三份紀錄，決定下一步。"
+	return "從東區街道回浩然的工作室，整理家裡的錄影和剛配對的兩份紀錄。"
+
 func get_chapter_branch_hint() -> String:
+	if current_chapter == 1:
+		return _chapter_one_hint()
 	if current_chapter == 3:
 		if get_dialogue_flag("case_resolved"):
 			return "案件已結束；可在事務所閱讀後續訊息。"
@@ -256,29 +357,67 @@ func get_chapter_branch_hint() -> String:
 		if not get_dialogue_flag("xiao_confronted"):
 			remaining.append("對質：可在實驗室主動追問蕭博士")
 		return "可以先救人或先取證；核對錯誤可重試，也可換方法。\n" + "\n".join(remaining) if not remaining.is_empty() else "救援、取證與對質已完成。屋頂可查看各結局尚需的準備。"
-	if current_chapter == 1 and (get_dialogue_flag("ch1_return_to_snake") or has_evidence("black_market_entry_hint")) and not get_dialogue_flag("snake_data_chip_choice_resolved"):
-		if not get_dialogue_flag("snake_broker_met"):
-			return "帶晶片去深淵酒吧，向卡座裡的情報販子打聽拍賣入口。"
-		return "蛇女還在深淵酒吧等你。帶晶片回去，決定是否交出副本。"
-	if current_chapter != 2 or int(decisions.branch_story_version) == 0:
+	if current_chapter != 2:
 		return ""
-	if get_dialogue_flag("ch2_branch_complete"):
-		return "路線交接已完成；核對倉庫與正和備忘錄後，回網咖確認總部路線。"
-	if get_chapter_2_route() == "clinic":
-		if remaining_scans() == 0 and not get_dialogue_flag("ch2_branch_complete"):
-			return "帶倉庫日記與受害者清單到轉介等候站，紙本也能交接。"
-		if not get_dialogue_flag("referral_number_checked"):
-			return "被退回的求救：到離線轉介等候站，掃描叫號紙與接收簿。"
-		if not get_dialogue_flag("referral_reroute_checked"):
-			return "被退回的求救：到市政檔案室掃描撤回回執，再比對改派回條。"
-		return "被退回的求救：取得倉庫日記與受害者清單後，回等候站決定交接。"
-	if remaining_scans() == 0 and not get_dialogue_flag("ch2_branch_complete"):
-		return "帶倉庫日記與受害者清單到交割後室，紙本貨單也能交接。"
-	if not get_dialogue_flag("auction_batch_checked"):
-		return "被標價的人：到拍賣交割後室，掃描銅扣與新舊標籤。"
-	if not get_dialogue_flag("auction_access_resolved"):
-		return "被標價的人：在交割後室決定如何查閱交割表。"
-	return "被標價的人：取得倉庫日記與受害者清單後，回後室決定保帳或追運輸。"
+	if can_advance_chapter():
+		return "已記下總部座標。從地圖前往第三章，離開後無法回訪。"
+	if is_chapter_branch_complete():
+		if not get_dialogue_flag("warehouse_investigated"):
+			return "從下水道到廢棄倉庫，核對日記和清單。"
+		if not get_dialogue_flag("ch2_investigation_complete"):
+			return "到正和科技後門找趙明，用日記和清單核對備忘錄。"
+		return "回比特風暴網咖確認總部路線。"
+	return _chapter_two_handoff_hint()
+
+# A paid scan can still be awaiting a free check. Switching routes keeps both.
+func handoff_readings_needed(route: String) -> int:
+	if route == "clinic":
+		if get_dialogue_flag("referral_reroute_checked"):
+			return 0
+		var need_number := not get_dialogue_flag("eye_referral_scanned") and not get_dialogue_flag("referral_number_checked")
+		return int(need_number) + int(not get_dialogue_flag("eye_withdrawal_scanned"))
+	return int(not get_dialogue_flag("eye_auction_scanned") and not get_dialogue_flag("auction_batch_checked") and not get_dialogue_flag("auction_access_resolved"))
+
+func handoff_cost_text(route: String) -> String:
+	var needed := handoff_readings_needed(route)
+	var left := remaining_scans()
+	if needed == 0:
+		return "深入交接已不必再花鷹眼。改交紙本也不會退還已用的次數。"
+	if left < needed:
+		return "紙本免費。深入交接還需 %d 次，這一局只剩 %d 次，休整不會補充。" % [needed, left]
+	return "紙本免費，可省下 %d 次讀取。深入交接還需 %d 次，這一局剩 %d 次。" % [needed, needed, left]
+
+func _chapter_two_handoff_hint() -> String:
+	var medical := get_chapter_2_route() == "clinic"
+	var desk := "轉介等候站" if medical else "交割後室"
+	var have_files := has_evidence("hao_ran_diary") and has_evidence("victim_list")
+	var paper := "可在%s只留編號，完成紙本交接。" % desk if have_files else "先從下水道到倉庫取日記和清單，才能交接。"
+	var step := ""
+	if medical:
+		if remaining_scans() == 1 and handoff_readings_needed("clinic") == 2:
+			return paper + "深入轉介需 2 次，只剩 1 次。也可回網咖改查交割。"
+		if get_dialogue_flag("referral_reroute_checked"):
+			step = "回轉介等候站選擇先等浩然的回電或先封存整批。"
+		elif not get_dialogue_flag("referral_number_checked"):
+			if get_dialogue_flag("eye_referral_scanned"):
+				step = "回轉介等候站免費重看叫號紙，核對簽收欄。"
+			elif remaining_scans() > 0:
+				step = "到轉介等候站查叫號紙。"
+		elif get_dialogue_flag("eye_withdrawal_scanned"):
+			step = "到市政檔案室免費比對改派回條。"
+		elif remaining_scans() > 0:
+			step = "到市政檔案室查撤回回執，再比對改派。"
+	elif get_dialogue_flag("auction_access_resolved"):
+		step = "回交割後室選擇先保帳頁或追查設備。"
+	elif get_dialogue_flag("auction_batch_checked"):
+		step = "在交割後室選擇具名或公開查表，不耗鷹眼。"
+	elif get_dialogue_flag("eye_auction_scanned"):
+		step = "回交割後室免費重看封條，核對銅扣和標籤。"
+	elif remaining_scans() > 0:
+		step = "從下水道到交割後室查封條。"
+	if step.is_empty():
+		return paper if have_files else "從下水道到倉庫取日記和清單，再到%s辦紙本交接。" % desk
+	return step + paper if have_files else paper + step
 
 func advance_chapter() -> bool:
 	if not can_advance_chapter() or SceneManager.is_transitioning():
@@ -375,12 +514,22 @@ func _spend_scan(cost: float, source: String) -> void:
 	decisions["eagle_eye_overuse_count"] = decisions.get("eagle_eye_overuse_count", 0) + 1
 	if decisions["eagle_eye_overuse_count"] >= 7:
 		set_dialogue_flag("kai_eye_overuse_warning")
-	add_eye_erosion(3, source)
+	add_eye_erosion(SCAN_EROSION, source)
 
 func remaining_scans() -> int:
 	return floori(eagle_eye_energy / SCAN_COST)
 
-func read_evidence_card(id: String) -> bool:
+func card_reading_expired(item: Dictionary) -> bool:
+	# Only a documented story opportunity expires. The evidence itself stays available.
+	return item.has("eye_use") and current_chapter > int(item.get("eye_use_until", item.chapter))
+
+func card_reading_hint(item: Dictionary) -> String:
+	if card_reading_expired(item):
+		var chapter := "第二章" if item.get("eye_use_until", item.chapter) == 2 else "第一章"
+		return chapter + "調查已結束，僅能補讀內容。"
+	return str(item.get("eye_use", ""))
+
+func read_evidence_card(id: String, confirm_late := false) -> bool:
 	if current_state != GameState.EVIDENCE_BOARD or not has_evidence(id):
 		return false
 	if get_dialogue_flag("card_read_" + id):
@@ -388,8 +537,9 @@ func read_evidence_card(id: String) -> bool:
 	if eagle_eye_energy < SCAN_COST or get_dialogue_flag("final_choice_resolved"):
 		return false
 	var item: Dictionary = preload("res://scripts/data/evidence_data.gd").get_evidence(id)
-	if str(item.get("eye_reading", "")).is_empty():
+	if str(item.get("eye_reading", "")).is_empty() or (card_reading_expired(item) and not confirm_late):
 		return false
+	SaveManager.save_checkpoint("鷹眼讀取・" + str(item.name))
 	set_dialogue_flag("card_read_" + id)
 	_spend_scan(SCAN_COST, str(item.name))
 	return true
@@ -529,10 +679,16 @@ func calculate_ending() -> String:
 	var ending_id: String = endings.get(decisions.get("final_resolution", "undecided"), "")
 	return ending_id if can_reach_ending(ending_id) else ""
 
+func is_public_ending_closed() -> bool:
+	return decisions.ch2_evidence_channel == "independent"
+
 func get_ending_requirements(ending_id: String) -> Array[String]:
 	var missing: Array[String] = []
 	if ending_id not in ["ending_a_justice", "ending_b_grey_deal", "ending_c_memory_rebirth"]:
 		missing.append("尚未選擇結局")
+		return missing
+	if ending_id == "ending_a_justice" and is_public_ending_closed():
+		missing.append("第二章只核對文件，趙明沒有署名。本周目已關閉公開舉報")
 		return missing
 	if current_chapter != 3:
 		missing.append("進入第三章")
@@ -547,10 +703,10 @@ func get_ending_requirements(ending_id: String) -> Array[String]:
 		"authorization_order": "取得高層授權令"
 	}
 	if ending_id == "ending_a_justice":
-		required_flags.merge({"trusted_zhao_ming": "取得趙明信任", "public_truth_ready": "確認公開證據鏈", "zhao_whistleblower_package": "完成保護證人身份的舉報包"})
+		required_flags.merge({"trusted_zhao_ming": "第二章請趙明署名", "public_truth_ready": "確認公開證據鏈", "zhao_whistleblower_package": "完成保護證人身份的舉報包"})
 		required_flags["public_sources_verified"] = "在總部核對獨立稽核紀錄與三份核心證據"
 		if not decisions.get("public_record_reviewed", false) or decisions.get("public_record_facts", []) != get_public_record_facts():
-			missing.append("在總部確認最新行動紀錄，交代自己的交易與資料外流")
+			missing.append("在總部確認最新行動紀錄與交接責任")
 	elif ending_id == "ending_c_memory_rebirth":
 		required_flags.merge({"kai_memory_truth_reviewed": "核對三段真實記憶", "echo_choice_resolved": "回應迴響的要求", "memory_restoration_consented": "同意承擔記憶恢復的代價"})
 		if decisions.get("memory_attitude", "neutral") != "accept" or decisions.get("echo_fate", "undecided") != "merge":
@@ -626,6 +782,12 @@ func load_save_data(data: Dictionary) -> void:
 	_reset_affinity()
 	character_affinity.merge(data.get("character_affinity", {}), true)
 	dialogue_flags = data.get("dialogue_flags", {}).duplicate(true)
+	# Earlier saves kept some correct pairs without a deduction flag. Never infer a visit.
+	for pair in evidence_connections:
+		if pair.get("correct", false):
+			var deduction := EvidenceBoard.get_connection_flag(pair.from, pair.to)
+			if not deduction.is_empty():
+				dialogue_flags[deduction] = true
 	if get_dialogue_flag("ajie_terminal_verified"):
 		_update_ajie_hypothesis_status()
 	dialogue_history.clear()
@@ -671,38 +833,181 @@ func record_dialogue(speaker: String, text: String) -> void:
 	if dialogue_history.size() > 300:
 		dialogue_history.pop_front()
 
-func get_case_summary() -> String:
-	var lines: Array[String] = ["侵蝕 %d/100・%s（休整不降低）" % [get_eye_erosion(), get_erosion_stage()], "已確認｜目前持有的來源"]
-	if get_dialogue_flag("deep_receipt_read"):
-		lines.append("重送序號：" + ("已與紀錄核對，仍不能認人。" if get_dialogue_flag("ajie_terminal_verified") else "待核對；回酒吧找交班紙本。"))
-	if get_dialogue_flag("deep_batch_read"):
-		lines.append("維修索引：" + ("已核對並隔離轉運設備。" if get_dialogue_flag("batch_device_quarantined") else "待核對；救援後到轉運間比對底座。"))
-	if get_dialogue_flag("deep_signature_read"):
-		lines.append("緩衝序號：可向蕭博士追問本地接收；完整撤回時序仍需其他來源。")
-	if collected_evidence.is_empty():
-		lines.append("尚未接到委託或取得證據。")
-	for evidence_id in collected_evidence:
-		var evidence: Dictionary = load("res://scripts/data/evidence_data.gd").get_evidence(evidence_id)
-		lines.append("• " + str(evidence.get("name", evidence_id)))
-	lines.append("\n仍有疑問｜不把推測當成結論")
-	if has_evidence("abyss_receipt") and not get_dialogue_flag("ajie_terminal_verified"):
-		lines.append("收據時間是否等於人在場的時間？可在酒吧核對結帳與列印時間。")
+func is_story_action_available(action: Dictionary) -> bool:
+	var done: String = action.get("hide_after_flag", "")
+	if not done.is_empty() and get_dialogue_flag(done):
+		return false
+	return meets_story_conditions(action) and (not action.get("use_calculated_ending", false) or not calculate_ending().is_empty())
+
+func can_list_investigation(action: Dictionary) -> bool:
+	if not action.has("scan_position") or get_dialogue_flag("located_" + str(action.id)):
+		return true
+	# Older saves recorded completed readings but did not track finding the object.
+	if action.has("scan_flag"):
+		return get_dialogue_flag(action.scan_flag)
+	return action.id == "scan_broken_memory_player" and has_evidence("broken_memory_player")
+
+func is_investigation_review(action: Dictionary) -> bool:
+	if action.get("id") == "review_case_materials":
+		return has_evidence("commission_letter") and has_evidence("work_id") and has_evidence("abyss_receipt") and get_dialogue_flag("knows_workshop_location")
+	if action.has("scan_flag"):
+		return get_dialogue_flag(action.scan_flag)
+	if action.has("review_after_flag"):
+		return get_dialogue_flag(action.review_after_flag)
+	return action.has("review_after_evidence") and has_evidence(action.review_after_evidence)
+
+func get_case_times() -> Array[String]:
+	var times: Array[String] = []
+	if has_evidence("eleven_pm_call_log"):
+		times.append("23:00　家用終端｜來電響了一聲，沒有號碼。")
+	if has_evidence("street_camera_gap"):
+		times.append("23:04–23:11　街口監控｜七分鐘沒有畫面。")
+	if get_dialogue_flag("call_nodes_compared"):
+		times.append("按兩邊的鐘，來電早四分鐘。公共節點沒有留下分機。")
 	if get_dialogue_flag("ajie_terminal_verified"):
-		lines.append("收銀重送已核對；不能單靠時間推定客人身份。")
-	if get_dialogue_flag("kai_memory_2_seen"):
-		lines.append("維護簽名與記憶需要互證；回憶不能補出未查到的經過。")
-		if not get_dialogue_flag("kai_zhao_account_checked"):
-			lines.append("趙明的見聞尚待核對；建立信任後可在總部詢問。")
-		if not get_dialogue_flag("kai_xiao_account_checked"):
-			lines.append("蕭博士如何使用那次權限？可在實驗室對質後追問。")
-	if get_dialogue_flag("kai_zhao_account_checked"):
-		lines.append("已問趙明：他見過清單與簽名，沒有目擊實驗室操作。")
-	if get_dialogue_flag("kai_xiao_account_checked"):
-		lines.append("已問蕭博士：授權時間可核對；他的動機仍屬口述。")
-	lines.append("\n可去哪裡查｜目前已開放的地點")
+		times.append("晚七分鐘　吧台收據｜斷線後重送，紙本晚印。")
+	elif get_dialogue_flag("eye_ajie_receipt_scanned"):
+		times.append("晚七分鐘　吧台收據｜結帳和列印有落差，原因待查。")
+	if has_evidence("abyss_surveillance_delay_log"):
+		times.append("延遲三分鐘　二號包廂｜三支鏡頭的清場紀錄。")
+	if get_dialogue_flag("two_sevens_compared"):
+		times.append("阿傑指給我看的交易編號，只能對上收銀機。兩筆七分鐘還連不起來。")
+	return times
+
+func get_case_summary() -> String:
+	var lines: Array[String] = ["鷹眼剩 %d 次・侵蝕 %d/100・%s（休整不降低）" % [remaining_scans(), get_eye_erosion(), get_erosion_stage()]]
 	var hint := get_chapter_branch_hint()
 	if not hint.is_empty():
-		lines.append(hint)
+		lines.append("下一步｜" + hint)
+	elif can_advance_chapter():
+		lines.append("本章已完成。從地圖前往下一章，離開後就無法回訪。")
+	if not get_first_question().is_empty():
+		lines.append("\n留給浩然的問題｜" + get_first_question())
+		if get_dialogue_flag("first_question_answered"):
+			lines.append("浩然在辦公室看過這一頁。他的話留在我們之間。")
+		elif current_chapter == 1:
+			lines.append("換章前可回工作室重新整理，改寫最後一行。")
+	var chip := get_chip_history()
+	if has_evidence("data_chip") and not chip.is_empty():
+		lines.append("\n晶片去向｜深淵酒吧")
+		lines.append_array(chip)
+	var trails := _evidence_trails()
+	if not trails.is_empty():
+		lines.append("\n追查中的物證｜配對後記得回現場")
+		lines.append_array(trails)
+	var results: PackedStringArray = []
+	for entries in get_chapter_two_findings().values():
+		for result: String in entries:
+			if result.begins_with("已查證") and result not in results:
+				results.append(result)
+	if not results.is_empty():
+		lines.append("\n第二章｜現場查證")
+		lines.append_array(results)
+	var promises := _get_case_promises()
+	if not promises.is_empty():
+		lines.append("\n記在案外｜答應過他們的事")
+		lines.append_array(promises)
+	var times := get_case_times()
+	if not times.is_empty():
+		lines.append("\n那一晚｜時刻和延遲分開記")
+		lines.append_array(times)
+	var pending := _available_investigations()
+	if not pending.is_empty():
+		lines.append("\n可去哪裡查｜尚未完成的調查")
+		lines.append_array(pending)
+	var notes: Array[String] = []
+	if get_dialogue_flag("deep_receipt_read") and not get_dialogue_flag("ajie_terminal_verified"):
+		notes.append("已取得重送序號。" + ("可回酒吧找交班紙本。" if current_chapter == 1 else "第一章未核對交班紙本。"))
+	if get_dialogue_flag("deep_batch_read"):
+		notes.append("維修索引：" + ("已核對並隔離轉運設備。" if get_dialogue_flag("batch_device_quarantined") else "待核對；救援後到轉運間比對底座。"))
+	if get_dialogue_flag("deep_signature_read"):
+		notes.append("緩衝序號：可向蕭博士追問本地接收。完整撤回時序仍需其他來源。")
+	if get_dialogue_flag("eye_ajie_receipt_scanned") or get_dialogue_flag("ajie_terminal_verified"):
+		notes.append(get_receipt_finding())
+	elif has_evidence("abyss_receipt"):
+		notes.append("收據能證明誰到過酒吧嗎？" if not has_evidence("stranger_photo") else "收據和照片指向同一間包廂。面具底下的人是誰？")
+	if get_dialogue_flag("kai_memory_2_seen"):
+		notes.append("維護簽名與記憶需要互證。回憶不能補出未查到的經過。")
+	if current_chapter == 3 and not get_dialogue_flag("kai_zhao_account_checked"):
+		notes.append("趙明的見聞尚待核對。建立信任後可在總部詢問。")
+	if current_chapter == 3 and not get_dialogue_flag("kai_xiao_account_checked"):
+		notes.append("蕭博士如何使用那次權限？可在實驗室對質後追問。")
+	if get_dialogue_flag("kai_zhao_account_checked"):
+		notes.append("已問趙明：他見過清單與簽名，沒有目擊實驗室操作。")
+	if get_dialogue_flag("kai_xiao_account_checked"):
+		notes.append("已問蕭博士：授權時間可核對。他的動機仍屬口述。")
+	if not notes.is_empty():
+		lines.append("\n調查筆記")
+		lines.append_array(notes)
+	lines.append("\n已確認｜目前持有的來源（%d 件）" % collected_evidence.size())
+	if collected_evidence.is_empty():
+		lines.append("尚未接到委託或取得證據。")
+	var evidence := preload("res://scripts/data/evidence_data.gd").get_all_evidence()
+	for evidence_id in collected_evidence:
+		lines.append("• " + str(evidence.get(evidence_id, {}).get("name", evidence_id)))
+	return "\n".join(lines)
+
+# Use the investigation's own gates. A late card reading never counts as an interview.
+func _evidence_trails() -> Array[String]:
+	var lines: Array[String] = []
+	var hints := {
+		"return_call_done": "用來電和退案單問美玲",
+		"custody_done": "帶退案單與街口影像到警署",
+		"ticket_stub_done": "在警署對號碼單和退案單",
+		"queue_history_done": "選讀號碼單，到警署查轉窗",
+		"badge_use_done": "帶委託信和工作證查出勤",
+		"batch_log_done": "在工作室對晶片和設備日誌",
+		"appointment_code_checked": "拿通訊錄音和預約表回診所",
+		"player_note_done": "在公寓對維修便條和播放器",
+		"stop_test_done": "在診所比對匿名病歷和義眼警告",
+		"warning_revision_done": "選讀義眼警告，回診所問舊版",
+		"empty_chair_done": "帶收據和照片去吧台",
+		"booth_table_done": "在後室比對包廂付款單和照片",
+		"clearance_fee_done": "在後室對照監控延遲和付款單",
+		"bar_booking_done": "選讀收據，向阿傑查訂位",
+	}
+	var later := {
+		"missing_recipient_done": "選讀黑市入口提示，到網咖問接收欄",
+		"warehouse_investigated": "先去廢棄倉庫調查"
+	}
+	for place in CaseData.get_chapter_data(2).locations.values():
+		for action in place.get("story_actions", []):
+			if not action.has("trail_title"):
+				continue
+			var missing: PackedStringArray = []
+			var started := false
+			var next_step := ""
+			for flag in action.requires_flags:
+				if later.has(flag):
+					if not get_dialogue_flag(flag):
+						next_step = later[flag]
+				elif get_dialogue_flag(flag):
+					started = true
+				else:
+					missing.append(hints[flag])
+			if not started:
+				continue
+			var status := ""
+			if not missing.is_empty():
+				status = "、".join(missing) if current_chapter == 1 else "第一章未查完，現場已關閉。"
+			elif get_dialogue_flag(action.hide_after_flag):
+				status = "已在%s查證。" % place.name
+				if action.id != "empty_seat":
+					if get_dialogue_flag(action.id + "_ready"):
+						status += "屋頂已談妥。"
+					elif not get_dialogue_flag("final_choice_resolved"):
+						status += "救出浩然後，在屋頂定案前談。"
+			elif current_chapter > 2:
+				status = "第二章未查證，已離開現場。"
+			elif not next_step.is_empty():
+				status = "第二章・" + next_step
+			else:
+				status = "第二章・%s，%s" % [place.name, action.title]
+			lines.append("• %s｜%s" % [action.trail_title, status])
+	return lines
+
+func _available_investigations() -> Array[String]:
+	var lines: Array[String] = []
 	var chapter: Dictionary = load("res://scripts/data/case_data.gd").get_chapter_data(current_chapter)
 	for location_id in chapter.get("locations", {}):
 		var location: Dictionary = chapter.locations[location_id]
@@ -710,10 +1015,74 @@ func get_case_summary() -> String:
 			continue
 		var titles: Array[String] = []
 		for action in location.get("story_actions", []):
-			if action.get("use_calculated_ending", false) and calculate_ending().is_empty():
+			if not is_story_action_available(action) or is_investigation_review(action):
 				continue
-			if meets_story_conditions(action) and not get_dialogue_flag(str(action.get("hide_after_flag", ""))):
-				titles.append(str(action.title))
+			if not can_list_investigation(action):
+				var hint_text: String = location.get("search_hint", "")
+				if not hint_text.is_empty() and hint_text not in titles:
+					titles.append(hint_text)
+				continue
+			var title := str(action.get("summary_title", action.title))
+			if location_id == "abyss_bar" and not get_dialogue_flag("visited_abyss_bar"):
+				title = title.replace("阿傑", "吧台的人")
+			if action.has("scan_flag"):
+				title += "（選讀，剩 %d 次）" % remaining_scans() if remaining_scans() else "（額度已用完）"
+			titles.append(title)
 		if not titles.is_empty():
 			lines.append(str(location.name) + "：" + "、".join(titles))
-	return "\n".join(lines)
+	return lines
+
+func get_chip_history() -> Array[String]:
+	var history: Array[String] = []
+	if decisions.accepted_snake_deal:
+		history.append("原件在我手上。蛇女已取走一份副本，往後的流向不明。")
+	elif decisions.rejected_snake_deal:
+		history.append("拒絕交易。原件留在身邊，沒交副本給蛇女。")
+	if not get_dialogue_flag("snake_signature_done"):
+		return history
+	match decisions.snake_guarantee:
+		"named":
+			history.append("我具名登記拒保，市場能查到我的名字。")
+			if get_dialogue_flag("snake_reply_checked"):
+				history.append("拒保回條記下了一次退件，副本仍在外面。" if decisions.accepted_snake_deal else "回條上只有拒保登記，這個櫃檯沒有貨號。")
+			elif current_chapter <= 2:
+				history.append("到第二章比特風暴網咖核對回條。")
+			else:
+				history.append("離開網咖前，沒核對到回條。")
+		"private":
+			if get_dialogue_flag("snake_reply_checked"):
+				history.append("蛇女私下回過電話。我沒錄音，不能把她列作證人。")
+			elif current_chapter <= 2:
+				history.append("到第二章比特風暴網咖接私人回電，記得杯墊要攤平。")
+			else:
+				history.append("留了私下聯絡的約定，沒接到回電。")
+		"none":
+			history.append("簽章能問價，還不知道誰願意作保。")
+	return history
+
+func get_first_question() -> String:
+	match decisions.first_question:
+		"dinner": return "為什麼特地留下那頓生日晚餐？"
+		"message": return "你為什麼點名要我看播放器？"
+		"wake": return "手動喚醒我義眼的人，是你嗎？"
+		"payer": return "那個臨時付款代碼，你認得嗎？"
+	return ""
+
+func _get_case_promises() -> Array[String]:
+	var notes: Array[String] = []
+	match decisions.family_greeting:
+		"taps": notes.append("美玲會先敲兩下，等浩然接下一句。")
+		"kitchen": notes.append("美玲會把電話挪到廚房，讓浩然聽聽家裡。")
+	match decisions.ajie_shift:
+		"appeal": notes.append("已陪阿傑具名申訴代班扣薪，沒有指認監控操作人。")
+		"log": notes.append("已匿名送出雙聯交班簿，沒有替夜班具名。")
+	match decisions.hao_ran_reply:
+		"paper": notes.append("浩然把紙留給自己，想借一塊能親手翻面的休息牌。")
+		"phone": notes.append("浩然自己撥了分機，約好明天再打。")
+		"wait": notes.append("浩然請我轉告陳醫師，今晚不用等。")
+		"none":
+			if not get_dialogue_flag("final_choice_resolved"):
+				match decisions.chen_offer:
+					"paper": notes.append("等浩然脫險，去屋頂問他想不想收下白紙。")
+					"phone": notes.append("等浩然脫險，去屋頂問他要不要診所的分機號碼。")
+	return notes

@@ -7,7 +7,6 @@ const RuntimeAssetsScript = preload("res://scripts/core/runtime_assets.gd")
 signal aim_changed
 signal eagle_eye_activated
 signal eagle_eye_deactivated
-signal energy_changed(energy: float, max_energy: float)
 
 const EAGLE_EYE_OVERLAY_PATH := "res://assets/sprites/ui/eagle_eye_scan_overlay_ch1.png"
 const EAGLE_EYE_RETICLE_PATH := "res://assets/sprites/ui/eagle_eye_focus_reticle_ch1.png"
@@ -32,8 +31,6 @@ var _shader_material: ShaderMaterial = null
 var _overlay_tween: Tween = null
 var _reticle_position: Vector2 = Vector2.ZERO
 var _pointer_position := Vector2.ZERO
-var _reticle_scan_timer: float = 0.0
-var _last_focused_hotspot: Node = null
 var has_visible_clue := false
 var _focus_amount := 0.0
 var _search_phase := 0.0
@@ -42,7 +39,6 @@ const SCAN_OVERLAY_OPACITY := 0.07
 const EAGLE_EYE_RETICLE_SIZE := Vector2(192, 192)
 const EAGLE_EYE_LENS_RADIUS := 84.0
 const APERTURE_RADIUS := 44.0
-const EAGLE_EYE_RETICLE_SCAN_RADIUS := 72.0
 
 # One stencil clips the scan treatment, transient effects and clue artwork together.
 class LensMask extends Control:
@@ -209,11 +205,13 @@ func _ensure_status_controls() -> void:
 		toggle_button.offset_right = -24
 		toggle_button.offset_top = 120
 		toggle_button.offset_bottom = 164
-		toggle_button.visible = InputManager.is_mobile
+		# A full location already offers the same control in its bottom toolbar.
+		var needs_toggle := InputManager.is_mobile and not get_parent().has_node("UILayer/Toolbar")
+		toggle_button.visible = needs_toggle
 		toggle_button.pressed.connect(toggle)
 		add_child(toggle_button)
 		GameManager.game_state_changed.connect(func(state: String):
-			toggle_button.visible = InputManager.is_mobile and state == "playing"
+			toggle_button.visible = needs_toggle and state == "playing"
 			energy_bar.visible = state != "dialogue" and GameManager.eagle_eye_active
 		)
 
@@ -261,13 +259,11 @@ func _setup_generated_overlay() -> void:
 func _process(delta: float) -> void:
 	if GameManager.current_state == GameManager.GameState.PAUSED or get_tree().get_first_node_in_group("reading_panel") != null:
 		return
-	if GameManager.eagle_eye_active:
-		_scan_hotspots_under_reticle(delta)
-		if GameManager.current_state == GameManager.GameState.PLAYING:
-			_advance_reticle(delta)
-			if not _rim.contacting:
-				_rim.warmth = move_toward(_rim.warmth, 0.0, delta / 0.16)
-			_animate_reticle(delta)
+	if GameManager.eagle_eye_active and GameManager.current_state == GameManager.GameState.PLAYING:
+		_advance_reticle(delta)
+		if not _rim.contacting:
+			_rim.warmth = move_toward(_rim.warmth, 0.0, delta / 0.16)
+		_animate_reticle(delta)
 
 	_update_energy_bar()
 
@@ -334,7 +330,6 @@ func _deactivate() -> void:
 	_rim.warmth = 0.0
 	_focus_amount = 0.0
 	_cancel_overlay_transition()
-	_last_focused_hotspot = null
 
 	_overlay_tween = create_tween()
 	_overlay_tween.tween_property(overlay, "modulate:a", 0.0, 0.2)
@@ -419,7 +414,7 @@ func _play_activation_cutin() -> void:
 	activation_cutin.visible = true
 	activation_cutin.modulate.a = 0.0
 	var tween := create_tween()
-	tween.tween_property(activation_cutin, "modulate:a", 0.68, 0.08)
+	tween.tween_property(activation_cutin, "modulate:a", 0.14, 0.08)
 	tween.tween_property(activation_cutin, "modulate:a", 0.0, 0.22)
 	tween.tween_callback(func():
 		if activation_cutin:
@@ -477,40 +472,8 @@ func set_clue_contact(contacting: bool) -> void:
 func _update_aperture_viewport() -> void:
 	clue_material.set_shader_parameter("viewport_size", get_viewport().get_visible_rect().size)
 
-func _scan_hotspots_under_reticle(delta: float) -> void:
-	_reticle_scan_timer += delta
-	if _reticle_scan_timer < 0.18:
-		return
-	_reticle_scan_timer = 0.0
-
-	var closest_hotspot: Node = null
-	var closest_distance := EAGLE_EYE_RETICLE_SCAN_RADIUS
-	for hotspot in get_tree().get_nodes_in_group("hotspots"):
-		if not (hotspot is Node2D):
-			continue
-		if not (hotspot as Node2D).visible:
-			continue
-		var hotspot_screen_pos := (hotspot as Node2D).get_global_transform_with_canvas().origin
-		var distance := hotspot_screen_pos.distance_to(_reticle_position)
-		if distance <= closest_distance:
-			closest_distance = distance
-			closest_hotspot = hotspot
-
-	if closest_hotspot != null and closest_hotspot != _last_focused_hotspot:
-		_last_focused_hotspot = closest_hotspot
-		_pulse_scanned_hotspot(closest_hotspot)
-
-func _pulse_scanned_hotspot(hotspot: Node) -> void:
-	var sprite := hotspot.get_node_or_null("Sprite2D") as Sprite2D
-	if sprite == null:
-		return
-	var tween := sprite.create_tween()
-	tween.tween_property(sprite, "modulate", Color(0.0, 0.95, 0.95, 1.0), 0.08)
-	tween.tween_property(sprite, "modulate", Color.WHITE, 0.22)
-
 func _update_energy_bar() -> void:
 	if scan_label and GameManager.eagle_eye_active:
 		scan_label.text = "本周目剩 %d 次掃描｜侵蝕 %d/100・%s" % [GameManager.remaining_scans(), GameManager.get_eye_erosion(), GameManager.get_erosion_stage()]
 	if energy_bar_texture:
-		energy_changed.emit(GameManager.eagle_eye_energy, GameManager.eagle_eye_max_energy)
 		energy_bar_texture.set_energy(GameManager.eagle_eye_energy, GameManager.eagle_eye_max_energy)
